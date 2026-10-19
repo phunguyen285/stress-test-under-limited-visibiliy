@@ -1,0 +1,60 @@
+name,issue,detail
+Johanson Technology,Mouser lists its parts under several manufacturers (renamed per part),Johanson Dielectrics | Johanson Technology
+Seiko,Mouser lists its parts under several manufacturers (renamed per part),Seiko Instruments | Seiko Semiconductors
+Amphenol,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",685119134923: Amphenol -> Wurth Elektronik
+Molex,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",M20-9990246: Molex -> Harwin
+NXP,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",BSS138PW: NXP -> Nexperia
+onsemi,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",BSS138PW: onsemi -> Nexperia
+TXC,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",ASFLMB-12.000MHZ-LC-T: TXC -> Abracon
+Walsin,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",0603YD105KAT2A: Walsin -> KYOCERA AVX
+Adesto,part number found only under another manufacturer (not renamed),RM24C128DS-LTAI-B: Renesas / Dialog
+Bel Fuse,part number found only under another manufacturer (not renamed),SS-79100-001: Stewart Connector
+Bel Fuse,part number found only under another manufacturer (not renamed),SS-79100-004: Stewart Connector
+Bel Fuse,part number found only under another manufacturer (not renamed),SS-79100-010: Stewart Connector
+Bel Fuse,part number found only under another manufacturer (not renamed),SS-74800-144: Stewart Connector
+Bourns,part number found only under another manufacturer (not renamed),RV09AF-40-20K-B100K: Alpha (Taiwan)
+CUI Devices,part number found only under another manufacturer (not renamed),CMI-9705-0380-SMT-TR: Same Sky
+CUI Devices,part number found only under another manufacturer (not renamed),UJ2-AH-4-SMT-TR: Same Sky
+CUI,part number found only under another manufacturer (not renamed),DS04-254-1-01BK-SMT: Same Sky
+CUI,part number found only under another manufacturer (not renamed),PJ-002AH: Same Sky
+CUI,part number found only under another manufacturer (not renamed),UJC-HP-3-SMT-TR: Same Sky
+Cooper Bussmann,part number found only under another manufacturer (not renamed),STS321045B502: Eaton Electronics
+Fujitsu,part number found only under another manufacturer (not renamed),MB85RC1MTPNF-G-JNERE1: RAMXEED
+Fujitsu,part number found only under another manufacturer (not renamed),MB85RS1MTPW-G-APEWE1: RAMXEED
+GLOBAL CONNECTOR TECHNOLOGY,part number found only under another manufacturer (not renamed),USB3105-30-A: GCT
+Infineon,part number found only under another manufacturer (not renamed),SMF4L15CA: Littelfuse
+Knowles,part number found only under another manufacturer (not renamed),SPH0644LM4H-1: Syntiant
+Linx Technologies,part number found only under another manufacturer (not renamed),ANT-LTE-CER-T: TE Connectivity / Linx Technologies
+Linx Technologies,part number found only under another manufacturer (not renamed),BAT-HLD-012-SMT-TR: TE Connectivity / Linx Technologies
+Linx Technologies,part number found only under another manufacturer (not renamed),CONMMCX002-SMD-T: TE Connectivity / Linx Technologies
+Linx,part number found only under another manufacturer (not renamed),ANT-2.45-CHP-T: TE Connectivity / Linx Technologies
+Multicomp,part number found only under another manufacturer (not renamed),MB10S: onsemi
+Multicomp,part number found only under another manufacturer (not renamed),1N4148WS: onsemi
+Multicomp,part number found only under another manufacturer (not renamed),MB10S: onsemi
+NXP,part number found only under another manufacturer (not renamed),BSS138AKA: Nexperia
+NXP,part number found only under another manufacturer (not renamed),IP4791CZ12: Nexperia
+NXP,part number found only under another manufacturer (not renamed),"PMGD780SN,115: Nexperia"
+NXP,part number found only under another manufacturer (not renamed),PMV16XN: Nexperia
+NXP,part number found only under another manufacturer (not renamed),PMV32UP: Nexperia
+Nexperia,part number found only under another manufacturer (not renamed),"CBTL02043ABQ,115: NXP Semiconductors"
+OM SEMICONDUCTOR,part number found only under another manufacturer (not renamed),FIN1019MTCX: onsemi
+onsemi,part number found only under another manufacturer (not renamed),BSS138AKA: Nexperia
+Omron,part number found only under another manufacturer (not renamed),B3S-1002: Aratas
+Omron,part number found only under another manufacturer (not renamed),B3U-1000P: Aratas
+Omron,part number found only under another manufacturer (not renamed),B3U-3000PM: Aratas
+Raspberry Pi,part number found only under another manufacturer (not renamed),RP2040: Olimex Ltd.
+Semtec,part number found only under another manufacturer (not renamed),SD05C.TCT: Semtech
+Stackpole Electronics,part number found only under another manufacturer (not renamed),RMCF0402FT300R: SEI Stackpole
+Stackpole Electronics,part number found only under another manufacturer (not renamed),RMCF0402FT3K24: SEI Stackpole
+Stackpole Electronics,part number found only under another manufacturer (not renamed),RMCF0402FT4K30: SEI Stackpole
+Stackpole Electronics,part number found only under another manufacturer (not renamed),RMCF0402FT6K49: SEI Stackpole
+TE CONECTIVITY,part number found only under another manufacturer (not renamed),CPF0402B10K2E1: TE Connectivity / Holsworthy
+TE CONECTIVITY,part number found only under another manufacturer (not renamed),CRG0402F33R: TE Connectivity / Holsworthy
+Texas Instruments,part number found only under another manufacturer (not renamed),74LVC2T45GT: Nexperia
+mCube,part number found only under another manufacturer (not renamed),MC3635: MEMSIC
+CUI,"suppliers with the same first word, NOT merged (add an alias if one company)",CUI | CUI Devices
+JOHANSON,"suppliers with the same first word, NOT merged (add an alias if one company)",Johanson Dielectrics | Johanson Technology
+LINX,"suppliers with the same first word, NOT merged (add an alias if one company)",Linx | Linx Technologies
+MICRO,"suppliers with the same first word, NOT merged (add an alias if one company)",Micro Commercial Components | Micro Crystal
+SEIKO,"suppliers with the same first word, NOT merged (add an alias if one company)",Seiko Instruments | Seiko Semiconductors
+TE,"suppliers with the same first word, NOT merged (add an alias if one company)",TE CONECTIVITY | TE Connectivity

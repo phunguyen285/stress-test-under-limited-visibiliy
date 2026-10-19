@@ -1,0 +1,10 @@
+{
+ "mouser_query_first": "2026-10-19",
+ "mouser_query_last": "2026-10-19",
+ "price_qty": 100,
+ "fff_level": "loose",
+ "merge_acquired": true,
+ "same_mpn_backups": true,
+ "use_other_manufacturer": false,
+ "lt_placeholder_weeks": null
+}

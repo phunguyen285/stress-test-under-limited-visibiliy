@@ -1,0 +1,140 @@
+supplier,categories,materials,products,backup_links
+AMD,"8542,None",6,7,0
+AOSMD,8541,1,3,0
+Abracon,"8504,8536,8541,8542",28,43,1
+Adam Tech,8536,1,2,0
+Adesto,8542,1,2,0
+Advanced Thermal Solutions,7318,1,2,0
+Alliance Memory,8542,3,3,0
+Alpha & Omega Semiconductor,8541,1,1,0
+Alps Alpine,8536,1,1,0
+Amphenol,"8536,8542",24,36,0
+Analog Devices,8542,36,35,0
+Bel Fuse,8536,8,8,0
+Bivar,7318,2,2,0
+Bosch,8542,1,4,0
+Bourns,"8504,8533,8536,8541",235,81,41
+Broadcom,"8541,8542",3,11,0
+C&K,8536,6,18,0
+CNC Tech,8536,1,1,0
+CUI,8536,7,10,0
+CUI Devices,"8536,Other",2,2,0
+Cirrus Logic,8542,2,1,0
+Coilcraft,8504,16,20,0
+Cooper Bussmann,8541,1,1,0
+Coral,8542,1,1,0
+Cree,8542,1,1,0
+DIOO Microcircuits,8542,1,1,0
+Dialight,8541,1,1,0
+Diodes Inc,"8541,8542",37,52,1
+Diotec Semiconductor,8541,1,1,2
+Diptronics,8536,1,2,0
+Dremec,None,1,1,0
+E-Switch,"8533,8536",2,5,0
+ECS,8541,13,19,0
+Eaton,8533,1,2,2
+Efabless,8542,1,1,0
+Epson,"8541,8542",4,4,0
+FTDI,8542,15,40,0
+Fischer Elektronik,7318,2,1,0
+Fujitsu,8542,2,3,0
+GCT,8536,4,31,0
+GLOBAL CONNECTOR TECHNOLOGY,8541,1,1,0
+Geyer Electronic,8541,2,3,0
+GigaDevice,8542,2,2,0
+Harwin,8536,5,8,0
+Hirose,"8536,8542,None",8,11,0
+I-PEX,8536,1,1,0
+IQD,8541,1,1,0
+ISSI,8542,5,5,0
+Infineon,"8541,8542,Other",11,10,0
+Intel,8542,2,4,0
+JAE Electronics,"8536,None",2,4,0
+JST,8536,14,33,0
+Johanson Dielectrics,8532,1,4,1
+Johanson Technology,8532,1,1,0
+KOA Speer,8533,1,1,1
+KYOCERA AVX,"8532,8541",21,41,16
+Keystone Electronics,"8536,None",2,3,0
+Kingbright,8541,12,39,0
+Knowles,Other,1,1,0
+Kycon,8536,3,5,0
+LOTES,8536,1,2,0
+Lattice,8542,6,6,0
+Linx,Other,1,1,0
+Linx Technologies,"8536,None,Other",3,4,0
+Lite-On,8541,4,20,2
+Littelfuse,"8536,8541",12,21,1
+Lontium,8542,1,2,0
+Luckylight,8542,1,1,0
+MERCURY UNITED ELECTRONICS,8541,1,1,0
+Macronix,8542,2,3,0
+Mentor,"7318,None",3,7,0
+Micro Commercial Components,8541,1,2,0
+Micro Crystal,8541,1,1,0
+Microchip,"8541,8542",45,35,1
+Micron,8542,14,11,0
+Mirror Semiconductor,7318,1,1,0
+Molex,"8536,Other",38,39,0
+Monolithic Power Systems,"8504,8542",11,14,0
+Multicomp,"8504,8532,8533,8536,8541",47,28,41
+Murata,"8504,8532,8533,8536,8541,8542",92,80,41
+NDK,8541,1,1,0
+NKK Switches,8536,1,1,0
+NXP,"8504,8541,8542",32,41,0
+Nexperia,"8541,8542",41,51,3
+Nidec,8536,5,12,0
+Nordic Semiconductor,8542,1,1,0
+OM SEMICONDUCTOR,8542,1,1,0
+OSRAM,8541,3,17,0
+OmniVision,8542,2,2,0
+Omron,8536,3,9,0
+PEM,7318,1,1,0
+Panasonic,"8504,8532,8533,8536",46,76,15
+Panjit,8541,3,10,0
+Phoenix Contact,8536,1,1,0
+QANTEK TECHNOLOGY,8541,1,1,0
+Quectel,"8542,None",2,2,0
+QuickLogic,8542,2,2,0
+ROHM,"8533,8541",3,31,2
+Raspberry Pi,8542,1,3,0
+Realtek,8542,1,1,0
+Rectron,8541,1,1,3
+Renesas,8542,6,7,0
+Richtek,8542,1,1,0
+Rosenberger,8536,1,1,0
+SMARTsemi,8542,1,1,0
+SR Passives,8536,2,2,0
+STMicroelectronics,"8536,8541,8542",14,19,1
+Samsung Electro-Mechanics,8532,9,39,20
+Samtec,"8536,8542",29,31,0
+SanDisk,8542,1,1,0
+Schurter,8536,3,5,0
+Seiko Instruments,None,1,7,0
+Seiko Semiconductors,8532,1,1,0
+Semtec,8541,1,1,0
+Semtech,"8541,8542",7,6,1
+Sensirion,8542,1,3,0
+Silicon Labs,8542,1,1,0
+Skyworks Solutions,"8541,8542",4,6,0
+Stackpole Electronics,8533,4,4,0
+TDK,"8504,8532,8542",42,67,29
+TE CONECTIVITY,8533,2,1,0
+TE Connectivity,"8504,8533,8536,8542",25,29,2
+TRACO Power,"8504,8542",2,1,0
+TT Electronics,8533,1,1,0
+TXC,8541,3,4,0
+Taiyo Yuden,8504,3,3,1
+Texas Instruments,"8541,8542",138,71,0
+Torex Semiconductor,8542,1,2,0
+Toshiba,"8541,8542",4,9,0
+Vishay,"8504,8532,8533,8541,8542",60,55,16
+WAGO,8536,1,1,0
+Walsin,"8532,8533",19,24,15
+Winbond,8542,8,15,0
+Wurth Elektronik,"7318,8504,8532,8536,8541,8542,None",79,64,2
+YIC,8541,1,1,0
+Yageo,"8504,8532,8533,8536,8541",65,66,38
+ept,8536,1,1,0
+mCube,8542,1,2,0
+onsemi,"8541,8542",34,51,2

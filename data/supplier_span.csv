@@ -1,0 +1,315 @@
+supplier,category,span_source
+AMD,8542,"antmicro,mouser_catalogue,mouser_part"
+AMD,None,antmicro
+AOSMD,8541,antmicro
+Abracon,8504,"antmicro,mouser_catalogue,mouser_part"
+Abracon,8532,mouser_catalogue
+Abracon,8536,"antmicro,mouser_catalogue,mouser_part"
+Abracon,8541,"antmicro,mouser_catalogue,mouser_part"
+Abracon,8542,"antmicro,mouser_catalogue,mouser_part"
+Abracon,Other,mouser_catalogue
+Adam Tech,7318,mouser_catalogue
+Adam Tech,8536,"antmicro,mouser_catalogue,mouser_part"
+Adam Tech,8542,mouser_catalogue
+Adesto,8542,antmicro
+Advanced Thermal Solutions,7318,antmicro
+Advanced Thermal Solutions,8541,mouser_catalogue
+Advanced Thermal Solutions,8542,mouser_catalogue
+Alliance Memory,8542,antmicro
+Alpha & Omega Semiconductor,8541,antmicro
+Alps Alpine,8533,mouser_catalogue
+Alps Alpine,8536,"antmicro,mouser_catalogue,mouser_part"
+Alps Alpine,8542,mouser_catalogue
+Amphenol,8536,"antmicro,mouser_catalogue,mouser_part"
+Amphenol,8542,"antmicro,mouser_catalogue"
+Amphenol,Other,mouser_catalogue
+Analog Devices,8536,"mouser_catalogue,mouser_part"
+Analog Devices,8541,mouser_catalogue
+Analog Devices,8542,"antmicro,mouser_catalogue,mouser_part"
+Bel Fuse,8536,"antmicro,mouser_catalogue,mouser_part"
+Bivar,7318,"antmicro,mouser_catalogue"
+Bivar,8541,"mouser_catalogue,mouser_part"
+Bosch,8542,"antmicro,mouser_catalogue,mouser_part"
+Bourns,8504,"antmicro,mouser_catalogue,mouser_part"
+Bourns,8533,"antmicro,mouser_catalogue,mouser_part"
+Bourns,8536,"antmicro,mouser_part"
+Bourns,8541,"antmicro,mouser_catalogue,mouser_part"
+Bourns,8542,mouser_catalogue
+Broadcom,8541,"antmicro,mouser_catalogue,mouser_part"
+Broadcom,8542,"antmicro,mouser_catalogue"
+C&K,7318,mouser_catalogue
+C&K,8536,"antmicro,mouser_catalogue,mouser_part"
+CNC Tech,8536,antmicro
+CUI,8536,"antmicro,mouser_part"
+CUI,8542,"mouser_catalogue,mouser_part"
+CUI Devices,8536,"antmicro,mouser_part"
+CUI Devices,Other,"antmicro,mouser_part"
+Cirrus Logic,8542,"antmicro,mouser_catalogue,mouser_part"
+Coilcraft,8504,"antmicro,mouser_catalogue,mouser_part"
+Cooper Bussmann,8541,"antmicro,mouser_part"
+Coral,8542,"antmicro,mouser_catalogue"
+Cree,8541,mouser_catalogue
+Cree,8542,antmicro
+Crydom,8541,mouser_part
+DIOO Microcircuits,8536,"mouser_catalogue,mouser_part"
+DIOO Microcircuits,8541,mouser_catalogue
+DIOO Microcircuits,8542,"antmicro,mouser_catalogue"
+Dialight,8541,"antmicro,mouser_catalogue,mouser_part"
+Diodes Inc,8536,"mouser_catalogue,mouser_part"
+Diodes Inc,8541,"antmicro,mouser_catalogue,mouser_part"
+Diodes Inc,8542,"antmicro,mouser_catalogue,mouser_part"
+Diotec Semiconductor,8541,"antmicro,mouser_catalogue,mouser_part"
+Diotec Semiconductor,8542,mouser_catalogue
+Diptronics,8536,"antmicro,mouser_catalogue,mouser_part"
+Dremec,None,antmicro
+E-Switch,8533,antmicro
+E-Switch,8536,"antmicro,mouser_catalogue,mouser_part"
+E-Switch,8541,mouser_catalogue
+ECS,8541,"antmicro,mouser_catalogue,mouser_part"
+ECS,8542,"mouser_catalogue,mouser_part"
+Eaton,8504,mouser_catalogue
+Eaton,8533,"antmicro,mouser_part"
+Eaton,8536,mouser_catalogue
+Eaton,8541,"mouser_catalogue,mouser_part"
+Eaton,8542,mouser_catalogue
+Efabless,8542,antmicro
+Epson,8541,"antmicro,mouser_catalogue"
+Epson,8542,"antmicro,mouser_catalogue,mouser_part"
+FCL Components,8504,mouser_part
+FTDI,8542,"antmicro,mouser_catalogue,mouser_part"
+Fischer Elektronik,7318,antmicro
+Fischer Elektronik,8536,mouser_catalogue
+Fujitsu,8542,antmicro
+GCT,8536,"antmicro,mouser_catalogue,mouser_part"
+GLOBAL CONNECTOR TECHNOLOGY,8536,mouser_part
+GLOBAL CONNECTOR TECHNOLOGY,8541,antmicro
+Geyer Electronic,8541,antmicro
+GigaDevice,8542,antmicro
+Harwin,7318,mouser_catalogue
+Harwin,8536,"antmicro,mouser_catalogue,mouser_part"
+Hirose,8536,"antmicro,mouser_catalogue,mouser_part"
+Hirose,8542,antmicro
+Hirose,None,antmicro
+I-PEX,8536,antmicro
+IQD,8541,"antmicro,mouser_catalogue,mouser_part"
+IQD,8542,mouser_catalogue
+ISSI,8542,antmicro
+Infineon,8536,mouser_catalogue
+Infineon,8541,"antmicro,mouser_catalogue,mouser_part"
+Infineon,8542,"antmicro,mouser_catalogue,mouser_part"
+Infineon,Other,"antmicro,mouser_catalogue"
+Intel,8542,"antmicro,mouser_catalogue,mouser_part"
+JAE Electronics,8536,"antmicro,mouser_catalogue,mouser_part"
+JAE Electronics,None,antmicro
+JAE Electronics,Other,mouser_catalogue
+JST,8536,"antmicro,mouser_catalogue,mouser_part"
+Johanson Dielectrics,8532,"antmicro,mouser_catalogue,mouser_part"
+Johanson Technology,8504,mouser_catalogue
+Johanson Technology,8532,"antmicro,mouser_catalogue,mouser_part"
+Johanson Technology,Other,mouser_catalogue
+KOA Speer,8533,"antmicro,mouser_catalogue,mouser_part"
+KYOCERA AVX,8504,mouser_catalogue
+KYOCERA AVX,8532,"antmicro,mouser_catalogue,mouser_part"
+KYOCERA AVX,8536,mouser_catalogue
+KYOCERA AVX,8541,"antmicro,mouser_catalogue,mouser_part"
+KYOCERA AVX,8542,mouser_part
+KYOCERA AVX,Other,mouser_catalogue
+Keystone Electronics,7318,mouser_catalogue
+Keystone Electronics,8536,"antmicro,mouser_catalogue,mouser_part"
+Keystone Electronics,None,antmicro
+Kingbright,8541,"antmicro,mouser_catalogue,mouser_part"
+Knowles,8532,mouser_catalogue
+Knowles,8536,mouser_catalogue
+Knowles,8542,mouser_catalogue
+Knowles,Other,"antmicro,mouser_catalogue,mouser_part"
+Kycon,7318,mouser_catalogue
+Kycon,8536,"antmicro,mouser_catalogue,mouser_part"
+LOTES,8536,antmicro
+Lattice,8542,"antmicro,mouser_catalogue,mouser_part"
+Linx,Other,"antmicro,mouser_part"
+Linx Technologies,8536,"antmicro,mouser_part"
+Linx Technologies,None,antmicro
+Linx Technologies,Other,"antmicro,mouser_part"
+Lite-On,8541,"antmicro,mouser_catalogue,mouser_part"
+Lite-On,8542,mouser_catalogue
+Littelfuse,8536,"antmicro,mouser_catalogue,mouser_part"
+Littelfuse,8541,"antmicro,mouser_catalogue,mouser_part"
+Littelfuse,8542,mouser_catalogue
+Lontium,8542,antmicro
+Luckylight,8542,antmicro
+MERCURY UNITED ELECTRONICS,8541,antmicro
+Macronix,8542,antmicro
+Mentor,7318,antmicro
+Mentor,None,antmicro
+Micro Commercial Components,8541,"antmicro,mouser_catalogue,mouser_part"
+Micro Crystal,8541,"antmicro,mouser_catalogue,mouser_part"
+Micro Crystal,8542,mouser_catalogue
+Microchip,8536,mouser_part
+Microchip,8541,"antmicro,mouser_catalogue,mouser_part"
+Microchip,8542,"antmicro,mouser_catalogue,mouser_part"
+Micron,8542,"antmicro,mouser_catalogue"
+Mirror Semiconductor,7318,antmicro
+Molex,8536,"antmicro,mouser_catalogue,mouser_part"
+Molex,Other,"antmicro,mouser_part"
+Monolithic Power Systems,8504,"antmicro,mouser_catalogue,mouser_part"
+Monolithic Power Systems,8536,"mouser_catalogue,mouser_part"
+Monolithic Power Systems,8541,"mouser_catalogue,mouser_part"
+Monolithic Power Systems,8542,"antmicro,mouser_catalogue,mouser_part"
+Multicomp,8504,antmicro
+Multicomp,8532,antmicro
+Multicomp,8533,antmicro
+Multicomp,8536,antmicro
+Multicomp,8541,"antmicro,mouser_part"
+Murata,8504,"antmicro,mouser_catalogue,mouser_part"
+Murata,8532,"antmicro,mouser_catalogue,mouser_part"
+Murata,8533,"antmicro,mouser_catalogue,mouser_part"
+Murata,8536,"antmicro,mouser_catalogue,mouser_part"
+Murata,8541,"antmicro,mouser_part"
+Murata,8542,"antmicro,mouser_catalogue,mouser_part"
+NDK,8541,"antmicro,mouser_catalogue,mouser_part"
+NDK,8542,mouser_catalogue
+NKK Switches,8536,"antmicro,mouser_catalogue"
+NXP,8504,antmicro
+NXP,8536,mouser_part
+NXP,8541,"antmicro,mouser_part"
+NXP,8542,"antmicro,mouser_catalogue,mouser_part"
+Nexperia,8536,"mouser_catalogue,mouser_part"
+Nexperia,8541,"antmicro,mouser_catalogue,mouser_part"
+Nexperia,8542,"antmicro,mouser_catalogue,mouser_part"
+Nichicon,8532,mouser_part
+Nidec,8533,mouser_catalogue
+Nidec,8536,"antmicro,mouser_catalogue,mouser_part"
+Nidec,8542,mouser_catalogue
+Nordic Semiconductor,8542,"antmicro,mouser_catalogue"
+OM SEMICONDUCTOR,8542,"antmicro,mouser_part"
+OSRAM,8541,"antmicro,mouser_catalogue,mouser_part"
+OmniVision,8542,antmicro
+Omron,8536,"antmicro,mouser_catalogue,mouser_part"
+Omron,8541,mouser_catalogue
+Omron,8542,mouser_catalogue
+Omron,Other,mouser_catalogue
+PEM,7318,"antmicro,mouser_catalogue,mouser_part"
+Panasonic,8504,"antmicro,mouser_part"
+Panasonic,8532,"antmicro,mouser_catalogue,mouser_part"
+Panasonic,8533,"antmicro,mouser_catalogue,mouser_part"
+Panasonic,8536,"antmicro,mouser_catalogue,mouser_part"
+Panjit,8536,mouser_catalogue
+Panjit,8541,"antmicro,mouser_catalogue,mouser_part"
+Panjit,8542,mouser_catalogue
+Phoenix Contact,8533,mouser_catalogue
+Phoenix Contact,8536,"antmicro,mouser_catalogue,mouser_part"
+Phoenix Contact,8542,mouser_catalogue
+QANTEK TECHNOLOGY,8541,antmicro
+Quectel,8536,mouser_catalogue
+Quectel,8542,antmicro
+Quectel,None,antmicro
+Quectel,Other,mouser_catalogue
+QuickLogic,8542,"antmicro,mouser_catalogue"
+ROHM,8533,"antmicro,mouser_catalogue,mouser_part"
+ROHM,8536,mouser_catalogue
+ROHM,8541,"antmicro,mouser_catalogue,mouser_part"
+ROHM,8542,mouser_catalogue
+Raspberry Pi,8542,"antmicro,mouser_catalogue"
+Realtek,8542,antmicro
+Rectron,8541,"antmicro,mouser_catalogue,mouser_part"
+Renesas,8536,mouser_catalogue
+Renesas,8541,mouser_catalogue
+Renesas,8542,"antmicro,mouser_catalogue,mouser_part"
+Richtek,8536,"mouser_catalogue,mouser_part"
+Richtek,8541,mouser_catalogue
+Richtek,8542,"antmicro,mouser_catalogue"
+Rosenberger,7318,mouser_catalogue
+Rosenberger,8536,"antmicro,mouser_catalogue,mouser_part"
+SMARTsemi,8542,antmicro
+SR Passives,8536,antmicro
+STMicroelectronics,8536,"antmicro,mouser_catalogue"
+STMicroelectronics,8541,"antmicro,mouser_catalogue,mouser_part"
+STMicroelectronics,8542,"antmicro,mouser_catalogue,mouser_part"
+Samsung Electro-Mechanics,8504,mouser_catalogue
+Samsung Electro-Mechanics,8532,"antmicro,mouser_catalogue,mouser_part"
+Samtec,7318,mouser_catalogue
+Samtec,8536,"antmicro,mouser_catalogue,mouser_part"
+Samtec,8542,"antmicro,mouser_catalogue"
+SanDisk,8542,"antmicro,mouser_catalogue"
+Schurter,7318,mouser_catalogue
+Schurter,8504,mouser_catalogue
+Schurter,8536,"antmicro,mouser_catalogue,mouser_part"
+Schurter,8541,mouser_catalogue
+Seiko Instruments,8532,mouser_catalogue
+Seiko Instruments,8541,mouser_catalogue
+Seiko Instruments,8542,mouser_catalogue
+Seiko Instruments,None,antmicro
+Seiko Semiconductors,8532,"antmicro,mouser_catalogue,mouser_part"
+Seiko Semiconductors,8541,mouser_catalogue
+Seiko Semiconductors,8542,mouser_catalogue
+Semtec,8541,"antmicro,mouser_part"
+Semtech,8536,mouser_catalogue
+Semtech,8541,"antmicro,mouser_catalogue,mouser_part"
+Semtech,8542,"antmicro,mouser_catalogue,mouser_part"
+Sensirion,8542,"antmicro,mouser_catalogue,mouser_part"
+Silicon Labs,8542,"antmicro,mouser_catalogue,mouser_part"
+Skyworks Solutions,8536,mouser_catalogue
+Skyworks Solutions,8541,antmicro
+Skyworks Solutions,8542,"antmicro,mouser_catalogue,mouser_part"
+Stackpole Electronics,8533,"antmicro,mouser_part"
+TDK,8504,"antmicro,mouser_catalogue,mouser_part"
+TDK,8532,"antmicro,mouser_catalogue,mouser_part"
+TDK,8533,mouser_catalogue
+TDK,8542,"antmicro,mouser_catalogue,mouser_part"
+TDK,Other,mouser_catalogue
+TE CONECTIVITY,8533,"antmicro,mouser_part"
+TE Connectivity,7318,mouser_catalogue
+TE Connectivity,8504,"antmicro,mouser_part"
+TE Connectivity,8533,"antmicro,mouser_catalogue,mouser_part"
+TE Connectivity,8536,"antmicro,mouser_catalogue,mouser_part"
+TE Connectivity,8542,"antmicro,mouser_catalogue"
+TRACO Power,8504,"antmicro,mouser_catalogue,mouser_part"
+TRACO Power,8542,"antmicro,mouser_catalogue,mouser_part"
+TT Electronics,8533,"antmicro,mouser_catalogue,mouser_part"
+TXC,8541,"antmicro,mouser_catalogue,mouser_part"
+TXC,8542,"mouser_catalogue,mouser_part"
+Taiwan Semiconductor,8541,mouser_part
+Taiyo Yuden,8504,"antmicro,mouser_catalogue,mouser_part"
+Taiyo Yuden,8532,mouser_catalogue
+Taiyo Yuden,Other,mouser_catalogue
+Texas Instruments,8536,"mouser_catalogue,mouser_part"
+Texas Instruments,8541,"antmicro,mouser_catalogue,mouser_part"
+Texas Instruments,8542,"antmicro,mouser_catalogue,mouser_part"
+Torex Semiconductor,8536,mouser_catalogue
+Torex Semiconductor,8542,"antmicro,mouser_catalogue,mouser_part"
+Toshiba,8536,mouser_catalogue
+Toshiba,8541,"antmicro,mouser_catalogue,mouser_part"
+Toshiba,8542,"antmicro,mouser_catalogue"
+Vishay,8504,"antmicro,mouser_catalogue,mouser_part"
+Vishay,8532,"antmicro,mouser_catalogue,mouser_part"
+Vishay,8533,"antmicro,mouser_catalogue,mouser_part"
+Vishay,8536,"mouser_catalogue,mouser_part"
+Vishay,8541,"antmicro,mouser_catalogue,mouser_part"
+Vishay,8542,"antmicro,mouser_part"
+WAGO,8536,"antmicro,mouser_catalogue,mouser_part"
+WAGO,8542,mouser_catalogue
+Walsin,8532,"antmicro,mouser_catalogue,mouser_part"
+Walsin,8533,"antmicro,mouser_catalogue,mouser_part"
+Winbond,8542,"antmicro,mouser_catalogue"
+Wurth Elektronik,7318,"antmicro,mouser_part"
+Wurth Elektronik,8504,"antmicro,mouser_catalogue,mouser_part"
+Wurth Elektronik,8532,"antmicro,mouser_catalogue,mouser_part"
+Wurth Elektronik,8533,mouser_catalogue
+Wurth Elektronik,8536,"antmicro,mouser_catalogue,mouser_part"
+Wurth Elektronik,8541,"antmicro,mouser_catalogue,mouser_part"
+Wurth Elektronik,8542,"antmicro,mouser_catalogue"
+Wurth Elektronik,None,antmicro
+Wurth Elektronik,Other,mouser_catalogue
+YIC,8541,antmicro
+Yageo,8504,"antmicro,mouser_part"
+Yageo,8532,"antmicro,mouser_catalogue,mouser_part"
+Yageo,8533,"antmicro,mouser_catalogue,mouser_part"
+Yageo,8536,"antmicro,mouser_catalogue,mouser_part"
+Yageo,8541,"antmicro,mouser_catalogue,mouser_part"
+Yageo,8542,mouser_catalogue
+ept,8536,antmicro
+mCube,8542,antmicro
+onsemi,8536,"mouser_catalogue,mouser_part"
+onsemi,8541,"antmicro,mouser_catalogue,mouser_part"
+onsemi,8542,"antmicro,mouser_catalogue,mouser_part"
+onsemi,Other,mouser_catalogue

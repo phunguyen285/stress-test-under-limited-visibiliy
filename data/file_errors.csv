@@ -1,0 +1,5 @@
+repo,file,error
+sdi-mipi-bridge-hw,sdi-mipi-bridge.kicad_pcb,AttributeError: 'NoneType' object has no attribute 'group'
+kicad-make,tests\reference-outputs\kicad9\globlib\test_project.kicad_pcb,AttributeError: 'NoneType' object has no attribute 'group'
+dc-scm-osm-l-carrier-card,bmc-reference-carrier-board.kicad_pcb,AttributeError: 'NoneType' object has no attribute 'group'
+pmod-i3c-sensor-board,pmod-i3c-sensor-board.kicad_pcb,AttributeError: 'NoneType' object has no attribute 'group'

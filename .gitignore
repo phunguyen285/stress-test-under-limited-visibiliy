@@ -1,0 +1,14 @@
+# your exclusions
+.env
+tbd*
+.idea/
+
+# also recommended: large, re-creatable or Mouser's raw data
+cache/
+antmicro_repos/
+venv/
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
