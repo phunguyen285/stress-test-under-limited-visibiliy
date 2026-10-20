@@ -1,0 +1,44 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=mainblue,line width=0.8pt,fill=lightblue,rounded corners=3pt,
+    text width=1.9cm,align=center,minimum height=1.0cm,inner sep=3pt},
+  dec/.style={draw=mainred,line width=0.8pt,fill=lightred,diamond,aspect=1.5,
+    align=center,inner sep=0.3pt},
+  frame/.style={draw=mainblue!45,dashed,rounded corners=5pt,inner sep=2mm},
+  ftitle/.style={font=\scriptsize\itshape,text=mainblue,inner sep=1.5pt,fill=white},
+  lbl/.style={font=\scriptsize,text=black!60,inner sep=1pt},
+  main/.style={-{Latex[length=1.8mm,width=1.3mm]},line width=0.7pt,black!70},
+]
+% parameter tag, Table~\ref{tab:estimation}
+\newcommand{\pr}[1]{\\[1pt]{\color{mainorange}\tiny #1}}
+% ---- nodes (step labels as in Appendix A)
+\node[box]                (a)  {(a) New product $p$: draw its composition\pr{observed compositions}};
+\node[dec,right=4mm of a] (r)  {reuse?\\[-1pt]{\color{mainorange}\tiny$\rho_c$}};
+\node[box,anchor=south west] (ri) at ([xshift=5mm,yshift=1mm]r.east)
+      {(i) Reuse $m$, eq.~(\ref{eq:reusechoice}); keeps $\mathcal A_m$, $L_{sm}$\pr{$\iota_c$}};
+\node[box,anchor=north west] (nm) at ([xshift=5mm,yshift=-1mm]r.east)
+      {(ii) New material $m$; draw $k_m$\pr{$F_{k,c}$}};
+\node[box,right=5mm of nm] (su) {Existing one by eq.~(\ref{eq:select}) or new w.p.\ $\pi_c(n)$\pr{$\pi^0_c,\theta_c,\gamma,\zeta$; span}};
+\node[box,right=4mm of su] (lt) {Draw $L_{sm}$;\\ first one is active\pr{$\mu_{L,c},\sigma_{L,c}$}};
+\node[box,anchor=west] (q) at ([xshift=5mm]lt.east |- a) {(iii) Draw $q_{pm}$\pr{$r_{q,c},p_{q,c}$}};
+% ---- loops drawn as frames
+\node[frame,fit=(su)(lt)] (fk) {};
+\node[ftitle,anchor=west] at ([xshift=2mm]fk.north west) {each of $k_m$ suppliers};
+\node[frame,fit=(r)(ri)(fk)(q),inner sep=2.6mm] (fs) {};
+\node[ftitle,anchor=west] at ([xshift=2mm]fs.north west) {each slot of $p$ (category $c$)};
+% ---- flow
+\draw[main] (a) -- (r);
+\draw[main] (r.north) |- node[lbl,pos=0.3,left]{yes} (ri.west);
+\draw[main] (r.south) |- node[lbl,pos=0.3,left]{no}  (nm.west);
+\draw[main] (nm) -- (su);
+\draw[main] (su) -- (lt);
+\draw[main] (ri.east) -| (q.north);
+\draw[main] (lt.east) -| (q.south);
+\draw[main] (q.east) -- ++(3mm,0) coordinate (qe) |- ([yshift=-3mm]fs.south -| qe)
+  -| node[lbl,pos=0.25,fill=white]{next product, until the known size or coverage $\eta<\varepsilon$ (Section~\ref{sec:saturation})} (a.south);
+\end{tikzpicture}
+\caption{Network generation. Starting from the observed subnetwork, products are added one at a time; dashed frames are repeated steps, labelled as in Appendix~\ref{app:generator}, and orange tags give the parameters of Table~\ref{tab:estimation}.}
+\label{fig:generation}
+\end{figure}
