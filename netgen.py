@@ -55,6 +55,7 @@ def load_data(data_dir="data"):
     links["lead_time_weeks"] = pd.to_numeric(Q.lead_time_weeks, errors="coerce")
     cen = Q.get("mouser_lt_censored", pd.Series(False, index=Q.index))
     links["lt_censored"] = cen.astype(str).str.lower().eq("true")
+    links["price"] = pd.to_numeric(Q.get("price_qty100"), errors="coerce")
     links = links.drop_duplicates(["material", "supplier"])
     return slots, links
 
@@ -97,6 +98,7 @@ class Network:
         self.mat_cat, self.mat_idx = {}, {}
         self.cat_mats, self.cat_u = defaultdict(list), defaultdict(list)   # u_m per category
         self.A, self.L = {}, {}
+        self.price = {}                      # (s, m) -> unit price of an observed link (generated links: unknown)
         self.sup_cats, self.sup_order, self.cat_sups = {}, [], defaultdict(list)
         self.cat_active, self.active_all = defaultdict(set), set()
         self.cat_qual = defaultdict(set)     # c -> suppliers admissible for >= 1 category-c material (n_c of pi_c)
@@ -300,8 +302,9 @@ def build_network(slots, links, products):
     lk = links[links.material.isin(set(mats.material))].merge(mats, on="material")
     order = {"active": 0, "backup": 1}
     lk = lk.sort_values(["material", "role"], key=lambda c: c.map(order) if c.name == "role" else c, kind="stable")
-    med = lk.groupby("category").lead_time_weeks.median()
-    lt = lk.lead_time_weeks.fillna(lk.category.map(med)).fillna(lk.lead_time_weeks.median()).fillna(12.0)
+    med = lk[lk.role == "active"].groupby("category").lead_time_weeks.median()   # as mrp_sim.load_network
+    lt = lk.lead_time_weeks.fillna(lk.category.map(med))
+    lt = lt.fillna(lt.median()).fillna(12.0)
     lk = lk.assign(lt=np.ceil(lt.to_numpy(float) - 1e-9).clip(min=1))
     net = Network()
     for m, c in mats.itertuples(index=False):
@@ -311,6 +314,7 @@ def build_network(slots, links, products):
     for row in lk.itertuples(index=False):
         if row.category not in NO_SUPPLIER_CATS:
             net.add_qualification(row.supplier, row.material, float(row.lt))
+            net.price[(row.supplier, row.material)] = float(getattr(row, "price", np.nan))
     for p, g in d.groupby("product", sort=False):
         net.add_product(p, 1.0)
         for m, q in g[["material", "q"]].itertuples(index=False):
@@ -328,7 +332,8 @@ def to_mrp(net, backup_rule="not_slower"):
     rows = []
     for m in mats:
         for j, s in enumerate(net.A[m]):
-            rows.append((m, s, "active" if j == 0 else "backup", int(math.ceil(net.L[(s, m)] - 1e-9))))
+            rows.append((m, s, "active" if j == 0 else "backup", int(math.ceil(net.L[(s, m)] - 1e-9)),
+                         net.price.get((s, m), np.nan)))
             used.add(s)
     sups = [s for s in net.sup_order if s in used]
     mi = {m: i for i, m in enumerate(mats)}
@@ -338,7 +343,7 @@ def to_mrp(net, backup_rule="not_slower"):
             if m in mi:
                 r.append(i), c.append(mi[m]), v.append(float(q))
     q = sp.csr_matrix((v, (r, c)), shape=(len(net.products), len(mats)))
-    links = pd.DataFrame(rows, columns=["material", "supplier", "role", "lead_time_weeks"])
+    links = pd.DataFrame(rows, columns=["material", "supplier", "role", "lead_time_weeks", "price"])
     mnet = ms.Network.from_links(q, list(net.products), mats, sups, links, backup_rule=backup_rule)
     return mnet, [s for s in sups if s in net.observed_sups]
 
