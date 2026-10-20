@@ -1,44 +1,88 @@
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  font=\scriptsize,
-  box/.style={draw=mainblue,line width=0.8pt,fill=lightblue,rounded corners=3pt,
-    text width=1.9cm,align=center,minimum height=1.0cm,inner sep=3pt},
-  dec/.style={draw=mainred,line width=0.8pt,fill=lightred,diamond,aspect=1.5,
-    align=center,inner sep=0.3pt},
-  frame/.style={draw=mainblue!45,dashed,rounded corners=5pt,inner sep=2mm},
-  ftitle/.style={font=\scriptsize\itshape,text=mainblue,inner sep=1.5pt,fill=white},
-  lbl/.style={font=\scriptsize,text=black!60,inner sep=1pt},
-  main/.style={-{Latex[length=1.8mm,width=1.3mm]},line width=0.7pt,black!70},
+  node distance=0.32cm and 0.9cm,
+  font=\footnotesize,
+  proc/.style={draw=mainblue, fill=lightblue, line width=0.8pt, rounded corners=3pt,
+    font=\footnotesize, text width=4.6cm, align=center, minimum height=0.7cm, inner sep=2.5pt},
+  side/.style={proc, text width=3.3cm},
+  dec/.style={draw=mainred, fill=lightred, line width=0.8pt, diamond, aspect=4.2,
+    font=\footnotesize, align=center, inner sep=0pt},
+  param/.style={draw=mainorange!80, fill=lightorange, line width=0.7pt, rounded corners=3pt,
+    font=\footnotesize, text width=2.9cm, align=center, minimum height=0.7cm, inner sep=2.5pt},
+  endnode/.style={draw=mainblue, fill=mainblue!15, line width=1.0pt, rounded corners=5pt,
+    font=\footnotesize\bfseries, text width=4.6cm, align=center, minimum height=0.6cm},
+  junc/.style={circle, fill=black!70, draw=none, inner sep=0pt, minimum size=3.2pt},
+  main/.style={-{Latex[length=1.8mm,width=1.3mm]}, line width=0.7pt, black!70},
+  % return paths: arrowhead at the junction they enter, and one midway on the vertical rail
+  back/.style={main, postaction={decorate}, decoration={markings,
+    mark=at position #1 with {\arrow{Latex[length=1.8mm,width=1.3mm]}}}},
+  back/.default=0.5,
+  feed/.style={-{Latex[length=1.8mm,width=1.3mm]}, line width=0.7pt, mainorange!80,
+    dashed, dash pattern=on 3pt off 1.5pt},
+  lbl/.style={font=\footnotesize, color=black!60, inner sep=1pt},
+  every node/.append style={execute at begin node={\hyphenpenalty 10000 }},
 ]
-% parameter tag, Table~\ref{tab:estimation}
-\newcommand{\pr}[1]{\\[1pt]{\color{mainorange}\tiny #1}}
-% ---- nodes (step labels as in Appendix A)
-\node[box]                (a)  {(a) New product $p$: draw its composition\pr{observed compositions}};
-\node[dec,right=4mm of a] (r)  {reuse?\\[-1pt]{\color{mainorange}\tiny$\rho_c$}};
-\node[box,anchor=south west] (ri) at ([xshift=5mm,yshift=1mm]r.east)
-      {(i) Reuse $m$, eq.~(\ref{eq:reusechoice}); keeps $\mathcal A_m$, $L_{sm}$\pr{$\iota_c$}};
-\node[box,anchor=north west] (nm) at ([xshift=5mm,yshift=-1mm]r.east)
-      {(ii) New material $m$; draw $k_m$\pr{$F_{k,c}$}};
-\node[box,right=5mm of nm] (su) {Existing one by eq.~(\ref{eq:select}) or new w.p.\ $\pi_c(n)$\pr{$\pi^0_c,\theta_c,\gamma,\zeta$; span}};
-\node[box,right=4mm of su] (lt) {Draw $L_{sm}$;\\ first one is active\pr{$\mu_{L,c},\sigma_{L,c}$}};
-\node[box,anchor=west] (q) at ([xshift=5mm]lt.east |- a) {(iii) Draw $q_{pm}$\pr{$r_{q,c},p_{q,c}$}};
-% ---- loops drawn as frames
-\node[frame,fit=(su)(lt)] (fk) {};
-\node[ftitle,anchor=west] at ([xshift=2mm]fk.north west) {each of $k_m$ suppliers};
-\node[frame,fit=(r)(ri)(fk)(q),inner sep=2.6mm] (fs) {};
-\node[ftitle,anchor=west] at ([xshift=2mm]fs.north west) {each slot of $p$ (category $c$)};
-% ---- flow
-\draw[main] (a) -- (r);
-\draw[main] (r.north) |- node[lbl,pos=0.3,left]{yes} (ri.west);
-\draw[main] (r.south) |- node[lbl,pos=0.3,left]{no}  (nm.west);
-\draw[main] (nm) -- (su);
-\draw[main] (su) -- (lt);
-\draw[main] (ri.east) -| (q.north);
-\draw[main] (lt.east) -| (q.south);
-\draw[main] (q.east) -- ++(3mm,0) coordinate (qe) |- ([yshift=-3mm]fs.south -| qe)
-  -| node[lbl,pos=0.25,fill=white]{next product, until the known size or coverage $\eta<\varepsilon$ (Section~\ref{sec:saturation})} (a.south);
+%% main column (steps as in Appendix A)
+\node[proc] (s1) {\textbf{Step 1}\; New product $p$:\\draw its composition $(n_{pc})_{c\in\mathcal C}$};
+\node[junc, below=0.25cm of s1] (j1) {};
+\node[dec, below=0.25cm of j1] (d1) {Reuse a material? ($\rho_c$)};
+\node[proc, below=of d1] (s2b) {\textbf{Step 2b}\; New material $m$;\\draw $k_m$ from $F_{k,c}$};
+\node[junc, below=0.25cm of s2b] (j2) {};
+\node[dec, below=0.25cm of j2] (d2) {New supplier? ($\pi_c(n)$)};
+\node[proc, below=of d2] (s3b) {\textbf{Step 3b}\; Create supplier;\\draw its categories};
+\node[junc, below=0.25cm of s3b] (j3) {};
+\node[proc, below=0.25cm of j3] (s4) {\textbf{Step 4}\; Draw $L_{sm}$; the first supplier assigned is active};
+\node[dec, below=of s4] (d3) {$k_m$ suppliers assigned?};
+\node[junc, below=0.25cm of d3] (j4) {};
+\node[proc, below=0.25cm of j4] (s5) {\textbf{Step 5}\; Draw $q_{pm}$:\\$q_{pm}-1\sim\mathrm{NB}(r_{q,c},p_{q,c})$};
+\node[dec, below=of s5] (d4) {More slots in $p$?};
+\node[proc, below=of d4] (s6) {\textbf{Step 6}\; Update novelty share $\eta$, pooled over the $R$ networks};
+\node[dec, below=of s6] (d6) {Known size or coverage?};
+\node[endnode, below=of d6] (out) {Generated network};
+%% side boxes, aligned in one column
+\coordinate (xs) at ($(s1.east)+(1.0,0)$);
+\node[side, anchor=west] (s2a) at (xs |- d1) {\textbf{Step 2a}\; Reuse $m$ by eq.~(\ref{eq:reusechoice});\\keep $\mathcal A_m$, $L_{sm}$, $a^0_{sm}$};
+\node[side, anchor=west] (s3a) at (xs |- d2) {\textbf{Step 3a}\; Choose an existing\\supplier by eq.~(\ref{eq:select})};
+%% rails to the right of the side boxes
+\coordinate (r1) at ($(s2a.east)+(0.3,0)$);
+\coordinate (r2) at ($(s2a.east)+(0.65,0)$);
+\coordinate (r3) at ($(s2a.east)+(1.0,0)$);
+\coordinate (r4) at ($(s2a.east)+(1.35,0)$);
+%% parameters
+\node[param, left=1.0cm of d1] (p1) {Compositions;\\$\rho_c$, $\iota_c$};
+\node[param, left=1.0cm of d2] (p2) {$F_{k,c}$; $\pi_c(n)$; $\gamma$, $\zeta$;\\category span};
+\node[param, left=1.0cm of s4] (p3) {$\mu_{L,c},\sigma_{L,c}$};
+\node[param, left=1.0cm of s5] (p4) {$r_{q,c}$, $p_{q,c}$};
+\node[param, left=1.0cm of d6] (p5) {Known size, or\\$\lambda_h$, $\varepsilon$, $n_\nu$ (Sec.~\ref{sec:saturation})};
+%% main flow
+\draw[main] (s1) -- (j1) -- (d1);
+\draw[main] (d1) -- node[right,lbl]{no} (s2b);
+\draw[main] (d1) -- node[above,lbl]{yes} (s2a);
+\draw[main] (s2b) -- (j2) -- (d2);
+\draw[main] (d2) -- node[right,lbl]{yes, or none eligible} (s3b);
+\draw[main] (d2) -- node[above,lbl]{no} (s3a);
+\draw[main] (s3b) -- (j3) -- (s4);
+\draw[main] (s3a.south) |- (j3);
+\draw[main] (s4) -- (d3);
+\draw[main] (d3) -- node[right,lbl]{yes} (j4) -- (s5);
+\draw[main] (s5) -- (d4);
+\draw[main] (d4) -- node[right,lbl]{no} (s6);
+\draw[main] (s6) -- (d6);
+\draw[main] (d6) -- node[right,lbl]{yes} (out);
+%% loops on the rails (arrowheads on the rail and at the junction)
+\draw[back] (s2a.east) -- (r1) -- (r1 |- j4) -- (j4);
+\draw[back=0.55] (d3.east) -- node[above,lbl,pos=0.15]{no} (r2 |- d3) -- (r2 |- j2) -- (j2);
+\draw[back=0.55] (d4.east) -- node[above,lbl,pos=0.12]{yes} (r3 |- d4) -- (r3 |- j1) -- (j1);
+\coordinate (top) at ($(s1.north)+(0,0.3)$);
+\draw[back=0.5] (d6.east) -- node[above,lbl,pos=0.1]{no} (r4 |- d6) -- (r4 |- top) -- (top) -- (s1.north);
+%% parameter feeds
+\draw[feed] (p1) -- (d1);
+\draw[feed] (p2) -- (d2);
+\draw[feed] (p3) -- (s4);
+\draw[feed] (p4) -- (s5);
+\draw[feed] (p5) -- (d6);
 \end{tikzpicture}
-\caption{Network generation. Starting from the observed subnetwork, products are added one at a time; dashed frames are repeated steps, labelled as in Appendix~\ref{app:generator}, and orange tags give the parameters of Table~\ref{tab:estimation}.}
+\caption{Network generation.}
 \label{fig:generation}
 \end{figure}
