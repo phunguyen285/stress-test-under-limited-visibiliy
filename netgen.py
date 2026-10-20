@@ -808,7 +808,8 @@ def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005,
                 n_new[r] = int((nov > lam[km.predict(Xn)]).sum())
         slots_w.append(n_slots)
         new_w.append(n_new)
-        row = dict(P=P, suppliers=np.mean([len(n.sup_order) for n in nets]))
+        row = dict(P=P, suppliers=np.mean([len(n.sup_order) for n in nets]),
+                   active=np.mean([len(n.active_all) for n in nets]))
         if coverage and P_star is None and len(slots_w) >= B:
             sl, nw = np.sum(slots_w[-B:], 0), np.sum(new_w[-B:], 0)
             bi = boot.integers(0, R, size=(b_boot, R))
