@@ -1,0 +1,17 @@
+macro,tex,value,description
+\genCoveredShareFive,8,8,"Share (%) of statistics whose reference value lies in the central 90%, k = 5"
+\genCoveredShareTen,8,8,"Share (%) of statistics whose reference value lies in the central 90%, k = 10"
+\genCoveredShareTwenty,0,0,"Share (%) of statistics whose reference value lies in the central 90%, k = 20"
+\genCoveredShareForty,17,17,"Share (%) of statistics whose reference value lies in the central 90%, k = 40"
+\genCoveredShareEighty,83,83,"Share (%) of statistics whose reference value lies in the central 90%, k = 80"
+\genGenSuppliersFive,440,440,Mean qualified suppliers of the networks grown from k = 5 to 86 products
+\genGenSuppliersTen,255,255,Mean qualified suppliers of the networks grown from k = 10 to 86 products
+\genGenSuppliersTwenty,218,218,Mean qualified suppliers of the networks grown from k = 20 to 86 products
+\genGenSuppliersForty,214,214,Mean qualified suppliers of the networks grown from k = 40 to 86 products
+\genGenSuppliersEighty,156,156,Mean qualified suppliers of the networks grown from k = 80 to 86 products
+\genObsSuppliers,152,152,Qualified suppliers of the reference network
+\genPstarFive,31,31,"Coverage size at eps = 0.005, k = 5 (0: not reached)"
+\genPstarTen,13,13,"Coverage size at eps = 0.005, k = 10 (0: not reached)"
+\genPstarTwenty,24,24,"Coverage size at eps = 0.005, k = 20 (0: not reached)"
+\genPstarForty,43,43,"Coverage size at eps = 0.005, k = 40 (0: not reached)"
+\genPstarEighty,83,83,"Coverage size at eps = 0.005, k = 80 (0: not reached)"
