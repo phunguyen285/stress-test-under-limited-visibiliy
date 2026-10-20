@@ -1,21 +1,21 @@
 \begin{figure}[htbp]
 \centering
-\resizebox{0.98\textwidth}{!}{%
+{%
 \begin{tikzpicture}[
   node distance=0.5cm and 0.9cm,
   proc/.style={draw=mainblue, fill=lightblue, line width=0.9pt, rounded corners=4pt,
-    font=\small, text width=5.0cm, align=center, minimum height=0.9cm, inner sep=4pt},
+    font=\small, text width=3.6cm, align=center, minimum height=0.8cm, inner sep=4pt},
   simbox/.style={draw=mainblue, fill=lightgreen, line width=0.9pt, rounded corners=4pt,
-    font=\small, text width=5.0cm, align=center, minimum height=0.9cm, inner sep=4pt},
+    font=\small, text width=3.6cm, align=center, minimum height=0.9cm, inner sep=4pt},
   side/.style={proc, text width=3.8cm},
   dec/.style={draw=mainred, fill=lightred, line width=0.9pt, diamond, aspect=3.2,
     font=\small, align=center, inner sep=1pt},
   startnode/.style={draw=black!50, fill=lightgray, line width=0.8pt, rounded corners=4pt,
-    font=\small, text width=5.0cm, align=center, minimum height=0.9cm, inner sep=4pt},
+    font=\small, text width=3.6cm, align=center, minimum height=0.9cm, inner sep=4pt},
   endnode/.style={draw=mainblue, fill=mainblue!15, line width=1.0pt, rounded corners=6pt,
-    font=\small, text width=5.0cm, align=center, minimum height=0.9cm, inner sep=4pt},
+    font=\small, text width=3.6cm, align=center, minimum height=0.9cm, inner sep=4pt},
   extern/.style={draw=black!50, fill=lightgray, line width=0.7pt, rounded corners=3pt,
-    font=\small, text width=3.4cm, align=center, minimum height=0.9cm, inner sep=3pt},
+    font=\small, text width=2.4cm, align=center, minimum height=0.8cm, inner sep=3pt},
   phase/.style={font=\small\bfseries, color=mainblue, anchor=west},
   main/.style={-{Latex[length=2.0mm,width=1.5mm]}, line width=0.8pt, black!70},
   line/.style={line width=0.8pt, black!70},
@@ -26,27 +26,27 @@
   every node/.append style={execute at begin node={\hyphenpenalty 10000 }},
 ]
 %% training phase
-\node[startnode] (in) {$R$ generated networks: observed and generated suppliers, features $\mathbf x_s$ as percentiles};
-\node[proc, below=of in] (g) {Group suppliers by clustering $\mathbf x_s$};
-\node[simbox, below=of g] (init) {Simulate a random sample from each group\\($n_{\min}$ paired replications each)};
+\node[startnode] (in) {Suppliers of the $R$ networks};
+\node[proc, below=of in] (g) {Cluster by features $\mathbf x_s$};
+\node[simbox, below=of g] (init) {Simulate a sample\\per cluster};
 \node[junc, below=0.4cm of init] (jt) {};
-\node[proc, below=0.4cm of jt] (fit) {Fit mean and quantile regressors\\$\widehat f$, $\widehat q_{\alpha/2}$, $\widehat q_{1-\alpha/2}$};
-\node[dec, below=of fit] (bud) {Training budget\\spent?};
+\node[proc, below=0.4cm of jt] (fit) {Fit surrogate};
+\node[dec, below=of fit] (bud) {Budget\\spent?};
 %% loop side
-\node[proc, right=1.6cm of bud, text width=4.2cm] (sel) {Select next suppliers: interval width, closeness to top-$M$ boundary, novelty $\nu_s(\mathcal K)$; part at random};
-\node[simbox, text width=4.2cm] (rep) at (sel |- jt) {Simulate them; add replications by eq.~(\ref{eq:allocation})};
+\node[proc, right=1.2cm of bud, text width=2.8cm] (sel) {Select uncertain or novel suppliers};
+\node[simbox, text width=2.8cm] (rep) at (sel |- jt) {Simulate them};
 %% application phase
-\node[proc, below=0.6cm of bud] (frz) {Freeze model; for each unevaluated observed supplier test eq.~(\ref{eq:acceptance})};
-\node[dec, below=of frz] (acc) {$\widetilde\omega_s\leq\tau$ and\\$\nu_s(\mathcal K)\leq\kappa_{h(s)}$?};
-\node[simbox, below=0.6cm of acc] (cal) {Calibrate intervals on a random sample of accepted suppliers ($n_{\mathrm{eval}}$ replications each), eq.~(\ref{eq:cqr})};
-\node[simbox, right=1.6cm of acc, text width=4.2cm] (rej) {Rejected: simulate within reserved budget, else mark unresolved};
-\node[endnode, below=of cal] (rank) {Rank observed suppliers by $\widehat{\overline\mu}_s$ over $R$ networks; report $f_s$, $W$ and audit};
+\node[proc, below=0.6cm of bud] (frz) {Predict remaining observed suppliers};
+\node[dec, below=of frz] (acc) {Accept\\prediction?};
+\node[simbox, below=0.6cm of acc] (cal) {Calibrate intervals};
+\node[simbox, right=1.2cm of acc, text width=2.8cm] (rej) {Simulate};
+\node[endnode, below=of cal] (rank) {Rank observed suppliers};
 %% external simulation model
-\node[extern, left=1.3cm of init] (simm) {Simulation model (Appendix~\ref{app:simulation}): lost sales vs.\ paired undisrupted run};
+\node[extern, left=1.0cm of init] (simm) {Simulation model\\(Appendix~\ref{app:simulation})};
 %% phase labels
-\node[phase] at ($(in.north west)+(-4.9,0.35)$) {Training};
-\node[phase] at ($(frz.north west)+(-4.9,0.35)$) {Prediction and ranking};
-\draw[black!30, dashed] ($(frz.north west)+(-4.9,0.15)$) -- ($(frz.north east)+(5.6,0.15)$);
+\node[phase] at ($(in.north west)+(-3.6,0.35)$) {Training};
+\node[phase] at ($(frz.north west)+(-3.6,0.35)$) {Prediction and ranking};
+\draw[black!30, dashed] ($(frz.north west)+(-3.6,0.15)$) -- ($(frz.north east)+(4.4,0.15)$);
 %% flow
 \draw[main] (in) -- (g);
 \draw[main] (g) -- (init);
@@ -64,6 +64,6 @@
 %% simulation model (green boxes run it)
 \draw[feed] (simm) -- (init);
 \end{tikzpicture}}
-\caption{Adaptive simulation--surrogate procedure. Green steps run the simulation model.}
+\caption{Adaptive simulation--surrogate procedure (green: simulated).}
 \label{fig:surrogate}
 \end{figure}
