@@ -37,13 +37,13 @@
 \node[junc, below=0.35cm of d3] (j4) {};
 \node[proc, below=0.35cm of j4] (s5) {\textbf{Step 5}\; Draw $q_{pm}$:\\$q_{pm}-1\sim\mathrm{NB}(r_{q,c},p_{q,c})$};
 \node[dec, below=of s5] (d4) {More slots in $p$?};
-\node[proc, below=of d4] (s6) {\textbf{Step 6}\; Update novelty share $\eta$, pooled over the $R$ networks};
-\node[dec, below=of s6] (d6) {Known size or coverage?};
+\node[proc, below=of d4] (s6) {\textbf{Step 6}\; Update $\eta$ over the last $B$ products of the $R$ networks};
+\node[dec, below=of s6] (d6) {Known size, coverage\\or $P^{\max}$ reached?};
 \node[endnode, below=of d6] (out) {Generated network};
 %% side boxes, aligned in one column
 \coordinate (xs) at ($(s1.east)+(1.1,0)$);
-\node[side, anchor=west] (s2a) at (xs |- d1) {\textbf{Step 2a}\; Reuse $m$ by eq.~(\ref{eq:reusechoice});\\keep $\mathcal A_m$, $L_{sm}$, $a^0_{sm}$};
-\node[side, anchor=west] (s3a) at (xs |- d2) {\textbf{Step 3a}\; Choose an existing\\supplier by eq.~(\ref{eq:select})};
+\node[side, anchor=west] (s2a) at (xs |- d1) {\textbf{Step 2a}\; Reuse $m$;\\keep $\mathcal A_m$, $L_{sm}$, $a^0_{sm}$};
+\node[side, anchor=west] (s3a) at (xs |- d2) {\textbf{Step 3a}\; Choose an existing supplier};
 %% rails to the right of the side boxes
 \coordinate (r1) at ($(s2a.east)+(0.85,0)$);
 \coordinate (r2) at ($(s2a.east)+(0.45,0)$);
@@ -54,7 +54,7 @@
 \node[param, left=0.8cm of d2] (p2) {$F_{k,c}$; $\pi_c(n)$; $\gamma$, $\zeta$;\\category span};
 \node[param, left=0.8cm of s4] (p3) {$\mu_{L,c},\sigma_{L,c}$};
 \node[param, left=0.8cm of s5] (p4) {$r_{q,c}$, $p_{q,c}$};
-\node[param, left=0.8cm of d6] (p5) {Known size, or\\$\lambda_h$, $\varepsilon$, $n_\nu$ (Sec.~\ref{sec:saturation})};
+\node[param, left=0.8cm of d6] (p5) {Known size, or\\$\lambda_h$, $\varepsilon$, $B$, $P^{\max}$};
 %% main flow
 \draw[main] (s1) -- (j1) -- (d1);
 \draw[main] (d1) -- node[right,lbl]{no} (s2b);

@@ -1,4 +1,4 @@
-"""Network generator (paper §3.2 and Appendix A) on the collected data, and the statistics it is fitted to and
+"""Network generator (paper §3.3 and Appendix A) on the collected data, and the statistics it is fitted to and
 validated on.
 
 Data: data/slots.csv (product, material, category, supplier, q), data/qualified.csv (material, supplier, role,
@@ -755,7 +755,7 @@ def param_table(prm):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# growth to a known size and to the coverage size P* (stopping rule, §3.2.4)
+# growth to a known size and to the coverage size P* (stopping rule, §3.3.3)
 # ----------------------------------------------------------------------------------------------------------------
 def cluster_observed(net, seed=2026, H=None):
     X = pct_features(net)
@@ -769,46 +769,55 @@ def cluster_observed(net, seed=2026, H=None):
     return km, lam
 
 
-def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.05, se_max=0.02, p_max=400, b_boot=1000):
-    """Grow R networks from the observed subnetwork one product at a time (independent random numbers). Stops at
-    the coverage size P* (first size at which the upper 95 % bootstrap bound of the novelty share eta falls below
-    eps) and/or at the known size P_known, whichever is later. Returns dict(P_star, at_known, at_star, hist)."""
+def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005, B=3, p_max=400, b_boot=1000):
+    """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
+
+    Stopping rule (§3.3.3): a new supplier is of a new kind if its novelty against the suppliers already in its
+    network exceeds lambda_h of its nearest group of observed suppliers. After each product, the novelty share eta is
+    the share of slots added by the last B products of all R networks that bring a supplier of a new kind. The
+    coverage size P* is the first size at which the upper 95 % bound of eta (bootstrap over networks) falls below
+    eps; growth stops there and/or at the known size P_known, whichever is later, and at p_max (P^max) at the latest.
+    Returns dict(P_star, capped, at_known, at_star, hist, lam, B); capped is True when coverage was not reached by
+    p_max, in which case P_star = p_max and at_star holds the networks at p_max."""
     km, lam = cluster_observed(net_obs, seed)
-    n_nu = math.ceil(eps * (1 - eps) / se_max ** 2)
     nets = [copy.deepcopy(net_obs) for _ in range(R)]
     rngs = [np.random.default_rng([seed, 99, r]) for r in range(R)]
     boot = np.random.default_rng([seed, 100])
-    rec, hist = [], []
-    P_star, at_star, at_known = None, None, None
+    slots_w, new_w, hist = [], [], []          # per added product: slots and new-kind suppliers of each network
+    P_star, at_star, at_known, capped = None, None, None, False
     P = len(net_obs.products)
     if P_known is not None and P >= P_known:
         at_known = [copy.deepcopy(n) for n in nets]
-    while P < p_max:
+    while True:
         if (not coverage or P_star is not None) and (P_known is None or at_known is not None):
             break
+        if P >= p_max:
+            if coverage and P_star is None:
+                P_star, at_star, capped = P, [copy.deepcopy(n) for n in nets], True
+            break
         P += 1
+        n_slots, n_new = np.zeros(R), np.zeros(R)
         for r, net in enumerate(nets):
             n_before = len(net.sup_order)
-            grow_one_product(net, prm, rngs[r])
+            p = grow_one_product(net, prm, rngs[r])
+            n_slots[r] = len(net.slots[p])
             if coverage and P_star is None and len(net.sup_order) > n_before:
                 X = pct_features(net)
                 Xn = X[n_before:]
                 nov = novelty(Xn, X[:n_before])
-                h = km.predict(Xn)
-                rec += [(P, r, bool(v > lam[g])) for v, g in zip(nov, h)]
+                n_new[r] = int((nov > lam[km.predict(Xn)]).sum())
+        slots_w.append(n_slots)
+        new_w.append(n_new)
         row = dict(P=P, suppliers=np.mean([len(n.sup_order) for n in nets]))
-        if coverage and P_star is None and len(rec) >= n_nu:
-            win = rec[-n_nu:]
-            cnt, nov_ = np.zeros(R), np.zeros(R)
-            for _P, r, f in win:
-                cnt[r] += 1
-                nov_[r] += f
+        if coverage and P_star is None and len(slots_w) >= B:
+            sl, nw = np.sum(slots_w[-B:], 0), np.sum(new_w[-B:], 0)
             bi = boot.integers(0, R, size=(b_boot, R))
-            eta_b = nov_[bi].sum(1) / np.maximum(cnt[bi].sum(1), 1)
-            row.update(eta=nov_.sum() / cnt.sum(), ub=float(np.quantile(eta_b, 0.95)))
+            eta_b = nw[bi].sum(1) / np.maximum(sl[bi].sum(1), 1)
+            row.update(eta=nw.sum() / sl.sum(), ub=float(np.quantile(eta_b, 0.95)))
             if row["ub"] < eps:
                 P_star, at_star = P, [copy.deepcopy(n) for n in nets]
         if P_known is not None and P == P_known:
             at_known = [copy.deepcopy(n) for n in nets]
         hist.append(row)
-    return dict(P_star=P_star, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), lam=lam, n_nu=n_nu)
+    return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), lam=lam,
+                B=B)
