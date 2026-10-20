@@ -176,11 +176,10 @@ def ensemble_reference(nets, dems, sts, items, n_rep=2, base=3_000_000, n_jobs=1
     """Brute-force ensemble impacts: every observed item simulated n_rep times; an observed supplier's reference is
     its mean over the networks and replications (eq. rankscore with every item simulated). Seeds base + j are used
     by no method. Returns (Series by name, runs)."""
-    from concurrent.futures import ProcessPoolExecutor
     o = items[items.observed]
     jobs = [(g, o[o.g == g].s.to_numpy(int)) for g in sorted(o.g.unique())]
     if n_jobs > 1:
-        with ProcessPoolExecutor(max_workers=n_jobs) as ex:
+        with ms.pool(n_jobs) as ex:
             futs = [ex.submit(_ensemble_ref_worker, g, nets, dems, sts, s, n_rep, base) for g, s in jobs]
             rows = [r for f in futs for r in f.result()]
     else:
