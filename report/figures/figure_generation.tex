@@ -1,15 +1,15 @@
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=0.32cm and 0.9cm,
+  node distance=0.5cm and 0.9cm,
   font=\footnotesize,
   proc/.style={draw=mainblue, fill=lightblue, line width=0.8pt, rounded corners=3pt,
-    font=\footnotesize, text width=4.6cm, align=center, minimum height=0.7cm, inner sep=2.5pt},
-  side/.style={proc, text width=3.3cm},
-  dec/.style={draw=mainred, fill=lightred, line width=0.8pt, diamond, aspect=4.2,
+    font=\footnotesize, text width=4.6cm, align=center, minimum height=0.8cm, inner sep=3pt},
+  side/.style={proc, text width=3.5cm},
+  dec/.style={draw=mainred, fill=lightred, line width=0.8pt, diamond, aspect=3.6,
     font=\footnotesize, align=center, inner sep=0pt},
   param/.style={draw=mainorange!80, fill=lightorange, line width=0.7pt, rounded corners=3pt,
-    font=\footnotesize, text width=2.9cm, align=center, minimum height=0.7cm, inner sep=2.5pt},
+    font=\footnotesize, text width=2.6cm, align=center, minimum height=0.7cm, inner sep=2.5pt},
   endnode/.style={draw=mainblue, fill=mainblue!15, line width=1.0pt, rounded corners=5pt,
     font=\footnotesize\bfseries, text width=4.6cm, align=center, minimum height=0.6cm},
   junc/.style={circle, fill=black!70, draw=none, inner sep=0pt, minimum size=3.2pt},
@@ -25,36 +25,36 @@
 ]
 %% main column (steps as in Appendix A)
 \node[proc] (s1) {\textbf{Step 1}\; New product $p$:\\draw its composition $(n_{pc})_{c\in\mathcal C}$};
-\node[junc, below=0.25cm of s1] (j1) {};
-\node[dec, below=0.25cm of j1] (d1) {Reuse a material? ($\rho_c$)};
+\node[junc, below=0.35cm of s1] (j1) {};
+\node[dec, below=0.35cm of j1] (d1) {Reuse a material? ($\rho_c$)};
 \node[proc, below=of d1] (s2b) {\textbf{Step 2b}\; New material $m$;\\draw $k_m$ from $F_{k,c}$};
-\node[junc, below=0.25cm of s2b] (j2) {};
-\node[dec, below=0.25cm of j2] (d2) {New supplier? ($\pi_c(n)$)};
+\node[junc, below=0.35cm of s2b] (j2) {};
+\node[dec, below=0.35cm of j2] (d2) {New supplier? ($\pi_c(n)$)};
 \node[proc, below=of d2] (s3b) {\textbf{Step 3b}\; Create supplier;\\draw its categories};
-\node[junc, below=0.25cm of s3b] (j3) {};
-\node[proc, below=0.25cm of j3] (s4) {\textbf{Step 4}\; Draw $L_{sm}$; the first supplier assigned is active};
+\node[junc, below=0.35cm of s3b] (j3) {};
+\node[proc, below=0.35cm of j3] (s4) {\textbf{Step 4}\; Draw $L_{sm}$; the first supplier assigned is active};
 \node[dec, below=of s4] (d3) {$k_m$ suppliers assigned?};
-\node[junc, below=0.25cm of d3] (j4) {};
-\node[proc, below=0.25cm of j4] (s5) {\textbf{Step 5}\; Draw $q_{pm}$:\\$q_{pm}-1\sim\mathrm{NB}(r_{q,c},p_{q,c})$};
+\node[junc, below=0.35cm of d3] (j4) {};
+\node[proc, below=0.35cm of j4] (s5) {\textbf{Step 5}\; Draw $q_{pm}$:\\$q_{pm}-1\sim\mathrm{NB}(r_{q,c},p_{q,c})$};
 \node[dec, below=of s5] (d4) {More slots in $p$?};
 \node[proc, below=of d4] (s6) {\textbf{Step 6}\; Update novelty share $\eta$, pooled over the $R$ networks};
 \node[dec, below=of s6] (d6) {Known size or coverage?};
 \node[endnode, below=of d6] (out) {Generated network};
 %% side boxes, aligned in one column
-\coordinate (xs) at ($(s1.east)+(1.0,0)$);
+\coordinate (xs) at ($(s1.east)+(1.1,0)$);
 \node[side, anchor=west] (s2a) at (xs |- d1) {\textbf{Step 2a}\; Reuse $m$ by eq.~(\ref{eq:reusechoice});\\keep $\mathcal A_m$, $L_{sm}$, $a^0_{sm}$};
 \node[side, anchor=west] (s3a) at (xs |- d2) {\textbf{Step 3a}\; Choose an existing\\supplier by eq.~(\ref{eq:select})};
 %% rails to the right of the side boxes
-\coordinate (r1) at ($(s2a.east)+(0.3,0)$);
-\coordinate (r2) at ($(s2a.east)+(0.65,0)$);
-\coordinate (r3) at ($(s2a.east)+(1.0,0)$);
-\coordinate (r4) at ($(s2a.east)+(1.35,0)$);
+\coordinate (r1) at ($(s2a.east)+(0.85,0)$);
+\coordinate (r2) at ($(s2a.east)+(0.45,0)$);
+\coordinate (r3) at ($(s2a.east)+(1.3,0)$);
+\coordinate (r4) at ($(s2a.east)+(1.7,0)$);
 %% parameters
-\node[param, left=1.0cm of d1] (p1) {Compositions;\\$\rho_c$, $\iota_c$};
-\node[param, left=1.0cm of d2] (p2) {$F_{k,c}$; $\pi_c(n)$; $\gamma$, $\zeta$;\\category span};
-\node[param, left=1.0cm of s4] (p3) {$\mu_{L,c},\sigma_{L,c}$};
-\node[param, left=1.0cm of s5] (p4) {$r_{q,c}$, $p_{q,c}$};
-\node[param, left=1.0cm of d6] (p5) {Known size, or\\$\lambda_h$, $\varepsilon$, $n_\nu$ (Sec.~\ref{sec:saturation})};
+\node[param, left=0.8cm of d1] (p1) {Compositions;\\$\rho_c$, $\iota_c$};
+\node[param, left=0.8cm of d2] (p2) {$F_{k,c}$; $\pi_c(n)$; $\gamma$, $\zeta$;\\category span};
+\node[param, left=0.8cm of s4] (p3) {$\mu_{L,c},\sigma_{L,c}$};
+\node[param, left=0.8cm of s5] (p4) {$r_{q,c}$, $p_{q,c}$};
+\node[param, left=0.8cm of d6] (p5) {Known size, or\\$\lambda_h$, $\varepsilon$, $n_\nu$ (Sec.~\ref{sec:saturation})};
 %% main flow
 \draw[main] (s1) -- (j1) -- (d1);
 \draw[main] (d1) -- node[right,lbl]{no} (s2b);
@@ -74,7 +74,7 @@
 \draw[back] (s2a.east) -- (r1) -- (r1 |- j4) -- (j4);
 \draw[back=0.55] (d3.east) -- node[above,lbl,pos=0.15]{no} (r2 |- d3) -- (r2 |- j2) -- (j2);
 \draw[back=0.55] (d4.east) -- node[above,lbl,pos=0.12]{yes} (r3 |- d4) -- (r3 |- j1) -- (j1);
-\coordinate (top) at ($(s1.north)+(0,0.3)$);
+\coordinate (top) at ($(s1.north)+(0,0.4)$);
 \draw[back=0.5] (d6.east) -- node[above,lbl,pos=0.1]{no} (r4 |- d6) -- (r4 |- top) -- (top) -- (s1.north);
 %% parameter feeds
 \draw[feed] (p1) -- (d1);
