@@ -18,6 +18,7 @@ from __future__ import annotations
 import copy
 import math
 import time
+import warnings
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
 
@@ -185,20 +186,8 @@ class GenParams:
     lt_max: dict = field(default_factory=dict)  # c -> longest observed lead time (truncation)
     no_sup: frozenset = NO_SUPPLIER_CATS
 
-    nu0: dict = field(default_factory=dict)        # declining new-material probability (see reuse_prob)
-    rho_theta: dict = field(default_factory=dict)
-
     def pi(self, c, n):
         return min(1.0, self.pi0[c] * (1.0 + n) ** (-self.theta[c]))
-
-    def reuse_prob(self, c, n):
-        """rho_c(n): constant rho_c (eq. reusechoice as written) or, where rho_theta_c is set, 1 - nu_c(n) with the
-        new-material probability nu_c(n) = min(1, nu0_c (1 + n)^-rho_theta_c) declining with the number n of
-        category-c materials already in the network (as pi_c(n), eq. pidecline)."""
-        th = self.rho_theta.get(c)
-        if th is None:
-            return self.rho.get(c, 0.0)
-        return 1.0 - min(1.0, self.nu0[c] * (1.0 + n) ** (-th))
 
 
 def _choose(weights, rng):
@@ -269,7 +258,7 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             used = [net.mat_idx[m] for m, _q in net.slots[p] if net.mat_cat[m] == c]
             elig = len(u) > len(used)
             m = None
-            if rng.random() < prm.reuse_prob(c, len(u)) and elig:      # 2(b)i reuse, eq. (reusechoice)
+            if rng.random() < prm.rho.get(c, 0.0) and elig:      # 2(b)i reuse, eq. (reusechoice)
                 wts = np.asarray(u, float) + prm.iota[c]
                 if used:
                     wts[used] = 0.0
@@ -586,16 +575,12 @@ def subset_stats(net, prods, cats, P_grid, rng):
         st[f"r_{c}"] = 1 - len(u) / u.sum() if len(u) else np.nan
         st[f"share2_{c}"] = float((u >= 2).mean()) if len(u) else np.nan
     seen, acc, Pset = {c: set() for c in cats}, [], set(P_grid)
-    mseen, macc = {c: set() for c in cats}, []
     for i, p in enumerate(rng.permutation(prods), 1):
         for c in cats:
             seen[c] |= pc[p][c]
-        for m, _ in net.slots[p]:
-            mseen[net.mat_cat[m]].add(m)
         if i in Pset:
             acc.append([len(seen[c]) for c in cats])
-            macc.append([len(mseen[c]) for c in cats])
-    st["acc"], st["macc"] = np.array(acc), np.array(macc)
+    st["acc"] = np.array(acc)
     st["spp"] = float(np.mean([len(set().union(*pc[p].values())) for p in prods]))
     b = defaultdict(int)
     for p in prods:
@@ -604,6 +589,13 @@ def subset_stats(net, prods, cats, P_grid, rng):
     b = np.array(list(b.values()), float)
     st["gini_b"], st["share2b"] = gini(b), float((b >= 2).mean()) if len(b) else np.nan
     return st
+
+
+def _nanmeans(out):
+    """Means over replications, NaN where a statistic is undefined in every replication (a category never used)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return {k: np.nanmean(v, axis=0) for k, v in out.items()}
 
 
 def simulate_from_empty(prm, n_rep, seed, P_grid, N_total=None):
@@ -624,26 +616,24 @@ def simulate_from_empty(prm, n_rep, seed, P_grid, N_total=None):
             st = subset_stats(net, [p for j, p in ids if j < n], prm.cats, P_grid, rng)
             for k, v in st.items():
                 out[k].append(v)
-        return {k: np.nanmean(v, axis=0) for k, v in out.items()}
+        return _nanmeans(out)
     for rep in range(n_rep):
         rng = np.random.default_rng([seed, rep])
         net = Network()
-        acc, macc = [], []
+        acc = []
         for i, j in enumerate(rng.permutation(len(comps)), 1):
             grow_one_product(net, prm, rng, comp=comps[j])
             if i in Pset:
                 acc.append([len(net.cat_active[c]) for c in prm.cats])
-                macc.append([len(net.cat_mats[c]) for c in prm.cats])
         st = network_stats(net)
         for c in prm.cats:
             out[f"r_{c}"].append(st[f"r_{c}"])
             out[f"share2_{c}"].append(st[f"share2_{c}"])
         out["acc"].append(np.array(acc))
-        out["macc"].append(np.array(macc))
         out["spp"].append(st["sup_per_product"])
         out["gini_b"].append(st["gini_breadth"])
         out["share2b"].append(st["share_sup_2plus"])
-    return {k: np.nanmean(v, axis=0) for k, v in out.items()}
+    return _nanmeans(out)
 
 
 def _rel(a, b, floor):
@@ -653,9 +643,7 @@ def _rel(a, b, floor):
 def _loss_reuse(sim, tg, c):
     if np.isnan(tg[f"r_{c}"]):
         return 0.0
-    j = CATS.index(c)
-    curve = float(np.mean(((sim["macc"][:, j] - tg["macc"][:, j]) / np.maximum(tg["macc"][:, j], 1.0)) ** 2))
-    return _rel(sim[f"r_{c}"], tg[f"r_{c}"], 0.05) + _rel(sim[f"share2_{c}"], tg[f"share2_{c}"], 0.05) + curve
+    return _rel(sim[f"r_{c}"], tg[f"r_{c}"], 0.05) + _rel(sim[f"share2_{c}"], tg[f"share2_{c}"], 0.05)
 
 
 def _loss_sup(sim, tg, j):
@@ -671,8 +659,7 @@ def _grid(base, tg, points, setter, loss, n_rep, seed, N_total=None):
     return L
 
 
-def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, reuse_decline=False,
-             verbose=False):
+def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, verbose=False):
     """All generator parameters from the observed subnetwork (Table tab:estimation). Simulated method of moments on
     a grid followed by a finer local grid (robust to the step-function objective of a discrete simulation; the paper
     says grid then Nelder-Mead). N_total: see simulate_from_empty (None: Appendix A as written).
@@ -682,31 +669,21 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     cats = CATS
     n = len(net.products)
     P_grid = sorted(set(np.unique(np.linspace(1, n, min(n, 10)).round().astype(int))))
-    acc, _tot, macc = accumulation_observed(net, cats, P_grid, n_orders, np.random.default_rng(seed), materials=True)
+    acc, _tot = accumulation_observed(net, cats, P_grid, n_orders, np.random.default_rng(seed))
     st = network_stats(net)
-    tg = {**st, "acc": acc, "macc": macc, "P_grid": P_grid, "spp": st["sup_per_product"], "gini_b": st["gini_breadth"],
+    tg = {**st, "acc": acc, "P_grid": P_grid, "spp": st["sup_per_product"], "gini_b": st["gini_breadth"],
           "share2b": st["share_sup_2plus"]}
     base = GenParams(cats=cats, comps=d["comps"], rho={c: 0.5 for c in cats}, iota={c: 1.0 for c in cats},
                      pi0={c: 0.5 for c in cats}, theta={c: 0.5 for c in cats}, gamma=0.0, zeta=zeta,
                      nb=d["nb"], span=d["span"], Fk=d["Fk"], lt=d["lt"], lt_max=d["lt_max"])
-    # 1. reuse; targets: repetition, share of materials used by 2+ products and the material accumulation curve
+    # 1. reuse; targets: repetition and the share of materials used by 2+ products
     lr = lambda sim, tg_, j: _loss_reuse(sim, tg_, cats[j])                      # noqa: E731
-    if reuse_decline:
-        set_reuse = lambda b, pt: replace(b, nu0={c: pt[c][0] for c in cats}, rho_theta={c: pt[c][1] for c in cats},
-                                          iota={c: pt[c][2] for c in cats})        # noqa: E731
-        grid = [(v, t, i) for v in [0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.5, 2.5, 4.0]
-                for t in [0.0, 0.2, 0.4, 0.6, 0.9] for i in [0.05, 0.3, 2.0]]
-        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
-        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
-        offs = [(fv, dt, fi) for fv in (0.8, 1.0, 1.25) for dt in (-0.1, 0.0, 0.1) for fi in (0.5, 1.0, 2.0)]
-        pts = [{c: (best[c][0] * fv, max(best[c][1] + dt, 0.0), best[c][2] * fi) for c in cats} for fv, dt, fi in offs]
-    else:
-        set_reuse = lambda b, pt: replace(b, rho={c: pt[c][0] for c in cats}, iota={c: pt[c][1] for c in cats})  # noqa
-        grid = [(r, i) for r in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] for i in [0.05, 0.2, 1.0, 5.0]]
-        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
-        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
-        offs = [(dr, fi) for dr in (-0.06, -0.03, 0.0, 0.03, 0.06) for fi in (0.5, 1.0, 2.0)]
-        pts = [{c: (min(max(best[c][0] + dr, 0.0), 0.98), best[c][1] * fi) for c in cats} for dr, fi in offs]
+    set_reuse = lambda b, pt: replace(b, rho={c: pt[c][0] for c in cats}, iota={c: pt[c][1] for c in cats})  # noqa
+    grid = [(r, i) for r in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] for i in [0.05, 0.2, 1.0, 5.0]]
+    L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
+    best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+    offs = [(dr, fi) for dr in (-0.06, -0.03, 0.0, 0.03, 0.06) for fi in (0.5, 1.0, 2.0)]
+    pts = [{c: (min(max(best[c][0] + dr, 0.0), 0.98), best[c][1] * fi) for c in cats} for dr, fi in offs]
     L = _grid(base, tg, pts, set_reuse, lr, n_rep, seed, N_total)
     base = set_reuse(base, {c: pts[int(np.argmin(L[:, j]))][c] for j, c in enumerate(cats)})
     if verbose:
@@ -746,8 +723,7 @@ def param_table(prm):
     rows = []
     for c in prm.cats:
         k = prm.Fk.get(c)
-        rows.append(dict(category=c, rho=prm.rho.get(c), nu0=prm.nu0.get(c), rho_theta=prm.rho_theta.get(c),
-                         iota=prm.iota[c], pi0=prm.pi0[c], theta=prm.theta[c],
+        rows.append(dict(category=c, rho=prm.rho[c], iota=prm.iota[c], pi0=prm.pi0[c], theta=prm.theta[c],
                          nb_r=prm.nb[c][0] if prm.nb.get(c) else None, nb_p=prm.nb[c][1] if prm.nb.get(c) else None,
                          mean_k=float(k[0] @ k[1]) if k else None, lt_median=math.exp(prm.lt[c][0]),
                          lt_sigma=prm.lt[c][1], lt_max=prm.lt_max.get(c)))

@@ -6,6 +6,7 @@ undisrupted baseline is the calibrated one of notebook 4 (service-level safety s
 Impacts are lost sales in units of finished product. Reference impacts are means over N_REF paired replications with
 seeds REF_SEEDS, which no method ever uses.
 """
+import time
 from dataclasses import replace
 
 import numpy as np
@@ -114,12 +115,304 @@ def exp2_repetition(rep, net, demand, budgets=EXP2_BUDGETS, taus=None, methods=(
             rows.append(dict(rep=rep, method="adaptive", b=b, B=B, tau=np.nan, used=bud.used, phases=bud.by_phase,
                              top=list(names[sg.ranking(sc, priority)][:N_KEEP])))
         if "full" in methods:
-            for tau in taus:
-                res = sg.run_procedure(oracle, items, X, B, replace(proc, tau=tau), seed=rep)
+            for tau, res in sg.run_procedure(oracle, items, X, B, proc, seed=rep, taus=taus).items():
                 rows.append(dict(rep=rep, method="full", b=b, B=B, tau=tau, used=res["used"], phases=res["by_phase"],
                                  top=list(res["scores"].index[:N_KEEP]), accepted=res["n_accepted"],
                                  unresolved=res["n_unresolved"], audit_n=len(res["audit"]),
                                  audit_covered=float(res["audit"].covered.mean()) if len(res["audit"]) else np.nan))
     for r in rows:
         r["simulations"] = oracle.runs
+    return rows
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# generated ensembles (notebooks 6 and 7)
+# ----------------------------------------------------------------------------------------------------------------
+EXP_SEED = 2026
+
+
+def observed_suppliers(net_rev):
+    """Suppliers ranked in a mask: those active for at least one material of the revealed products."""
+    return sorted(net_rev.active_all)
+
+
+def ensemble_items(gen_nets, observed):
+    """mrp_sim networks of generated networks, their settings, and one item per active supplier and network with
+    its percentile features (observed: the supplier is one of `observed`). Returns (nets, demands, settings, items,
+    X, raw features)."""
+    import netgen as ng
+    import surrogate as sg
+    nets, dems, sts, rows, Xs, Fs = [], [], [], [], [], []
+    obs = set(observed)
+    for g, gn in enumerate(gen_nets):
+        mnet, _ = ng.to_mrp(gn)
+        dem = ms.Demand.equal(mnet.shape[0])
+        st = settings_for(mnet)
+        sup = active_suppliers(mnet)
+        F = sg.supplier_features(mnet, dem, st, sup)
+        nets.append(mnet), dems.append(dem), sts.append(st)
+        Xs.append(sg.percentiles(F))
+        Fs.append(F.assign(g=g))
+        rows.append(pd.DataFrame(dict(g=g, s=sup, name=F.supplier.to_numpy(),
+                                      observed=[n in obs for n in F.supplier])))
+    return nets, dems, sts, pd.concat(rows, ignore_index=True), np.vstack(Xs), pd.concat(Fs, ignore_index=True)
+
+
+def _ensemble_ref_worker(g, nets, dems, sts, sup_idx, n_rep, base):
+    rows = []
+    net, dem, st = nets[g], dems[g], sts[g]
+    for j in range(n_rep):
+        seed = base + j
+        draws = ms._draws(net, dem, st, seed)
+        b = ms.simulate(net, dem, st, None, seed, draws=draws)["LS"]
+        t0 = ms.start_of(seed, STARTS)
+        for s in sup_idx:
+            r = ms.simulate(net, dem, st, ms.Disruption(int(s), t0, TD, SEVERITY), seed, draws=draws)
+            rows.append((g, int(s), net.suppliers[int(s)], j, r["LS"] - b))
+    return rows
+
+
+def ensemble_reference(nets, dems, sts, items, n_rep=2, base=3_000_000, n_jobs=1):
+    """Brute-force ensemble impacts: every observed item simulated n_rep times; an observed supplier's reference is
+    its mean over the networks and replications (eq. rankscore with every item simulated). Seeds base + j are used
+    by no method. Returns (Series by name, runs)."""
+    from concurrent.futures import ProcessPoolExecutor
+    o = items[items.observed]
+    jobs = [(g, o[o.g == g].s.to_numpy(int)) for g in sorted(o.g.unique())]
+    if n_jobs > 1:
+        with ProcessPoolExecutor(max_workers=n_jobs) as ex:
+            futs = [ex.submit(_ensemble_ref_worker, g, nets, dems, sts, s, n_rep, base) for g, s in jobs]
+            rows = [r for f in futs for r in f.result()]
+    else:
+        rows = [r for g, s in jobs for r in _ensemble_ref_worker(g, nets, dems, sts, s, n_rep, base)]
+    runs = pd.DataFrame(rows, columns=["g", "s", "name", "rep", "y"])
+    return runs.groupby(["name", "g"]).y.mean().groupby("name").mean().sort_values(ascending=False), runs
+
+
+def ensemble_load_order(items, F):
+    """Observed suppliers by their mean relative load over the networks, largest first (the load ranking)."""
+    o = F.merge(items[items.observed][["g", "name"]], left_on=["g", "supplier"], right_on=["g", "name"])
+    return list(o.groupby("name").w_rel.mean().sort_values(ascending=False).index)
+
+
+def exp2b_repetition(rep, nets, dems, sts, items, X, priority, budgets, taus, M=M_TOP, seed_base=4_000_000,
+                     proc=None):
+    """Experiment 2b, repetition rep: the methods on the observed suppliers of R generated networks at equal budgets
+    B = b x (number of observed suppliers), sharing one oracle. priority: ensemble_load_order (the load ranking)."""
+    import surrogate as sg
+    oracle = sg.SimOracle(nets, dems, sts, base=seed_base + 10_000 * rep, starts=STARTS, duration=TD,
+                          severity=SEVERITY)
+    proc = proc or sg.ProcSettings(M=M)
+    N = len(priority)
+    rows = [dict(rep=rep, method="load", b=0.0, B=0, tau=np.nan, used=0, phases={}, top=priority[:N_KEEP])]
+    for b in budgets:
+        B = int(round(b * N))
+        sc, bud = sg.rank_uniform_ensemble(oracle, items, B, priority, seed=rep)
+        rows.append(dict(rep=rep, method="uniform", b=b, B=B, tau=np.nan, used=bud.used, phases=bud.by_phase,
+                         top=sg.ranking(sc, priority)[:N_KEEP]))
+        sc, bud = sg.rank_adaptive_ensemble(oracle, items, B, M, priority, seed=rep)
+        rows.append(dict(rep=rep, method="adaptive", b=b, B=B, tau=np.nan, used=bud.used, phases=bud.by_phase,
+                         top=sg.ranking(sc, priority)[:N_KEEP]))
+        res = sg.run_procedure(oracle, items, X, B, proc, seed=rep, taus=list(taus))
+        for tau, r in res.items():
+            rows.append(dict(rep=rep, method="full", b=b, B=B, tau=tau, used=r["used"], phases=r["by_phase"],
+                             top=list(r["scores"].index[:N_KEEP]), accepted=r["n_accepted"],
+                             unresolved=r["n_unresolved"], audit_n=len(r["audit"]),
+                             audit_covered=float(r["audit"].covered.mean()) if len(r["audit"]) else np.nan,
+                             W=r["W"]))
+    for r in rows:
+        r["simulations"] = oracle.runs
+    return rows
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Experiment 1: one mask (notebook 6)
+# ----------------------------------------------------------------------------------------------------------------
+EXP1_K = (5, 10, 20, 40, 80)
+EXP1_PATTERNS = ("random", "largest")
+EXP1_SEED_BASE = 6_000_000
+
+
+def exp1_default_cfg():
+    return dict(R=R_NET, b=10, n_obs_reps=10, tau=4.0, taus=None, est_rep=20, p_max_factor=2.0, widen=True,
+                pstar=True, R_widen=20, M=M_TOP)
+
+
+def _ranking_rows(tag, scores, names_obs):
+    s = pd.Series(scores).reindex(names_obs)
+    return dict(method=tag, top=list(s.sort_values(ascending=False).index[:N_KEEP]), scores=s.to_dict())
+
+
+def exp1_mask(pattern, k, mask, cfg=None, data_dir="data"):
+    """Experiment 1 for one mask: reveal k products (families together), estimate the generator on them only, grow
+    R networks to the known size (sample-aware estimation) and to the coverage size P* (estimation as written), and
+    rank the observed suppliers by (a) load in the observed subnetwork, (b) simulating the observed subnetwork alone
+    (n_obs_reps replications each) and (c) the full procedure on each ensemble, budget b x (observed suppliers).
+    Returns a dict with the rankings, validation statistics, selection frequencies, feature spreads, the widened-mask
+    check, timings and the frozen model and parameters (for input uncertainty)."""
+    import netgen as ng
+    import surrogate as sg
+    cfg = {**exp1_default_cfg(), **(cfg or {})}
+    t_all = time.time()
+    pc = EXP1_PATTERNS.index(pattern)
+    rng = np.random.default_rng([EXP_SEED, 1000 + k, mask, pc])
+    slots, links = ng.load_data(data_dir)
+    P_full = slots["product"].nunique()
+    perm_rng = np.random.default_rng([EXP_SEED, 1000 + k, mask, pc, 1])
+    rev = ng.reveal(slots, k, perm_rng, pattern)
+    net_rev, lk_rev = ng.build_network(slots, links, rev)
+    obs = observed_suppliers(net_rev)
+    full_net, _ = ng.build_network(slots, links, sorted(slots["product"].unique()))
+    true_stats = ng.network_stats(full_net)
+    out = dict(pattern=pattern, k=k, mask=mask, revealed=len(rev), observed=obs, rankings=[], timing={})
+    base = EXP1_SEED_BASE + 100_000 * (1000 * pc + 10 * k + mask)
+    B = int(round(cfg["b"] * len(obs)))
+    # (a) load in the observed subnetwork, (b) the observed subnetwork alone
+    mrev, _ = ng.to_mrp(net_rev)
+    drev = ms.Demand.equal(mrev.shape[0])
+    strev = settings_for(mrev)
+    sup_rev = active_suppliers(mrev)
+    Frev = sg.supplier_features(mrev, drev, strev, sup_rev)
+    out["rankings"].append(_ranking_rows("load", dict(zip(Frev.supplier, Frev.w_rel)), obs))
+    t = time.time()
+    orc = sg.SimOracle([mrev], [drev], [strev], base=base, starts=STARTS, duration=TD, severity=SEVERITY)
+    sc, _b = sg.rank_uniform(orc, sup_rev, cfg["n_obs_reps"] * len(sup_rev), seed=mask)
+    out["rankings"].append(_ranking_rows("observed_only", dict(zip(np.array(mrev.suppliers)[sup_rev], sc.to_numpy())),
+                                         obs))
+    out["timing"]["observed_only"] = time.time() - t
+    # (c) the full procedure with generated context
+    ensembles = [("known", P_full, False, P_full)]
+    if cfg["pstar"]:
+        ensembles.append(("pstar", None, True, None))
+    for tag, P_known, coverage, N_total in ensembles:
+        t = time.time()
+        prm, _tg = ng.estimate(net_rev, lk_rev, N_total=N_total, n_rep=cfg["est_rep"], seed=int(rng.integers(1e9)))
+        out["timing"][f"estimate_{tag}"] = time.time() - t
+        t = time.time()
+        E = ng.grow_ensemble(net_rev, prm, cfg["R"], seed=int(rng.integers(1e9)), P_known=P_known, coverage=coverage,
+                             p_max=int(cfg["p_max_factor"] * P_full))
+        gen = E["at_known"] if tag == "known" else E["at_star"]
+        out["timing"][f"grow_{tag}"] = time.time() - t
+        if tag == "known":
+            out["prm_known"] = prm
+            out["validation"] = pd.DataFrame([ng.network_stats(n) for n in gen])[ng.VAL_STATS]
+            out["true_stats"] = {s: true_stats[s] for s in ng.VAL_STATS}
+        else:
+            out["P_star"] = E["P_star"]
+            out["pstar_hist"] = E["hist"]
+            if gen is None:
+                continue
+        t = time.time()
+        nets, dems, sts, items, X, F = ensemble_items(gen, obs)
+        oracle = sg.SimOracle(nets, dems, sts, base=base + 50_000 * (1 + len(out["timing"])), starts=STARTS,
+                              duration=TD, severity=SEVERITY)
+        proc = sg.ProcSettings(M=cfg["M"], tau=cfg["tau"])
+        taus = cfg["taus"] or [cfg["tau"]]
+        res = sg.run_procedure(oracle, items, X, B, proc, seed=mask, taus=taus)
+        out["timing"][f"procedure_{tag}"] = time.time() - t
+        for tau, r in res.items():
+            row = _ranking_rows(f"full_{tag}", r["scores"], obs)
+            row.update(tau=tau, used=r["used"], phases=r["by_phase"], accepted=r["n_accepted"],
+                       unresolved=r["n_unresolved"], W=r["W"], f_s=None if r["f_s"] is None else r["f_s"].to_dict(),
+                       audit_covered=float(r["audit"].covered.mean()) if len(r["audit"]) else np.nan,
+                       P=len(gen[0].products))
+            out["rankings"].append(row)
+        if tag == "known":
+            r = res[taus[0]]
+            out["frozen"] = r["frozen"]
+            # spread of each observed supplier's percentile features over the networks (before any simulation)
+            o = items.observed.to_numpy()
+            spread = pd.DataFrame(X[o], columns=sg.FEATURES).assign(name=items.name[o].to_numpy())
+            out["feature_spread"] = spread.groupby("name").std().mean(axis=1).to_dict()
+            # widened mask: the suppliers that appear when min(2k, P) products are revealed, scored by the frozen
+            # model in networks grown from the widened mask, without simulation
+            if cfg["widen"] and k < P_full:
+                rev2 = ng.reveal(slots, min(2 * k, P_full), np.random.default_rng([EXP_SEED, 1000 + k, mask, pc, 1]),
+                                 pattern)
+                net_rev2, _ = ng.build_network(slots, links, rev2)
+                new = sorted(set(observed_suppliers(net_rev2)) - set(obs))
+                if new:
+                    E2 = ng.grow_ensemble(net_rev2, prm, cfg["R_widen"], seed=int(rng.integers(1e9)), P_known=P_full,
+                                          coverage=False)
+                    n2, d2, s2, it2, X2, _F2 = ensemble_items(E2["at_known"], new)
+                    pr = sg.predict_frozen(r["frozen"], X2, proc).assign(name=it2.name.to_numpy(),
+                                                                         observed=it2.observed.to_numpy())
+                    pr = pr[pr.observed]
+                    out["widen"] = dict(revealed=len(rev2), new=new, pred=pr.groupby("name").pred.mean().to_dict(),
+                                        accepted=float(pr.accepted.mean()))
+    out["timing"]["total"] = time.time() - t_all
+    return out
+
+
+def exp1_run(job, cfg, out_dir, data_dir="data"):
+    """Run one mask job (pattern, k, mask) unless its result file exists; returns the file name."""
+    import os
+    import pickle
+    pattern, k, mask = job
+    path = f"{out_dir}/{pattern}_k{k:03d}_m{mask:02d}.pkl"
+    if not os.path.exists(path):
+        res = exp1_mask(pattern, k, mask, cfg, data_dir)
+        with open(path + ".tmp", "wb") as fh:
+            pickle.dump(res, fh)
+        os.replace(path + ".tmp", path)
+    return path
+
+
+def exp1_jackknife(res, d=None, J_max=10, R=20, est_rep=20, data_dir="data", seed=0):
+    """Input uncertainty for one mask (paper §3.2.5): delete-d jackknife over the revealed products. Each replicate
+    re-estimates the generator without d products (sample-aware), grows R networks from the full observed subnetwork
+    and scores the observed suppliers with the mask's frozen model (no new simulation). Returns a DataFrame of the
+    observed suppliers' scores by replicate."""
+    import netgen as ng
+    import surrogate as sg
+    slots, links = ng.load_data(data_dir)
+    P_full = slots["product"].nunique()
+    pc = EXP1_PATTERNS.index(res["pattern"])
+    rev = ng.reveal(slots, res["k"], np.random.default_rng([EXP_SEED, 1000 + res["k"], res["mask"], pc, 1]),
+                    res["pattern"])
+    net_rev, _ = ng.build_network(slots, links, rev)
+    n = len(rev)
+    d = d or (1 if n <= 15 else int(round(np.sqrt(n))))
+    rng = np.random.default_rng([EXP_SEED, 77, res["k"], res["mask"]])
+    drops = [[p] for p in rev] if d == 1 else [list(rng.choice(rev, d, replace=False)) for _ in range(J_max)]
+    drops = drops[:J_max] if d == 1 and len(drops) > J_max else drops
+    proc = sg.ProcSettings(M=M_TOP, tau=res["frozen"]["tau"])
+    rows = []
+    for j, drop in enumerate(drops):
+        keep = [p for p in rev if p not in set(drop)]
+        net_k, lk_k = ng.build_network(slots, links, keep)
+        prm, _ = ng.estimate(net_k, lk_k, N_total=P_full, n_rep=est_rep, seed=EXP_SEED + 31)   # same random numbers
+        E = ng.grow_ensemble(net_rev, prm, R, seed=seed + j, P_known=P_full, coverage=False)
+        nets, dems, sts, items, X, _F = ensemble_items(E["at_known"], res["observed"])
+        pr = sg.predict_frozen(res["frozen"], X, proc).assign(name=items.name.to_numpy(), obs=items.observed.to_numpy())
+        sc = pr[pr.obs].groupby("name").pred.mean()
+        rows += [dict(replicate=j, dropped=len(drop), name=nm, score=v) for nm, v in sc.items()]
+    return pd.DataFrame(rows).assign(d=d, n=n)
+
+
+def exp1_zeta(res, zetas, cfg=None, data_dir="data"):
+    """Sensitivity to the lead-time preference zeta for one mask: the mask's known-size parameters with zeta
+    replaced, R networks, the full procedure (same budget). Returns ranking rows (method 'full_known', zeta)."""
+    import netgen as ng
+    import surrogate as sg
+    cfg = {**exp1_default_cfg(), **(cfg or {})}
+    slots, links = ng.load_data(data_dir)
+    P_full = slots["product"].nunique()
+    pc = EXP1_PATTERNS.index(res["pattern"])
+    rev = ng.reveal(slots, res["k"], np.random.default_rng([EXP_SEED, 1000 + res["k"], res["mask"], pc, 1]),
+                    res["pattern"])
+    net_rev, _ = ng.build_network(slots, links, rev)
+    obs = res["observed"]
+    B = int(round(cfg["b"] * len(obs)))
+    rows = []
+    for i, z in enumerate(zetas):
+        prm = replace(res["prm_known"], zeta=float(z))
+        E = ng.grow_ensemble(net_rev, prm, cfg["R"], seed=EXP_SEED + 500 + i, P_known=P_full, coverage=False)
+        nets, dems, sts, items, X, _F = ensemble_items(E["at_known"], obs)
+        oracle = sg.SimOracle(nets, dems, sts, base=8_000_000 + 10_000 * i, starts=STARTS, duration=TD,
+                              severity=SEVERITY)
+        r = sg.run_procedure(oracle, items, X, B, sg.ProcSettings(M=cfg["M"], tau=res["frozen"]["tau"]), seed=i)
+        row = _ranking_rows("full_known", r["scores"], obs)
+        row.update(zeta=float(z), used=r["used"])
+        rows.append(row)
     return rows

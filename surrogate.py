@@ -30,6 +30,7 @@ The procedure (run_procedure):
 """
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import dataclass, field
 
@@ -140,6 +141,11 @@ class Budget:
     @property
     def left(self):
         return self.total - self.used
+
+    def copy(self):
+        b = Budget(self.oracle, self.total)
+        b.seen, b.by_phase = dict(self.seen), dict(self.by_phase)
+        return b
 
     def ask(self, g, s, j, phase):
         key = (int(g), int(s), int(j))
@@ -269,6 +275,87 @@ def ranking(scores, priority):
     return sim + [s for s in priority if s not in done]
 
 
+class _EnsembleDraws:
+    """Replications of observed suppliers over R networks: a supplier's r-th replication goes to the next network in a
+    random order of the networks it is in (cycling), with replication index = how often that network was used."""
+
+    def __init__(self, items_df, rng):
+        o = items_df[items_df.observed]
+        self.names = sorted(o.name.unique())
+        self.items = {nm: list(zip(d.g.to_numpy(int), d.s.to_numpy(int))) for nm, d in o.groupby("name")}
+        self.order = {nm: rng.permutation(len(self.items[nm])) for nm in self.names}
+        self.vals = {nm: [] for nm in self.names}
+
+    def next(self, nm):
+        r = len(self.vals[nm])
+        L = len(self.items[nm])
+        g, s = self.items[nm][self.order[nm][r % L]]
+        return g, s, r // L
+
+    def add(self, nm, budget, phase):
+        if budget.left <= 0:
+            return False
+        g, s, j = self.next(nm)
+        self.vals[nm].append(budget.ask(g, s, j, phase))
+        return True
+
+    def mean(self):
+        return pd.Series({nm: np.mean(v) if v else np.nan for nm, v in self.vals.items()})
+
+    def var(self):
+        return pd.Series({nm: np.var(v, ddof=1) if len(v) > 1 else np.nan for nm, v in self.vals.items()})
+
+
+def rank_uniform_ensemble(oracle, items_df, B, priority=None, seed=0):
+    """Uniform allocation over the observed suppliers of R networks (each replication in another network, see
+    _EnsembleDraws): B // N replications per supplier, the remainder at random; if B < N, one replication each to the
+    first B suppliers of `priority`. Score: mean of a supplier's replications. Returns (Series by name, Budget)."""
+    rng = np.random.default_rng(seed)
+    ed = _EnsembleDraws(items_df, rng)
+    N = len(ed.names)
+    order = list(priority) if priority is not None else ed.names
+    budget = Budget(oracle, B)
+    n_each = dict.fromkeys(ed.names, 0)
+    if B >= N:
+        for nm in ed.names:
+            n_each[nm] = B // N
+        for nm in rng.choice(ed.names, B - N * (B // N), replace=False):
+            n_each[nm] += 1
+    else:
+        for nm in order[:B]:
+            n_each[nm] = 1
+    for nm in order:
+        for _ in range(n_each[nm]):
+            ed.add(nm, budget, "uniform")
+    return ed.mean(), budget
+
+
+def rank_adaptive_ensemble(oracle, items_df, B, M, priority=None, n_min=2, round_size=None, uniform_frac=0.25,
+                           sigma2_min=1.0, eps_mu=1.0, seed=0):
+    """Adaptive allocation over the observed suppliers of R networks: n_min replications each (in `priority` order as
+    far as the budget goes), then rounds by eq. (allocation), a share uniformly. Returns (Series by name, Budget)."""
+    rng = np.random.default_rng(seed)
+    ed = _EnsembleDraws(items_df, rng)
+    order = list(priority) if priority is not None else ed.names
+    budget = Budget(oracle, B)
+    for nm in order:
+        for _ in range(n_min):
+            ed.add(nm, budget, "initial")
+    round_size = round_size or max(10, len(ed.names) // 4)
+    names = np.array(ed.names)
+    while budget.left > 0:
+        mean, var = ed.mean().reindex(names).to_numpy(), ed.var().reindex(names).to_numpy()
+        w = allocation_weights(mean, var, top_boundary(mean, M), sigma2_min, eps_mu)
+        w = w / w.sum()
+        n = min(round_size, budget.left)
+        n_uni = int(round(uniform_frac * n))
+        pick = list(rng.choice(names, n_uni)) + list(rng.choice(names, n - n_uni, p=w))
+        for nm in pick:
+            if not ed.add(nm, budget, "allocation"):
+                break
+    return ed.mean(), budget
+
+
 # ----------------------------------------------------------------------------------------------------------------
 # the full procedure
 # ----------------------------------------------------------------------------------------------------------------
@@ -318,10 +405,12 @@ def zt(y):
     return np.log1p(np.maximum(np.asarray(y, float), 0.0))
 
 
-def run_procedure(oracle, items_df, X, B, cfg=None, seed=0):
+def run_procedure(oracle, items_df, X, B, cfg=None, seed=0, taus=None):
     """The full procedure on items_df (columns g, s, name, observed; one row per item) with percentile features X
     (rows aligned with items_df) and budget B replications. Returns a dict with the observed suppliers' scores and
-    ranking, selection frequencies, Kendall's W, the item table and the replications used by phase."""
+    ranking, selection frequencies, Kendall's W, the item table, the replications used by phase and the frozen model
+    (predict_frozen). With taus (a list of acceptance thresholds) training runs once and the later phases run for each
+    tau from a copy of its state: returns {tau: result}."""
     cfg = cfg or ProcSettings()
     rng = np.random.default_rng(seed)
     n = len(items_df)
@@ -399,12 +488,35 @@ def run_procedure(oracle, items_df, X, B, cfg=None, seed=0):
         in_h = grp[sim] == h
         if in_h.any():
             kappa[h] = loo[in_h].max()
+    frozen = dict(models=models, km=km, X_train=X[sim], kappa=kappa)
+    st = dict(items=items, budget=budget, rng=rng, trained=trained, mu=mu, lo=lo, hi=hi, nov=nov, kappa=kappa,
+              grp=grp, gs=gs, ss=ss, names=names, obs=obs, n=n, b_cal=b_cal, rnd=rnd, frozen=frozen)
+    if taus is None:
+        return _finish(st, cfg, cfg.tau, B, items_df)
+    out = {}
+    for tau in taus:                      # the phases after training, from a copy of the state, for each tau
+        st_t = dict(st, items=copy.deepcopy(items), rng=copy.deepcopy(rng), budget=budget.copy())
+        out[tau] = _finish(st_t, cfg, tau, B, items_df)
+    return out
+
+
+def _finish(st, cfg, tau, B, items_df):
+    """Steps 5-8 of the procedure for acceptance threshold tau, on the training state st (modified in place)."""
+    items, budget, rng = st["items"], st["budget"], st["rng"]
+    trained, mu, lo, hi, nov, kappa, grp = (st[k] for k in ("trained", "mu", "lo", "hi", "nov", "kappa", "grp"))
+    gs, ss, names, obs, n = (st[k] for k in ("gs", "ss", "names", "obs", "n"))
+
+    def scores_now(mu_pred):
+        sim_ = items.n() > 0
+        sc_ = np.where(sim_, items.mean(), np.expm1(mu_pred))
+        return sc_, pd.Series(sc_[obs]).groupby(names[obs]).mean()
+
     unevaluated = ~trained
-    accepted = unevaluated & (hi - lo <= cfg.tau) & (nov <= kappa[grp])
+    accepted = unevaluated & (hi - lo <= tau) & (nov <= kappa[grp])
     rejected = unevaluated & ~accepted
     # 5. calibration: accepted observed items at random within groups
     pool = np.flatnonzero(accepted & obs)
-    n_cal = min(len(pool), b_cal // cfg.n_eval)
+    n_cal = min(len(pool), st["b_cal"] // cfg.n_eval)
     cal = []
     if n_cal > 0:
         share = pd.Series(grp[pool]).value_counts()
@@ -452,9 +564,8 @@ def run_procedure(oracle, items_df, X, B, cfg=None, seed=0):
     status = np.where(trained, "trained", np.where(simulated, np.where(rejected, "rejected_simulated", "calibration"),
                                                    np.where(accepted, "accepted", "unresolved")))
     top = agg.sort_values(ascending=False).index[:cfg.M]
-    gnames = np.unique(gs[obs])
     f_s, W = None, np.nan
-    if len(gnames) > 1:
+    if len(np.unique(gs[obs])) > 1:
         tab = pd.DataFrame(dict(g=gs[obs], name=names[obs], score=sc[obs]))
         tab["rank"] = tab.groupby("g").score.rank(ascending=False, method="first")
         f_s = (tab.assign(top=tab["rank"] <= cfg.M).groupby("name").top.mean()).reindex(agg.index)
@@ -474,10 +585,22 @@ def run_procedure(oracle, items_df, X, B, cfg=None, seed=0):
     tab = items_df.assign(group=grp, status=status, n_rep=[len(items.reps[i]) for i in range(n)],
                           score=sc, pred=np.expm1(mu), lo=np.expm1(lo - qplus[grp]), hi=np.expm1(hi + qplus[grp]),
                           width=hi - lo, novelty=nov, kappa=kappa[grp])
-    return dict(scores=agg.sort_values(ascending=False), top=list(top), f_s=f_s, W=W, items=tab,
-                audit=pd.DataFrame(audit), used=budget.used, by_phase=dict(budget.by_phase), rounds=rnd,
+    return dict(scores=agg.sort_values(ascending=False), top=list(top), f_s=f_s, W=W, items=tab, tau=tau,
+                audit=pd.DataFrame(audit), used=budget.used, by_phase=dict(budget.by_phase), rounds=st["rnd"],
                 n_accepted=int(accepted.sum()), n_rejected=int(rejected.sum()),
-                n_unresolved=int((status == "unresolved").sum()), qplus=qplus)
+                n_unresolved=int((status == "unresolved").sum()), qplus=qplus, frozen=dict(st["frozen"], qplus=qplus,
+                                                                                          tau=tau))
+
+
+def predict_frozen(frozen, X, cfg):
+    """Scores of new items from a frozen procedure, without simulation: prediction, calibrated interval, and whether
+    the acceptance rule (eq. acceptance) accepts it. X: percentile features of the new items."""
+    mu, lo, hi = frozen["models"].predict(X)
+    h = frozen["km"].predict(X)
+    nov = novelty(X, frozen["X_train"], cfg.k_nn)
+    qp = frozen["qplus"][h]
+    return pd.DataFrame(dict(pred=np.expm1(mu), lo=np.expm1(lo - qp), hi=np.expm1(hi + qp),
+                             accepted=(hi - lo <= frozen["tau"]) & (nov <= frozen["kappa"][h])))
 
 
 # ----------------------------------------------------------------------------------------------------------------
