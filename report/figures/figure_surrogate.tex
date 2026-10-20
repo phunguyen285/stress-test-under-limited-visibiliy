@@ -1,13 +1,11 @@
 \begin{figure}[htbp]
 \centering
-{%
 \begin{tikzpicture}[
   node distance=0.5cm and 0.9cm,
   proc/.style={draw=mainblue, fill=lightblue, line width=0.9pt, rounded corners=4pt,
     font=\small, text width=3.6cm, align=center, minimum height=0.8cm, inner sep=4pt},
   simbox/.style={draw=mainblue, fill=lightgreen, line width=0.9pt, rounded corners=4pt,
     font=\small, text width=3.6cm, align=center, minimum height=0.9cm, inner sep=4pt},
-  side/.style={proc, text width=3.8cm},
   dec/.style={draw=mainred, fill=lightred, line width=0.9pt, diamond, aspect=3.2,
     font=\small, align=center, inner sep=1pt},
   startnode/.style={draw=black!50, fill=lightgray, line width=0.8pt, rounded corners=4pt,
@@ -63,7 +61,7 @@
 \draw[main] (rej) |- (rank.east);
 %% simulation model (green boxes run it)
 \draw[feed] (simm) -- (init);
-\end{tikzpicture}}
+\end{tikzpicture}
 \caption{Adaptive simulation--surrogate procedure (green: simulated).}
 \label{fig:surrogate}
 \end{figure}
