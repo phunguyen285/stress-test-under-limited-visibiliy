@@ -14,8 +14,11 @@ One run simulates weeks t = 0 .. T-1:
                  max(1, round(N(L, (cv*L)^2))) weeks, L the lead time of that material at that supplier;
 5. disruption    from t0 for `duration` weeks the disrupted supplier keeps (1 - severity) of its capacity. From
                  `switch_delay` weeks after t0 until the disruption ends (if severity > 0), NEW orders of a material
-                 whose active supplier is disrupted go to its backup with the shortest lead time (ties: the lower
-                 price); a material without a backup waits. Orders already placed stay with the active supplier.
+                 whose active supplier is disrupted go to its backup: the backup with the shortest lead time among
+                 those not slower than the active supplier (ties: the lower price; backup_rule "not_slower"), or
+                 among all backups (backup_rule "fastest"). A material without such a backup waits. Orders already
+                 placed stay with the active supplier. A backup ships backup orders from a capacity reserved for
+                 them, cap_factor x the mean load it backs up, so they do not compete with its own customers.
 
 The run starts in steady state: on-hand stock at the safety stock, one mean shipment arriving in each of the next
 L weeks, no backlog. The disruption must start after the warm-up (t0 >= warmup); detect_warmup() finds the warm-up
@@ -64,9 +67,12 @@ class Network:
     phi          : priority weight of each material in capacity allocation (eq. sim-alloc); default 1
     link_price   : unit price of each link (NaN = unknown); default all unknown
     value        : value of one unit of each product (lost-sales value); default 1
-    Derived: fast_backup[m] = the backup link with the shortest lead time at a supplier other than the active one
-    (ties: lower price, then link order), -1 if none; gap[k] = price of backup link k - price of its material's
-    active link (0 where either price is unknown), gap_known[k] whether both prices are known.
+    backup_rule  : "not_slower" (default): a material switches only to a backup whose lead time is at most the active
+                   one; "fastest": to the fastest backup whatever its lead time
+    Derived: fast_backup[m] = the backup link a material switches to: the shortest lead time at a supplier other than
+    the active one, within backup_rule (ties: lower price, then link order), -1 if none; link_pool[k] = the capacity
+    pool of link k (supplier s for active links, S + s for backup links); gap[k] = price of backup link k - price of
+    its material's active link (0 where either price is unknown), gap_known[k] whether both prices are known.
     """
     products: list
     materials: list
@@ -81,6 +87,7 @@ class Network:
     phi: np.ndarray = None
     link_price: np.ndarray = None
     value: np.ndarray = None
+    backup_rule: str = "not_slower"
 
     def __post_init__(self):
         self.q = sp.csr_matrix(self.q, dtype=float)
@@ -104,6 +111,7 @@ class Network:
                                                    np.repeat(np.arange(M), np.diff(self.backup_ptr))).all(), \
             "backup links must belong to their material"
         assert not np.isin(self.active_link, self.backup_idx).any(), "a link is both active and backup"
+        assert self.backup_rule in ("not_slower", "fastest"), "backup_rule is 'not_slower' or 'fastest'"
         self.qT = self.q.T.tocsr()
         # the backup each material switches to, and the price gap of every backup link
         self.fast_backup = np.full(M, -1)
@@ -111,9 +119,13 @@ class Network:
         for m in np.flatnonzero(np.diff(self.backup_ptr)):
             b = self.backup_idx[self.backup_ptr[m]:self.backup_ptr[m + 1]]
             b = b[self.link_s[b] != act_s[m]]
+            if self.backup_rule == "not_slower":
+                b = b[self.link_L[b] <= self.link_L[self.active_link[m]]]
             if len(b):
                 price = np.where(np.isnan(self.link_price[b]), np.inf, self.link_price[b])
                 self.fast_backup[m] = b[np.lexsort((b, price, self.link_L[b]))[0]]
+        self.link_pool = self.link_s.copy()
+        self.link_pool[self.backup_idx] += len(self.suppliers)
         pa = self.link_price[self.active_link][self.link_m]
         self.gap_known = ~np.isnan(self.link_price) & ~np.isnan(pa)
         self.gap_known[self.active_link] = False
@@ -125,7 +137,7 @@ class Network:
         return P, M, len(self.suppliers), len(self.link_m)
 
     @classmethod
-    def from_links(cls, q, products, materials, suppliers, links, value=None):
+    def from_links(cls, q, products, materials, suppliers, links, value=None, backup_rule="not_slower"):
         """Build from a P x M matrix q and a table of links with columns material, supplier (indices or names),
         role ('active' / 'backup'), lead_time_weeks and optionally price."""
         L = links.copy()
@@ -146,7 +158,7 @@ class Network:
         price = pd.to_numeric(L.price, errors="coerce").to_numpy(float) if "price" in L else None
         return cls(products, materials, suppliers, q, L.m.to_numpy(int), L.s.to_numpy(int),
                    L.lead_time_weeks.to_numpy(int), active_link, np.r_[0, np.cumsum(counts)], bk.index.to_numpy(int),
-                   link_price=price, value=value)
+                   link_price=price, value=value, backup_rule=backup_rule)
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -266,13 +278,14 @@ def safety_stock(net, demand, st, d):
 
 
 def capacities(net, d, cap_factor):
-    """C0_s = cap_factor x the supplier's mean weekly load as active supplier. A supplier that is only a backup
-    gets cap_factor x the mean weekly load of the materials for which it is the backup switched to (fast_backup)."""
+    """Weekly capacity of each pool (Network.link_pool): pool s = cap_factor x supplier s's mean weekly load as active
+    supplier (C0_s); pool S + s = cap_factor x the mean weekly load of the materials for which s is the backup
+    switched to (fast_backup), reserved for backup orders. Returns an array of length 2S."""
     P, M, S, K = net.shape
     load = np.bincount(net.link_s[net.active_link], weights=d, minlength=S)
     has = net.fast_backup >= 0
     backed = np.bincount(net.link_s[net.fast_backup[has]], weights=d[has], minlength=S)
-    return cap_factor * np.where(load > 0, load, backed)
+    return cap_factor * np.r_[load, backed]
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -369,7 +382,7 @@ def simulate(net, demand, settings=None, disruption=None, seed=0, trace=False, d
         new[net.active_link] = order
         cap = C0.copy()
         if disruption is not None and disruption.t0 <= t < disruption.t0 + disruption.duration:
-            cap[disruption.supplier] *= 1.0 - disruption.severity
+            cap[[disruption.supplier, S + disruption.supplier]] *= 1.0 - disruption.severity
             if disruption.severity > 0 and t >= disruption.t0 + st.switch_delay:
                 moved = (act_s == disruption.supplier) & has_bk
                 if moved.any():
@@ -379,9 +392,10 @@ def simulate(net, demand, settings=None, disruption=None, seed=0, trace=False, d
         # 4. supply: capacity shared in proportion to priority-weighted requirements (eq. sim-alloc)
         req = backlog + new
         wreq = net.phi[net.link_m] * req
-        W = np.bincount(net.link_s, weights=wreq, minlength=S)
-        over = (W > cap)[net.link_s]
-        ship = np.where(over, np.minimum(req, cap[net.link_s] * wreq / np.maximum(W[net.link_s], 1e-12)), req)
+        pool = net.link_pool
+        W = np.bincount(pool, weights=wreq, minlength=2 * S)
+        over = (W > cap)[pool]
+        ship = np.where(over, np.minimum(req, cap[pool] * wreq / np.maximum(W[pool], 1e-12)), req)
         backlog = req - ship
         transit = np.maximum(1, np.rint(net.link_L + sigma * z[t])).astype(int)
         go = ship > 0
@@ -533,14 +547,15 @@ def detect_warmup(net, demand, settings, seeds, batch=5, n_jobs=1):
 # ----------------------------------------------------------------------------------------------------------------
 # the collected network
 # ----------------------------------------------------------------------------------------------------------------
-def load_network(data_dir="data", missing_lead_time="category_median"):
+def load_network(data_dir="data", missing_lead_time="category_median", backup_rule="not_slower"):
     """The collected network from notebook 2's files: data/slots.csv (product, material, category, supplier, q) and
     data/qualified.csv (material, supplier, role, lead_time_weeks, price_qty100). Bare boards (no supplier) are left
     out: they are assumed always available. A missing lead time takes the median of the category's known lead times
     (whole weeks). Prices: the unit price at quantity 100. A product's value is its material cost at the active
     suppliers' prices; a missing active price takes the median active price of the material's category for this
-    value only (a backup's price gap stays unknown when either price is missing).
-    Returns (Network, info)."""
+    value only (a backup's price gap stays unknown when either price is missing). backup_rule: see Network.
+    Returns (Network, info); info counts materials_with_backup (any backup) and materials_switching (a backup that
+    the backup rule lets them switch to)."""
     R = dict(keep_default_na=False, na_values=[""])
     slots = pd.read_csv(f"{data_dir}/slots.csv", dtype={"q": int}, **R)
     Q = pd.read_csv(f"{data_dir}/qualified.csv", low_memory=False, **R)
@@ -567,10 +582,13 @@ def load_network(data_dir="data", missing_lead_time="category_median"):
     pa_filled = pa.fillna(cat.map(A.groupby("category").price.median())).fillna(A.price.median())
     value = q @ pa_filled.to_numpy(float)
     net = Network.from_links(q, products, materials, suppliers,
-                             Q[["material", "supplier", "role", "lead_time_weeks", "price"]], value=value)
+                             Q[["material", "supplier", "role", "lead_time_weeks", "price"]], value=value,
+                             backup_rule=backup_rule)
     bk = net.backup_idx
     info = dict(products=len(products), materials=len(materials), suppliers=len(suppliers),
-                backup_links=int((Q.role == "backup").sum()), materials_with_backup=int((net.fast_backup >= 0).sum()),
+                backup_links=int((Q.role == "backup").sum()),
+                materials_with_backup=int((np.diff(net.backup_ptr) > 0).sum()),
+                materials_switching=int((net.fast_backup >= 0).sum()), backup_rule=backup_rule,
                 lead_times_filled=int(filled.sum()), active_prices_filled=int(pa.isna().sum()),
                 backup_gaps_known=int(net.gap_known[bk].sum()),
                 switch_gaps_known=int(net.gap_known[net.fast_backup[net.fast_backup >= 0]].sum()))
