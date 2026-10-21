@@ -22,13 +22,11 @@ AFTER = 104              # horizon: weeks after the latest disruption end + the 
 M_TOP = 10               # size of the top set (also reported: 5, 20)
 M_ALSO = (5, 20)
 R_NET = 100              # generated networks per mask (notebook 6)
-COV_EPS = 0.005          # coverage tolerance epsilon: stop when the upper bound of eta (new kinds per slot) is below it
-COV_B = 1                # window B: eta is computed over the slots of the last B products of all R networks
-COV_Q = 0.9              # lambda_h: q-quantile of the leave-one-out novelty of the observed suppliers of group h
-COV_HMIN = 4             # at least this many groups of observed suppliers
+DRIFT_EPS = 0.01         # stopping tolerance: mean largest percentile change of an observed supplier over B products
+DRIFT_B = 5              # window B (products) of the drift
+P_MAX = 3 * 96           # maximum size P^max (products) if the drift does not settle
 REUSE_FIT = "marginal"   # reuse and new-supplier probabilities fitted on the observed products' marginal rates
 REUSE_DECLINE = True     # (REUSE_FIT = "smm" only) reuse rises with the number of materials in the network
-P_MAX = 3 * 96           # maximum size P^max (products) if coverage is not reached
 N_REF = 100              # replications of the reference impacts
 REF_SEEDS = list(range(100_001, 100_001 + N_REF))
 STARTS = list(range(WARMUP, WARMUP + START_SPAN + 1))
