@@ -26,7 +26,8 @@ COV_EPS = 0.005          # coverage tolerance epsilon: stop when the upper bound
 COV_B = 1                # window B: eta is computed over the slots of the last B products of all R networks
 COV_Q = 0.9              # lambda_h: q-quantile of the leave-one-out novelty of the observed suppliers of group h
 COV_HMIN = 4             # at least this many groups of observed suppliers
-REUSE_DECLINE = True     # reuse probability rises with the number of materials in the network (netgen.estimate)
+REUSE_FIT = "marginal"   # reuse and new-supplier probabilities fitted on the observed products' marginal rates
+REUSE_DECLINE = True     # (REUSE_FIT = "smm" only) reuse rises with the number of materials in the network
 P_MAX = 3 * 96           # maximum size P^max (products) if coverage is not reached
 N_REF = 100              # replications of the reference impacts
 REF_SEEDS = list(range(100_001, 100_001 + N_REF))

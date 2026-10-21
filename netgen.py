@@ -212,15 +212,19 @@ class GenParams:
     no_sup: frozenset = NO_SUPPLIER_CATS
 
     nu0: dict = field(default_factory=dict)        # declining new-material probability (see reuse_prob)
+    nu_prod: dict = field(default_factory=dict)    # c -> (a, t): new-material probability a P^-t, P products so far
     rho_theta: dict = field(default_factory=dict)
 
     def pi(self, c, n):
         return min(1.0, self.pi0[c] * (1.0 + n) ** (-self.theta[c]))
 
-    def reuse_prob(self, c, n):
+    def reuse_prob(self, c, n, P=None):
         """rho_c(n): constant rho_c (eq. reusechoice as written) or, where rho_theta_c is set, 1 - nu_c(n) with the
         new-material probability nu_c(n) = min(1, nu0_c (1 + n)^-rho_theta_c) declining with the number n of
         category-c materials already in the network (as pi_c(n), eq. pidecline)."""
+        if c in self.nu_prod and P is not None:          # marginal fit (estimate(reuse="marginal"))
+            a, t = self.nu_prod[c]
+            return 1.0 - min(1.0, a * max(P, 1) ** (-t))
         th = self.rho_theta.get(c)
         if th is None:
             return self.rho.get(c, 0.0)
@@ -295,7 +299,7 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             used = [net.mat_idx[m] for m, _q in net.slots[p] if net.mat_cat[m] == c]
             elig = len(u) > len(used)
             m = None
-            if rng.random() < prm.reuse_prob(c, len(u)) and elig:      # 2(b)i reuse, eq. (reusechoice)
+            if rng.random() < prm.reuse_prob(c, len(u), len(net.products) - 1) and elig:   # 2(b)i reuse, eq. (reusechoice)
                 wts = np.asarray(u, float) + prm.iota[c]
                 if used:
                     wts[used] = 0.0
@@ -697,11 +701,91 @@ def _grid(base, tg, points, setter, loss, n_rep, seed, N_total=None):
     return L
 
 
+def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
+    """New-material probability by category as a function of the number of products already in the network,
+    nu_c(P) = a_c P^-t_c, fitted on the observed products themselves: over random orders, the share of the j-th
+    product's category-c slots whose material none of the first j - 1 products uses, regressed (log-log, weighted by
+    slots) on j - 1. This is the rate the next product sees, not the average over building the observed network.
+    Categories with fewer than min_slots slots per order take the fit pooled over categories."""
+    rng = np.random.default_rng([seed, 7])
+    X, Y, W, C = [], [], [], []
+    for _ in range(n_orders):
+        seen = defaultdict(set)
+        for j, p in enumerate(rng.permutation(net.products)):
+            by = defaultdict(list)
+            for m, _q in net.slots[p]:
+                if net.mat_cat[m] not in NO_SUPPLIER_CATS:
+                    by[net.mat_cat[m]].append(m)
+            for c, ms in by.items():
+                if j > 0:
+                    X.append(math.log(j))
+                    Y.append(sum(m not in seen[c] for m in ms) / len(ms))
+                    W.append(len(ms))
+                    C.append(c)
+                seen[c].update(ms)
+    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
+
+    def fit(g):
+        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
+        sw = np.sqrt(g.w.to_numpy())
+        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
+        return float(math.exp(b[0])), float(max(-b[1], 0.0))
+
+    pooled = fit(d) if len(d) else (1.0, 0.0)
+    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_slots else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS}
+
+
+def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
+    """New-supplier probability by category, pi_c(n) = pi0_c (1 + n)^-theta_c (eq. pidecline), fitted on the observed
+    products themselves: over random orders, each supplier of a material the j-th product brings new is an assignment;
+    it is new if no earlier product uses that supplier, and n is the number of category-c suppliers so far. Log-log
+    regression of the share of new suppliers on 1 + n, weighted by assignments. Categories with fewer than min_assign
+    assignments per order take the pooled fit."""
+    rng = np.random.default_rng([seed, 8])
+    X, Y, W, C = [], [], [], []
+    for _ in range(n_orders):
+        seen_m, seen_s, cat_s = set(), set(), defaultdict(set)
+        for j, p in enumerate(rng.permutation(net.products)):
+            tally = defaultdict(lambda: [0, 0])
+            for m, _q in net.slots[p]:
+                c = net.mat_cat[m]
+                if c in NO_SUPPLIER_CATS or m in seen_m:
+                    continue
+                seen_m.add(m)
+                for s_ in net.A[m]:
+                    tally[c][0] += 1
+                    tally[c][1] += s_ not in seen_s
+            if j > 0:
+                for c, (a, b) in tally.items():
+                    X.append(math.log1p(len(cat_s[c])))
+                    Y.append(b / a)
+                    W.append(a)
+                    C.append(c)
+            for m, _q in net.slots[p]:
+                for s_ in net.A[m]:
+                    seen_s.add(s_)
+                    cat_s[net.mat_cat[m]].add(s_)
+    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
+
+    def fit(g):
+        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
+        sw = np.sqrt(g.w.to_numpy())
+        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
+        return float(math.exp(b[0])), float(max(-b[1], 0.0))
+
+    pooled = fit(d) if len(d) else (0.0, 0.0)
+    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_assign else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS}
+
+
 def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, reuse_decline=False,
-             verbose=False):
+             reuse="smm", verbose=False):
     """All generator parameters from the observed subnetwork (Table tab:estimation). Simulated method of moments on
     a grid followed by a finer local grid (robust to the step-function objective of a discrete simulation; the paper
     says grid then Nelder-Mead). N_total: see simulate_from_empty (None: Appendix A as written).
+    reuse: "smm" fits the reuse probability by simulated moments (constant, or declining with reuse_decline);
+    "marginal" fits it directly on the observed products (marginal_reuse) and only iota_c by simulated moments.
     Returns (GenParams, targets)."""
     t0 = time.time()
     d = estimate_direct(net, links_obs)
@@ -717,7 +801,14 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
                      nb=d["nb"], span=d["span"], Fk=d["Fk"], lt=d["lt"], lt_max=d["lt_max"])
     # 1. reuse; targets: repetition, share of materials used by 2+ products and the material accumulation curve
     lr = lambda sim, tg_, j: _loss_reuse(sim, tg_, cats[j])                      # noqa: E731
-    if reuse_decline:
+    if reuse == "marginal":
+        base = replace(base, nu_prod=marginal_reuse(net, n_orders, seed, cats))
+        set_reuse = lambda b, pt: replace(b, iota={c: pt[c] for c in cats})     # noqa: E731
+        grid = [0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0]
+        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
+        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+        pts = [{c: best[c] * f for c in cats} for f in (0.6, 0.8, 1.0, 1.25, 1.6)]
+    elif reuse_decline:
         set_reuse = lambda b, pt: replace(b, nu0={c: pt[c][0] for c in cats}, rho_theta={c: pt[c][1] for c in cats},
                                           iota={c: pt[c][2] for c in cats})        # noqa: E731
         grid = [(v, t, i) for v in [0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.5, 2.5, 4.0]
@@ -739,10 +830,14 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
         print(f"  reuse fitted ({time.time() - t0:.0f}s)")
     # 2. new-supplier probability; pi0 may exceed 1: pi_c(n) = min(1, pi0 (1 + n)^-theta)
     set_pi = lambda b, pt: replace(b, pi0={c: pt[c][0] for c in cats}, theta={c: pt[c][1] for c in cats})  # noqa
-    grid = [(a, t) for a in [0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 1.5, 2.5, 4.0]
-            for t in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]]
-    L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_pi, _loss_sup, max(n_rep // 2, 5), seed, N_total)
-    best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+    if reuse == "marginal":                              # fitted directly, like the reuse probability
+        best = {c: (0.0, 0.0) for c in cats} | marginal_newsup(net, n_orders, seed, cats)
+    else:
+        grid = [(a, t) for a in [0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 1.5, 2.5, 4.0]
+                for t in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]]
+        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_pi, _loss_sup, max(n_rep // 2, 5), seed,
+                  N_total)
+        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
     base = set_pi(base, best)
     # 3. gamma and the size preference iota_s, jointly: suppliers per product, Gini of supplier breadth and the share
     # of suppliers serving two or more products
@@ -755,7 +850,7 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     g, i = pairs[int(np.argmin(lg))]
     base = replace(base, gamma=g, iota_s=i)
     # 2'. refine pi given gamma and iota_s, twice
-    for _round in range(2):
+    for _round in range(0 if reuse == "marginal" else 2):
         offs = [(fa, dt) for fa in (0.7, 0.85, 1.0, 1.2, 1.4) for dt in (-0.15, 0.0, 0.15)]
         pts = [{c: (best[c][0] * fa, max(best[c][1] + dt, 0.0)) for c in cats} for fa, dt in offs]
         L = _grid(base, tg, pts, set_pi, _loss_sup, n_rep, seed, N_total)
@@ -772,7 +867,9 @@ def param_table(prm):
     rows = []
     for c in prm.cats:
         k = prm.Fk.get(c)
+        nup = prm.nu_prod.get(c)
         rows.append(dict(category=c, rho=prm.rho.get(c), nu0=prm.nu0.get(c), rho_theta=prm.rho_theta.get(c),
+                         nu_a=nup[0] if nup else None, nu_t=nup[1] if nup else None,
                          iota=prm.iota[c], pi0=prm.pi0[c], theta=prm.theta[c],
                          nb_r=prm.nb[c][0] if prm.nb.get(c) else None, nb_p=prm.nb[c][1] if prm.nb.get(c) else None,
                          mean_k=float(k[0] @ k[1]) if k else None, lt_median=math.exp(prm.lt[c][0]),
@@ -858,11 +955,12 @@ def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005,
 
 def run_mask(job):
     """Fit the generator on one mask and grow it to P_full products in R networks (one notebook 3.1 job, picklable for
-    multiprocessing). job: dict(slots, links, prods, P_full, R, seed, n_rep, reuse_decline, eps, B, q, H_min).
+    multiprocessing). job: dict(slots, links, prods, P_full, R, seed, n_rep, reuse_decline, reuse, eps, B, q, H_min).
     Returns the summaries only: parameter table, growth history, the statistics of each grown network, lambda_h."""
     t0 = time.time()
     net, lk = build_network(job["slots"], job["links"], job["prods"])
-    prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"])
+    prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"],
+                      reuse=job.get("reuse", "smm"))
     out = grow_ensemble(net, prm, job["R"], seed=job["seed"], P_known=job["P_full"], coverage=True, eps=job["eps"],
                         B=job["B"], p_max=job["P_full"], q=job["q"], H_min=job["H_min"])
     return dict(params=param_table(prm), hist=out["hist"], lam=out["lam"],
