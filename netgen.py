@@ -701,14 +701,29 @@ def _grid(base, tg, points, setter, loss, n_rep, seed, N_total=None):
     return L
 
 
-def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
+def _loglog_rate(x, a, b):
+    """Rate b/a = A x^-t fitted on counts summed by x (a: trials, b: events), log-log least squares weighted by the
+    trials; summing before taking logs avoids flooring the zeros of single observations. Returns (A, t >= 0)."""
+    d = pd.DataFrame(dict(x=x, a=a, b=b)).groupby("x", as_index=False).sum()
+    d = d[(d.a > 0) & (d.b > 0)]
+    if len(d) < 2:
+        tot_a = float(np.sum(a))
+        return (float(np.sum(b)) / tot_a if tot_a else 0.0), 0.0
+    w = np.sqrt(d.a.to_numpy(float))
+    beta = np.linalg.lstsq(np.column_stack([np.ones(len(d)), np.log(d.x.to_numpy(float))]) * w[:, None],
+                           np.log(d.b.to_numpy(float) / d.a.to_numpy(float)) * w, rcond=None)[0]
+    return float(math.exp(beta[0])), float(max(-beta[1], 0.0))
+
+
+def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30, j_from=0.5):
     """New-material probability by category as a function of the number of products already in the network,
     nu_c(P) = a_c P^-t_c, fitted on the observed products themselves: over random orders, the share of the j-th
-    product's category-c slots whose material none of the first j - 1 products uses, regressed (log-log, weighted by
-    slots) on j - 1. This is the rate the next product sees, not the average over building the observed network.
+    product's category-c slots whose material none of the first j - 1 products uses, summed by j - 1 and regressed
+    log-log on j - 1 (_loglog_rate), over the later positions only (j - 1 >= j_from x observed products): the curve
+    steepens as products accumulate, and its end is what the next product sees. This is the rate the next product sees, not the average over building the observed network.
     Categories with fewer than min_slots slots per order take the fit pooled over categories."""
     rng = np.random.default_rng([seed, 7])
-    X, Y, W, C = [], [], [], []
+    X, A, Bn, C = [], [], [], []
     for _ in range(n_orders):
         seen = defaultdict(set)
         for j, p in enumerate(rng.permutation(net.products)):
@@ -717,33 +732,26 @@ def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
                 if net.mat_cat[m] not in NO_SUPPLIER_CATS:
                     by[net.mat_cat[m]].append(m)
             for c, ms in by.items():
-                if j > 0:
-                    X.append(math.log(j))
-                    Y.append(sum(m not in seen[c] for m in ms) / len(ms))
-                    W.append(len(ms))
+                if j >= max(1, j_from * len(net.products)):
+                    X.append(j)
+                    A.append(len(ms))
+                    Bn.append(sum(m not in seen[c] for m in ms))
                     C.append(c)
                 seen[c].update(ms)
-    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
-
-    def fit(g):
-        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
-        sw = np.sqrt(g.w.to_numpy())
-        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
-        return float(math.exp(b[0])), float(max(-b[1], 0.0))
-
-    pooled = fit(d) if len(d) else (1.0, 0.0)
-    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_slots else pooled)
-            for c in cats if c not in NO_SUPPLIER_CATS}
+    d = pd.DataFrame(dict(x=X, a=A, b=Bn, c=C))
+    pooled = _loglog_rate(d.x, d.a, d.b) if len(d) else (1.0, 0.0)
+    return {c: (_loglog_rate(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_slots else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS for g in [d[d.c == c]]}
 
 
 def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
     """New-supplier probability by category, pi_c(n) = pi0_c (1 + n)^-theta_c (eq. pidecline), fitted on the observed
     products themselves: over random orders, each supplier of a material the j-th product brings new is an assignment;
-    it is new if no earlier product uses that supplier, and n is the number of category-c suppliers so far. Log-log
-    regression of the share of new suppliers on 1 + n, weighted by assignments. Categories with fewer than min_assign
+    it is new if no earlier product uses that supplier, and n is the number of category-c suppliers so far. New
+    suppliers and assignments are summed by 1 + n and regressed log-log (_loglog_rate). Categories with fewer than min_assign
     assignments per order take the pooled fit."""
     rng = np.random.default_rng([seed, 8])
-    X, Y, W, C = [], [], [], []
+    X, A, Bn, C = [], [], [], []
     for _ in range(n_orders):
         seen_m, seen_s, cat_s = set(), set(), defaultdict(set)
         for j, p in enumerate(rng.permutation(net.products)):
@@ -758,25 +766,18 @@ def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
                     tally[c][1] += s_ not in seen_s
             if j > 0:
                 for c, (a, b) in tally.items():
-                    X.append(math.log1p(len(cat_s[c])))
-                    Y.append(b / a)
-                    W.append(a)
+                    X.append(1 + len(cat_s[c]))
+                    A.append(a)
+                    Bn.append(b)
                     C.append(c)
             for m, _q in net.slots[p]:
                 for s_ in net.A[m]:
                     seen_s.add(s_)
                     cat_s[net.mat_cat[m]].add(s_)
-    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
-
-    def fit(g):
-        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
-        sw = np.sqrt(g.w.to_numpy())
-        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
-        return float(math.exp(b[0])), float(max(-b[1], 0.0))
-
-    pooled = fit(d) if len(d) else (0.0, 0.0)
-    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_assign else pooled)
-            for c in cats if c not in NO_SUPPLIER_CATS}
+    d = pd.DataFrame(dict(x=X, a=A, b=Bn, c=C))
+    pooled = _loglog_rate(d.x, d.a, d.b) if len(d) else (0.0, 0.0)
+    return {c: (_loglog_rate(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_assign else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS for g in [d[d.c == c]]}
 
 
 def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, reuse_decline=False,
