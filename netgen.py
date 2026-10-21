@@ -65,24 +65,50 @@ def families(slots):
     return fam, size
 
 
-def reveal(slots, k, rng, pattern="random"):
-    """Products revealed by a mask of k products; a family is revealed or hidden as a whole, so a mask can hold a few
-    more than k. pattern 'random': families in random order; 'largest': families in order of their largest product
-    (number of slots), ties at random."""
+def mask_order(slots, rng, pattern="random"):
+    """Order in which the families of products are revealed; a mask of k products is a prefix of this order, so the
+    masks of one order are nested. pattern 'random': families in random order; 'largest': in order of their largest
+    product (number of slots), ties at random; 'diverse': a random first family, then each next family is the one
+    adding the most active suppliers not yet revealed (ties: most new materials, then at random)."""
     fam, size = families(slots)
     if pattern == "random":
-        order = rng.permutation(len(fam))
-    elif pattern == "largest":
+        return [fam.iloc[i] for i in rng.permutation(len(fam))]
+    if pattern == "largest":
         big = np.array([size[f].max() for f in fam])
-        order = np.lexsort((rng.random(len(fam)), -big))
-    else:
-        raise ValueError("pattern is 'random' or 'largest'")
+        return [fam.iloc[i] for i in np.lexsort((rng.random(len(fam)), -big))]
+    if pattern != "diverse":
+        raise ValueError("pattern is 'random', 'largest' or 'diverse'")
+    sup = slots[slots.supplier.notna() & (slots.supplier != "")].groupby("product").supplier.apply(set)
+    mat = slots.groupby("product").material.apply(set)
+    fs = [set().union(*(sup.get(p, set()) for p in f)) for f in fam]
+    fm = [set().union(*(mat[p] for p in f)) for f in fam]
+    left = list(range(len(fam)))
+    first = left.pop(int(rng.integers(len(left))))
+    order, seen_s, seen_m = [first], set(fs[first]), set(fm[first])
+    while left:
+        noise = rng.random(len(left))
+        j = max(range(len(left)), key=lambda t: (len(fs[left[t]] - seen_s), len(fm[left[t]] - seen_m), noise[t]))
+        i = left.pop(j)
+        order.append(i)
+        seen_s |= fs[i]
+        seen_m |= fm[i]
+    return [fam.iloc[i] for i in order]
+
+
+def mask_from_order(order, k):
+    """The first families of an order, until at least k products are revealed."""
     chosen = []
-    for i in order:
+    for f in order:
         if len(chosen) >= k:
             break
-        chosen += fam.iloc[i]
+        chosen += list(f)
     return sorted(chosen)
+
+
+def reveal(slots, k, rng, pattern="random"):
+    """Products revealed by a mask of k products; a family is revealed or hidden as a whole, so a mask can hold a few
+    more than k (see mask_order for the patterns)."""
+    return mask_from_order(mask_order(slots, rng, pattern), k)
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -757,29 +783,35 @@ def param_table(prm):
 # ----------------------------------------------------------------------------------------------------------------
 # growth to a known size and to the coverage size P* (stopping rule, §3.3.3)
 # ----------------------------------------------------------------------------------------------------------------
-def cluster_observed(net, seed=2026, H=None):
+def cluster_observed(net, seed=2026, H=None, q=1.0, H_min=2):
+    """Groups of the observed suppliers (k-means on the percentile features, number of groups by silhouette, at
+    least H_min) and the novelty threshold lambda_h of each group (eq. lambda): the q-quantile of the leave-one-out
+    novelty of its observed suppliers (q = 1: the largest)."""
     X = pct_features(net)
     if H is None:
+        lo, hi = max(2, H_min), max(min(8, len(X) - 1), max(2, H_min))
         scores = {h: silhouette_score(X, KMeans(h, n_init=20, random_state=seed).fit_predict(X))
-                  for h in range(2, min(8, len(X) - 1) + 1)}
+                  for h in range(lo, hi + 1)}
         H = max(scores, key=scores.get)
     km = KMeans(H, n_init=20, random_state=seed).fit(X)
     nu = loo_novelty(X)
-    lam = np.array([nu[km.labels_ == h].max() for h in range(H)])
+    lam = np.array([np.quantile(nu[km.labels_ == h], q) for h in range(H)])
     return km, lam
 
 
-def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005, B=3, p_max=400, b_boot=1000):
+def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005, B=1, p_max=400, b_boot=1000,
+                  q=1.0, H_min=2):
     """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
 
     Stopping rule (§3.3.3): a new supplier is of a new kind if its novelty against the suppliers already in its
-    network exceeds lambda_h of its nearest group of observed suppliers. After each product, the novelty share eta is
+    network exceeds lambda_h of its nearest group of observed suppliers (q-quantile, at least H_min groups). After
+    each product, the novelty share eta is
     the share of slots added by the last B products of all R networks that bring a supplier of a new kind. The
     coverage size P* is the first size at which the upper 95 % bound of eta (bootstrap over networks) falls below
     eps; growth stops there and/or at the known size P_known, whichever is later, and at p_max (P^max) at the latest.
     Returns dict(P_star, capped, at_known, at_star, hist, lam, B); capped is True when coverage was not reached by
     p_max, in which case P_star = p_max and at_star holds the networks at p_max."""
-    km, lam = cluster_observed(net_obs, seed)
+    km, lam = cluster_observed(net_obs, seed, q=q, H_min=H_min)
     nets = [copy.deepcopy(net_obs) for _ in range(R)]
     rngs = [np.random.default_rng([seed, 99, r]) for r in range(R)]
     boot = np.random.default_rng([seed, 100])
@@ -822,3 +854,17 @@ def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005,
         hist.append(row)
     return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), lam=lam,
                 B=B)
+
+
+def run_mask(job):
+    """Fit the generator on one mask and grow it to P_full products in R networks (one notebook 3.1 job, picklable for
+    multiprocessing). job: dict(slots, links, prods, P_full, R, seed, n_rep, reuse_decline, eps, B, q, H_min).
+    Returns the summaries only: parameter table, growth history, the statistics of each grown network, lambda_h."""
+    t0 = time.time()
+    net, lk = build_network(job["slots"], job["links"], job["prods"])
+    prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"])
+    out = grow_ensemble(net, prm, job["R"], seed=job["seed"], P_known=job["P_full"], coverage=True, eps=job["eps"],
+                        B=job["B"], p_max=job["P_full"], q=job["q"], H_min=job["H_min"])
+    return dict(params=param_table(prm), hist=out["hist"], lam=out["lam"],
+                stats=pd.DataFrame([network_stats(n) for n in (out["at_known"] or [])]),
+                n_revealed=len(job["prods"]), n_sup_obs=len(net.active_all), seconds=time.time() - t0)
