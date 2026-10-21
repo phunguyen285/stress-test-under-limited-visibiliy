@@ -78,6 +78,52 @@ def reference_impacts(net, demand, n_jobs=1):
 
 
 # ----------------------------------------------------------------------------------------------------------------
+# Experiment 1: rank the observed suppliers of a mask with and without generated context (notebook 6)
+# ----------------------------------------------------------------------------------------------------------------
+EXP1_SEEDS = list(range(200_001, 200_006))   # paired replications per supplier and network (never REF_SEEDS)
+
+
+def sim_scores(mnet, names, seeds):
+    """Mean impact (lost sales, eq. sim-impact) of disrupting each named supplier of an mrp_sim.Network, over paired
+    replications with the given seeds, under the scenario of this module. Suppliers not in the network are skipped."""
+    st = settings_for(mnet)
+    demand = ms.Demand.equal(len(mnet.products))
+    idx = {s: i for i, s in enumerate(mnet.suppliers)}
+    sup = [idx[s] for s in names if s in idx]
+    runs = ms.impacts(mnet, demand, st, sup, seeds, durations=[TD], starts=STARTS, start_mode="random",
+                      severity=SEVERITY)
+    return runs.groupby("supplier").y.mean()
+
+
+def exp1_mask(job):
+    """One mask of Experiment 1 (picklable for multiprocessing). job: dict(slots, links, prods, P_full, R, seed,
+    n_rep_est, seeds). Returns the scores of the mask's observed active suppliers under three rankings:
+    load (w_s in the observed subnetwork), obs_only (simulation of the observed subnetwork alone) and context (mean
+    simulated impact over R networks generated from the mask and grown to P_full products), plus timings."""
+    import time
+    import netgen as ng
+    t0 = time.time()
+    net, lk = ng.build_network(job["slots"], job["links"], job["prods"])
+    obs = sorted(net.active_all)
+    out = dict(observed=obs, load=pd.Series({s: net.w[s] for s in obs}))
+    mo, _ = ng.to_mrp(net)
+    out["obs_only"] = sim_scores(mo, obs, job["seeds"]).reindex(obs).fillna(0.0)
+    t1 = time.time()
+    prm, _ = ng.estimate(net, lk, n_rep=job["n_rep_est"], seed=job["seed"], reuse=REUSE_FIT,
+                         reuse_decline=REUSE_DECLINE)
+    grown = ng.grow_ensemble(net, prm, job["R"], seed=job["seed"], P_known=job["P_full"], coverage=False)
+    per_net = []
+    for g in grown["at_known"]:
+        mg, _ = ng.to_mrp(g)
+        per_net.append(sim_scores(mg, obs, job["seeds"]).reindex(obs).fillna(0.0))
+    P = pd.concat(per_net, axis=1)
+    out["context"] = P.mean(axis=1)
+    out["context_per_net"] = P
+    out.update(seconds_obs=t1 - t0, seconds_context=time.time() - t1)
+    return out
+
+
+# ----------------------------------------------------------------------------------------------------------------
 # Experiment 2: one repetition, every method and budget on common random numbers (notebook 7)
 # ----------------------------------------------------------------------------------------------------------------
 EXP2_BUDGETS = (0.25, 0.5, 1, 2, 5, 10)      # replications per supplier: B = round(b x N)
