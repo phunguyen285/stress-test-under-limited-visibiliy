@@ -710,15 +710,31 @@ def _grid(base, tg, points, setter, loss, n_rep, seed, N_total=None):
     return L
 
 
+def _loglog_rate(x, a, b):
+    """Rate b/a = A x^-t fitted on counts summed by x (a: trials, b: events), log-log least squares weighted by the
+    trials; summing before taking logs avoids flooring the zeros of single observations. Returns (A, t >= 0)."""
+    d = pd.DataFrame(dict(x=x, a=a, b=b)).groupby("x", as_index=False).sum()
+    d = d[(d.a > 0) & (d.b > 0)]
+    if len(d) < 2:
+        tot_a = float(np.sum(a))
+        return (float(np.sum(b)) / tot_a if tot_a else 0.0), 0.0
+    w = np.sqrt(d.a.to_numpy(float))
+    beta = np.linalg.lstsq(np.column_stack([np.ones(len(d)), np.log(d.x.to_numpy(float))]) * w[:, None],
+                           np.log(d.b.to_numpy(float) / d.a.to_numpy(float)) * w, rcond=None)[0]
+    return float(math.exp(beta[0])), float(max(-beta[1], 0.0))
+
+
+def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30, j_from=0.5):
 def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, verbose=False):
 def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
     """New-material probability by category as a function of the number of products already in the network,
     nu_c(P) = a_c P^-t_c, fitted on the observed products themselves: over random orders, the share of the j-th
-    product's category-c slots whose material none of the first j - 1 products uses, regressed (log-log, weighted by
-    slots) on j - 1. This is the rate the next product sees, not the average over building the observed network.
+    product's category-c slots whose material none of the first j - 1 products uses, summed by j - 1 and regressed
+    log-log on j - 1 (_loglog_rate), over the later positions only (j - 1 >= j_from x observed products): the curve
+    steepens as products accumulate, and its end is what the next product sees. This is the rate the next product sees, not the average over building the observed network.
     Categories with fewer than min_slots slots per order take the fit pooled over categories."""
     rng = np.random.default_rng([seed, 7])
-    X, Y, W, C = [], [], [], []
+    X, A, Bn, C = [], [], [], []
     for _ in range(n_orders):
         seen = defaultdict(set)
         for j, p in enumerate(rng.permutation(net.products)):
@@ -727,33 +743,26 @@ def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
                 if net.mat_cat[m] not in NO_SUPPLIER_CATS:
                     by[net.mat_cat[m]].append(m)
             for c, ms in by.items():
-                if j > 0:
-                    X.append(math.log(j))
-                    Y.append(sum(m not in seen[c] for m in ms) / len(ms))
-                    W.append(len(ms))
+                if j >= max(1, j_from * len(net.products)):
+                    X.append(j)
+                    A.append(len(ms))
+                    Bn.append(sum(m not in seen[c] for m in ms))
                     C.append(c)
                 seen[c].update(ms)
-    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
-
-    def fit(g):
-        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
-        sw = np.sqrt(g.w.to_numpy())
-        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
-        return float(math.exp(b[0])), float(max(-b[1], 0.0))
-
-    pooled = fit(d) if len(d) else (1.0, 0.0)
-    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_slots else pooled)
-            for c in cats if c not in NO_SUPPLIER_CATS}
+    d = pd.DataFrame(dict(x=X, a=A, b=Bn, c=C))
+    pooled = _loglog_rate(d.x, d.a, d.b) if len(d) else (1.0, 0.0)
+    return {c: (_loglog_rate(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_slots else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS for g in [d[d.c == c]]}
 
 
 def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
     """New-supplier probability by category, pi_c(n) = pi0_c (1 + n)^-theta_c (eq. pidecline), fitted on the observed
     products themselves: over random orders, each supplier of a material the j-th product brings new is an assignment;
-    it is new if no earlier product uses that supplier, and n is the number of category-c suppliers so far. Log-log
-    regression of the share of new suppliers on 1 + n, weighted by assignments. Categories with fewer than min_assign
+    it is new if no earlier product uses that supplier, and n is the number of category-c suppliers so far. New
+    suppliers and assignments are summed by 1 + n and regressed log-log (_loglog_rate). Categories with fewer than min_assign
     assignments per order take the pooled fit."""
     rng = np.random.default_rng([seed, 8])
-    X, Y, W, C = [], [], [], []
+    X, A, Bn, C = [], [], [], []
     for _ in range(n_orders):
         seen_m, seen_s, cat_s = set(), set(), defaultdict(set)
         for j, p in enumerate(rng.permutation(net.products)):
@@ -768,25 +777,18 @@ def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
                     tally[c][1] += s_ not in seen_s
             if j > 0:
                 for c, (a, b) in tally.items():
-                    X.append(math.log1p(len(cat_s[c])))
-                    Y.append(b / a)
-                    W.append(a)
+                    X.append(1 + len(cat_s[c]))
+                    A.append(a)
+                    Bn.append(b)
                     C.append(c)
             for m, _q in net.slots[p]:
                 for s_ in net.A[m]:
                     seen_s.add(s_)
                     cat_s[net.mat_cat[m]].add(s_)
-    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
-
-    def fit(g):
-        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
-        sw = np.sqrt(g.w.to_numpy())
-        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
-        return float(math.exp(b[0])), float(max(-b[1], 0.0))
-
-    pooled = fit(d) if len(d) else (0.0, 0.0)
-    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_assign else pooled)
-            for c in cats if c not in NO_SUPPLIER_CATS}
+    d = pd.DataFrame(dict(x=X, a=A, b=Bn, c=C))
+    pooled = _loglog_rate(d.x, d.a, d.b) if len(d) else (0.0, 0.0)
+    return {c: (_loglog_rate(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_assign else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS for g in [d[d.c == c]]}
 
 
 def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, reuse_decline=False,
@@ -895,7 +897,7 @@ def param_table(prm):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# growth to a known size and to the coverage size P* (stopping rule, §3.3.3)
+# growth to a known size and to the stopping size P* (drift of the observed suppliers' features, §3.3.3)
 # ----------------------------------------------------------------------------------------------------------------
 def cluster_observed(net, seed=2026, H=None, q=1.0, H_min=2):
     """Groups of the observed suppliers (k-means on the percentile features, number of groups by silhouette, at
@@ -913,23 +915,23 @@ def cluster_observed(net, seed=2026, H=None, q=1.0, H_min=2):
     return km, lam
 
 
-def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005, B=1, p_max=400, b_boot=1000,
-                  q=1.0, H_min=2):
+def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, B=5, p_max=400, b_boot=1000):
     """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
 
-    Stopping rule (§3.3.3): a new supplier is of a new kind if its novelty against the suppliers already in its
-    network exceeds lambda_h of its nearest group of observed suppliers (q-quantile, at least H_min groups). After
-    each product, the novelty share eta is
-    the share of slots added by the last B products of all R networks that bring a supplier of a new kind. The
-    coverage size P* is the first size at which the upper 95 % bound of eta (bootstrap over networks) falls below
-    eps; growth stops there and/or at the known size P_known, whichever is later, and at p_max (P^max) at the latest.
-    Returns dict(P_star, capped, at_known, at_star, hist, lam, B); capped is True when coverage was not reached by
-    p_max, in which case P_star = p_max and at_star holds the networks at p_max."""
-    km, lam = cluster_observed(net_obs, seed, q=q, H_min=H_min)
+    Stopping rule (§3.3.3, eq. drift): after each product, the drift of network g is the mean over the observed
+    suppliers of the largest change of any of their feature percentiles over the last B products,
+    Delta_g(P) = mean_s || x_s(P) - x_s(P - B) ||_inf; the stopping size P* is the first size at which the upper 95 %
+    bound of the mean drift over the R networks (bootstrap over networks) falls below eps. Growth stops there and/or at
+    the known size P_known, whichever is later, and at p_max (P^max) at the latest. eps < 0 records the drift without
+    stopping on it. Returns dict(P_star, capped, at_known, at_star, hist, B); capped is True when the drift did not
+    settle by p_max, in which case P_star = p_max and at_star holds the networks at p_max."""
+    n_obs = len(net_obs.sup_order)                     # the observed suppliers are the first rows of pct_features
     nets = [copy.deepcopy(net_obs) for _ in range(R)]
     rngs = [np.random.default_rng([seed, 99, r]) for r in range(R)]
     boot = np.random.default_rng([seed, 100])
-    slots_w, new_w, hist = [], [], []          # per added product: slots and new-kind suppliers of each network
+    X0 = pct_features(net_obs)[:n_obs]
+    past = [[X0] for _ in range(R)]                    # observed suppliers' percentiles after each product
+    hist = []
     P_star, at_star, at_known, capped = None, None, None, False
     P = len(net_obs.products)
     if P_known is not None and P >= P_known:
@@ -942,44 +944,38 @@ def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005,
                 P_star, at_star, capped = P, [copy.deepcopy(n) for n in nets], True
             break
         P += 1
-        n_slots, n_new = np.zeros(R), np.zeros(R)
+        drift = np.full(R, np.nan)
         for r, net in enumerate(nets):
-            n_before = len(net.sup_order)
-            p = grow_one_product(net, prm, rngs[r])
-            n_slots[r] = len(net.slots[p])
-            if coverage and P_star is None and len(net.sup_order) > n_before:
-                X = pct_features(net)
-                Xn = X[n_before:]
-                nov = novelty(Xn, X[:n_before])
-                n_new[r] = int((nov > lam[km.predict(Xn)]).sum())
-        slots_w.append(n_slots)
-        new_w.append(n_new)
+            grow_one_product(net, prm, rngs[r])
+            if coverage and P_star is None:
+                past[r].append(pct_features(net)[:n_obs])
+                past[r] = past[r][-(B + 1):]
+                if len(past[r]) == B + 1:
+                    drift[r] = float(np.abs(past[r][-1] - past[r][0]).max(axis=1).mean())
         row = dict(P=P, suppliers=np.mean([len(n.sup_order) for n in nets]),
                    active=np.mean([len(n.active_all) for n in nets]))
-        if coverage and P_star is None and len(slots_w) >= B:
-            sl, nw = np.sum(slots_w[-B:], 0), np.sum(new_w[-B:], 0)
+        if coverage and P_star is None and not np.isnan(drift).any():
             bi = boot.integers(0, R, size=(b_boot, R))
-            eta_b = nw[bi].sum(1) / np.maximum(sl[bi].sum(1), 1)
-            row.update(eta=nw.sum() / sl.sum(), ub=float(np.quantile(eta_b, 0.95)))
+            row.update(drift=float(drift.mean()), ub=float(np.quantile(drift[bi].mean(1), 0.95)))
             if row["ub"] < eps:
                 P_star, at_star = P, [copy.deepcopy(n) for n in nets]
         if P_known is not None and P == P_known:
             at_known = [copy.deepcopy(n) for n in nets]
         hist.append(row)
-    return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), lam=lam,
-                B=B)
+    return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), B=B)
 
 
 def run_mask(job):
     """Fit the generator on one mask and grow it to P_full products in R networks (one notebook 3.1 job, picklable for
-    multiprocessing). job: dict(slots, links, prods, P_full, R, seed, n_rep, reuse_decline, reuse, eps, B, q, H_min).
-    Returns the summaries only: parameter table, growth history, the statistics of each grown network, lambda_h."""
+    multiprocessing). job: dict(slots, links, prods, P_full, R, seed, n_rep, reuse_decline, reuse, eps, B).
+    Returns the summaries only: parameter table, growth history (with the drift), the statistics of each grown
+    network."""
     t0 = time.time()
     net, lk = build_network(job["slots"], job["links"], job["prods"])
     prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"],
                       reuse=job.get("reuse", "smm"))
     out = grow_ensemble(net, prm, job["R"], seed=job["seed"], P_known=job["P_full"], coverage=True, eps=job["eps"],
-                        B=job["B"], p_max=job["P_full"], q=job["q"], H_min=job["H_min"])
-    return dict(params=param_table(prm), hist=out["hist"], lam=out["lam"],
+                        B=job["B"], p_max=job["P_full"])
+    return dict(params=param_table(prm), hist=out["hist"],
                 stats=pd.DataFrame([network_stats(n) for n in (out["at_known"] or [])]),
                 n_revealed=len(job["prods"]), n_sup_obs=len(net.active_all), seconds=time.time() - t0)
