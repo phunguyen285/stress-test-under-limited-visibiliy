@@ -18,6 +18,7 @@ from __future__ import annotations
 import copy
 import math
 import time
+import warnings
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
 
@@ -54,6 +55,7 @@ def load_data(data_dir="data"):
     links["lead_time_weeks"] = pd.to_numeric(Q.lead_time_weeks, errors="coerce")
     cen = Q.get("mouser_lt_censored", pd.Series(False, index=Q.index))
     links["lt_censored"] = cen.astype(str).str.lower().eq("true")
+    links["price"] = pd.to_numeric(Q.get("price_qty100"), errors="coerce")
     links = links.drop_duplicates(["material", "supplier"])
     return slots, links
 
@@ -122,6 +124,7 @@ class Network:
         self.mat_cat, self.mat_idx = {}, {}
         self.cat_mats, self.cat_u = defaultdict(list), defaultdict(list)   # u_m per category
         self.A, self.L = {}, {}
+        self.price = {}                      # (s, m) -> unit price of an observed link (generated links: unknown)
         self.sup_cats, self.sup_order, self.cat_sups = {}, [], defaultdict(list)
         self.cat_active, self.active_all = defaultdict(set), set()
         self.cat_qual = defaultdict(set)     # c -> suppliers admissible for >= 1 category-c material (n_c of pi_c)
@@ -211,6 +214,9 @@ class GenParams:
     lt_max: dict = field(default_factory=dict)  # c -> longest observed lead time (truncation)
     no_sup: frozenset = NO_SUPPLIER_CATS
 
+    def pi(self, c, n):
+        return min(1.0, self.pi0[c] * (1.0 + n) ** (-self.theta[c]))
+
     nu0: dict = field(default_factory=dict)        # declining new-material probability (see reuse_prob)
     nu_prod: dict = field(default_factory=dict)    # c -> (a, t): new-material probability a P^-t, P products so far
     rho_theta: dict = field(default_factory=dict)
@@ -299,6 +305,7 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             used = [net.mat_idx[m] for m, _q in net.slots[p] if net.mat_cat[m] == c]
             elig = len(u) > len(used)
             m = None
+            if rng.random() < prm.rho.get(c, 0.0) and elig:      # 2(b)i reuse, eq. (reusechoice)
             if rng.random() < prm.reuse_prob(c, len(u), len(net.products) - 1) and elig:   # 2(b)i reuse, eq. (reusechoice)
                 wts = np.asarray(u, float) + prm.iota[c]
                 if used:
@@ -341,8 +348,9 @@ def build_network(slots, links, products):
     lk = links[links.material.isin(set(mats.material))].merge(mats, on="material")
     order = {"active": 0, "backup": 1}
     lk = lk.sort_values(["material", "role"], key=lambda c: c.map(order) if c.name == "role" else c, kind="stable")
-    med = lk.groupby("category").lead_time_weeks.median()
-    lt = lk.lead_time_weeks.fillna(lk.category.map(med)).fillna(lk.lead_time_weeks.median()).fillna(12.0)
+    med = lk[lk.role == "active"].groupby("category").lead_time_weeks.median()   # as mrp_sim.load_network
+    lt = lk.lead_time_weeks.fillna(lk.category.map(med))
+    lt = lt.fillna(lt.median()).fillna(12.0)
     lk = lk.assign(lt=np.ceil(lt.to_numpy(float) - 1e-9).clip(min=1))
     net = Network()
     for m, c in mats.itertuples(index=False):
@@ -352,6 +360,7 @@ def build_network(slots, links, products):
     for row in lk.itertuples(index=False):
         if row.category not in NO_SUPPLIER_CATS:
             net.add_qualification(row.supplier, row.material, float(row.lt))
+            net.price[(row.supplier, row.material)] = float(getattr(row, "price", np.nan))
     for p, g in d.groupby("product", sort=False):
         net.add_product(p, 1.0)
         for m, q in g[["material", "q"]].itertuples(index=False):
@@ -369,7 +378,8 @@ def to_mrp(net, backup_rule="not_slower"):
     rows = []
     for m in mats:
         for j, s in enumerate(net.A[m]):
-            rows.append((m, s, "active" if j == 0 else "backup", int(math.ceil(net.L[(s, m)] - 1e-9))))
+            rows.append((m, s, "active" if j == 0 else "backup", int(math.ceil(net.L[(s, m)] - 1e-9)),
+                         net.price.get((s, m), np.nan)))
             used.add(s)
     sups = [s for s in net.sup_order if s in used]
     mi = {m: i for i, m in enumerate(mats)}
@@ -379,7 +389,7 @@ def to_mrp(net, backup_rule="not_slower"):
             if m in mi:
                 r.append(i), c.append(mi[m]), v.append(float(q))
     q = sp.csr_matrix((v, (r, c)), shape=(len(net.products), len(mats)))
-    links = pd.DataFrame(rows, columns=["material", "supplier", "role", "lead_time_weeks"])
+    links = pd.DataFrame(rows, columns=["material", "supplier", "role", "lead_time_weeks", "price"])
     mnet = ms.Network.from_links(q, list(net.products), mats, sups, links, backup_rule=backup_rule)
     return mnet, [s for s in sups if s in net.observed_sups]
 
@@ -616,16 +626,12 @@ def subset_stats(net, prods, cats, P_grid, rng):
         st[f"r_{c}"] = 1 - len(u) / u.sum() if len(u) else np.nan
         st[f"share2_{c}"] = float((u >= 2).mean()) if len(u) else np.nan
     seen, acc, Pset = {c: set() for c in cats}, [], set(P_grid)
-    mseen, macc = {c: set() for c in cats}, []
     for i, p in enumerate(rng.permutation(prods), 1):
         for c in cats:
             seen[c] |= pc[p][c]
-        for m, _ in net.slots[p]:
-            mseen[net.mat_cat[m]].add(m)
         if i in Pset:
             acc.append([len(seen[c]) for c in cats])
-            macc.append([len(mseen[c]) for c in cats])
-    st["acc"], st["macc"] = np.array(acc), np.array(macc)
+    st["acc"] = np.array(acc)
     st["spp"] = float(np.mean([len(set().union(*pc[p].values())) for p in prods]))
     b = defaultdict(int)
     for p in prods:
@@ -634,6 +640,13 @@ def subset_stats(net, prods, cats, P_grid, rng):
     b = np.array(list(b.values()), float)
     st["gini_b"], st["share2b"] = gini(b), float((b >= 2).mean()) if len(b) else np.nan
     return st
+
+
+def _nanmeans(out):
+    """Means over replications, NaN where a statistic is undefined in every replication (a category never used)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        return {k: np.nanmean(v, axis=0) for k, v in out.items()}
 
 
 def simulate_from_empty(prm, n_rep, seed, P_grid, N_total=None):
@@ -654,26 +667,24 @@ def simulate_from_empty(prm, n_rep, seed, P_grid, N_total=None):
             st = subset_stats(net, [p for j, p in ids if j < n], prm.cats, P_grid, rng)
             for k, v in st.items():
                 out[k].append(v)
-        return {k: np.nanmean(v, axis=0) for k, v in out.items()}
+        return _nanmeans(out)
     for rep in range(n_rep):
         rng = np.random.default_rng([seed, rep])
         net = Network()
-        acc, macc = [], []
+        acc = []
         for i, j in enumerate(rng.permutation(len(comps)), 1):
             grow_one_product(net, prm, rng, comp=comps[j])
             if i in Pset:
                 acc.append([len(net.cat_active[c]) for c in prm.cats])
-                macc.append([len(net.cat_mats[c]) for c in prm.cats])
         st = network_stats(net)
         for c in prm.cats:
             out[f"r_{c}"].append(st[f"r_{c}"])
             out[f"share2_{c}"].append(st[f"share2_{c}"])
         out["acc"].append(np.array(acc))
-        out["macc"].append(np.array(macc))
         out["spp"].append(st["sup_per_product"])
         out["gini_b"].append(st["gini_breadth"])
         out["share2b"].append(st["share_sup_2plus"])
-    return {k: np.nanmean(v, axis=0) for k, v in out.items()}
+    return _nanmeans(out)
 
 
 def _rel(a, b, floor):
@@ -683,9 +694,7 @@ def _rel(a, b, floor):
 def _loss_reuse(sim, tg, c):
     if np.isnan(tg[f"r_{c}"]):
         return 0.0
-    j = CATS.index(c)
-    curve = float(np.mean(((sim["macc"][:, j] - tg["macc"][:, j]) / np.maximum(tg["macc"][:, j], 1.0)) ** 2))
-    return _rel(sim[f"r_{c}"], tg[f"r_{c}"], 0.05) + _rel(sim[f"share2_{c}"], tg[f"share2_{c}"], 0.05) + curve
+    return _rel(sim[f"r_{c}"], tg[f"r_{c}"], 0.05) + _rel(sim[f"share2_{c}"], tg[f"share2_{c}"], 0.05)
 
 
 def _loss_sup(sim, tg, j):
@@ -716,6 +725,8 @@ def _loglog_rate(x, a, b):
 
 
 def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30, j_from=0.5):
+def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, verbose=False):
+def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
     """New-material probability by category as a function of the number of products already in the network,
     nu_c(P) = a_c P^-t_c, fitted on the observed products themselves: over random orders, the share of the j-th
     product's category-c slots whose material none of the first j - 1 products uses, summed by j - 1 and regressed
@@ -793,15 +804,21 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     cats = CATS
     n = len(net.products)
     P_grid = sorted(set(np.unique(np.linspace(1, n, min(n, 10)).round().astype(int))))
-    acc, _tot, macc = accumulation_observed(net, cats, P_grid, n_orders, np.random.default_rng(seed), materials=True)
+    acc, _tot = accumulation_observed(net, cats, P_grid, n_orders, np.random.default_rng(seed))
     st = network_stats(net)
-    tg = {**st, "acc": acc, "macc": macc, "P_grid": P_grid, "spp": st["sup_per_product"], "gini_b": st["gini_breadth"],
+    tg = {**st, "acc": acc, "P_grid": P_grid, "spp": st["sup_per_product"], "gini_b": st["gini_breadth"],
           "share2b": st["share_sup_2plus"]}
     base = GenParams(cats=cats, comps=d["comps"], rho={c: 0.5 for c in cats}, iota={c: 1.0 for c in cats},
                      pi0={c: 0.5 for c in cats}, theta={c: 0.5 for c in cats}, gamma=0.0, zeta=zeta,
                      nb=d["nb"], span=d["span"], Fk=d["Fk"], lt=d["lt"], lt_max=d["lt_max"])
-    # 1. reuse; targets: repetition, share of materials used by 2+ products and the material accumulation curve
+    # 1. reuse; targets: repetition and the share of materials used by 2+ products
     lr = lambda sim, tg_, j: _loss_reuse(sim, tg_, cats[j])                      # noqa: E731
+    set_reuse = lambda b, pt: replace(b, rho={c: pt[c][0] for c in cats}, iota={c: pt[c][1] for c in cats})  # noqa
+    grid = [(r, i) for r in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] for i in [0.05, 0.2, 1.0, 5.0]]
+    L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
+    best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+    offs = [(dr, fi) for dr in (-0.06, -0.03, 0.0, 0.03, 0.06) for fi in (0.5, 1.0, 2.0)]
+    pts = [{c: (min(max(best[c][0] + dr, 0.0), 0.98), best[c][1] * fi) for c in cats} for dr, fi in offs]
     if reuse == "marginal":
         base = replace(base, nu_prod=marginal_reuse(net, n_orders, seed, cats))
         set_reuse = lambda b, pt: replace(b, iota={c: pt[c] for c in cats})     # noqa: E731
@@ -868,6 +885,7 @@ def param_table(prm):
     rows = []
     for c in prm.cats:
         k = prm.Fk.get(c)
+        rows.append(dict(category=c, rho=prm.rho[c], iota=prm.iota[c], pi0=prm.pi0[c], theta=prm.theta[c],
         nup = prm.nu_prod.get(c)
         rows.append(dict(category=c, rho=prm.rho.get(c), nu0=prm.nu0.get(c), rho_theta=prm.rho_theta.get(c),
                          nu_a=nup[0] if nup else None, nu_t=nup[1] if nup else None,

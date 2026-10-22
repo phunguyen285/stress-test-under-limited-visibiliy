@@ -12,3 +12,6 @@ venv/
 __pycache__/
 *.pyc
 .DS_Store
+# per-mask result files of notebook 6 (large, re-created by the notebook; the summaries are in report/)
+report/exp1/
+report/exp1_quick/
