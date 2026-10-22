@@ -19,7 +19,8 @@ START_SPAN = 10          # start weeks t0 = WARMUP .. WARMUP + START_SPAN
 TD = 10                  # disruption duration T_d (weeks)
 SEVERITY = 1.0           # psi
 AFTER = 104              # horizon: weeks after the latest disruption end + the longest lead time
-M_TOP = 10               # size of the top set (also reported: 5, 20)
+TOP_SHARES = (0.1, 0.2, 0.3)  # Experiment 1: top set = this share of the suppliers ranked, rounded up (§4.2)
+M_TOP = 10               # Experiment 2 (in progress): top-set size used by the adaptive procedure
 M_ALSO = (5, 20)
 R_NET = 100              # generated networks per mask (notebook 6)
 DRIFT_EPS = 0.01         # drift diagnostic (§3.3.3): tolerance on the mean largest percentile change of an observed

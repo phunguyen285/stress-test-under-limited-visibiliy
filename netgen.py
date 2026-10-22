@@ -7,8 +7,13 @@ lead_time_weeks, mouser_lt_censored) and data/products.csv (product, repo). Prod
 
 Everything the generator uses is estimated from the revealed (observed) products only (estimate()): compositions,
 quantity per assembly, category span, F_{k,c} (admissible suppliers per material in the revealed qualified network),
-lead times (censored log-normal per category, truncated at the category's longest observed lead time), and by
-simulated method of moments rho_c, iota_c, pi0_c, theta_c and gamma. zeta (lead-time preference) is a scenario.
+lead times (censored log-normal per category, truncated at the category's longest observed lead time), the
+new-material probability nu_c(P) = a_c P^-t_c and the new-supplier probability pi_c(n) = pi0_c (1 + n)^-theta_c
+fitted on the observed products' marginal rates (marginal_reuse, marginal_newsup; estimate(reuse="marginal")), and by
+simulated method of moments iota_c, gamma and the size preference iota_s. zeta (lead-time preference) is a scenario.
+
+Networks are grown to the known portfolio size (grow_ensemble); the drift of the observed suppliers' feature
+percentiles (eq. drift) is recorded as a diagnostic and can serve as a stopping rule.
 
 A generated network is converted to an mrp_sim.Network by to_mrp(): lead times rounded up to whole weeks, materials
 without a supplier (bare boards) left out, as in mrp_sim.load_network().
@@ -26,14 +31,12 @@ import pandas as pd
 import scipy.sparse as sp
 from scipy import optimize, stats
 from scipy.stats import rankdata
-from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
 
 import mrp_sim as ms
 
 CATS = ["8542", "8541", "8532", "8533", "8504", "8536", "7318", "Other", "None", "8534"]
 NO_SUPPLIER_CATS = frozenset({"8534"})          # bare PCBs: no named supplier
-STOP_FEATURES = ["w_rel", "d_out", "n_ss", "r_alt", "b", "e"]   # x_s of the stopping rule (eq. features)
+STOP_FEATURES = ["w_rel", "d_out", "n_ss", "r_alt", "b", "e"]   # x_s (eq. features), order of pct_features
 K_NN = 5
 
 
@@ -385,7 +388,7 @@ def to_mrp(net, backup_rule="not_slower"):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# features of the stopping rule
+# supplier features (eq. features) and novelty (eq. novelty)
 # ----------------------------------------------------------------------------------------------------------------
 def raw_features(net):
     S = net.sup_order
@@ -781,7 +784,7 @@ def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
 
 
 def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, reuse_decline=False,
-             reuse="smm", verbose=False):
+             reuse="marginal", verbose=False):
     """All generator parameters from the observed subnetwork (Table tab:estimation). Simulated method of moments on
     a grid followed by a finer local grid (robust to the step-function objective of a discrete simulation; the paper
     says grid then Nelder-Mead). N_total: see simulate_from_empty (None: Appendix A as written).
@@ -881,22 +884,6 @@ def param_table(prm):
 # ----------------------------------------------------------------------------------------------------------------
 # growth to a known size and to the stopping size P* (drift of the observed suppliers' features, §3.3.3)
 # ----------------------------------------------------------------------------------------------------------------
-def cluster_observed(net, seed=2026, H=None, q=1.0, H_min=2):
-    """Groups of the observed suppliers (k-means on the percentile features, number of groups by silhouette, at
-    least H_min) and the novelty threshold lambda_h of each group (eq. lambda): the q-quantile of the leave-one-out
-    novelty of its observed suppliers (q = 1: the largest)."""
-    X = pct_features(net)
-    if H is None:
-        lo, hi = max(2, H_min), max(min(8, len(X) - 1), max(2, H_min))
-        scores = {h: silhouette_score(X, KMeans(h, n_init=20, random_state=seed).fit_predict(X))
-                  for h in range(lo, hi + 1)}
-        H = max(scores, key=scores.get)
-    km = KMeans(H, n_init=20, random_state=seed).fit(X)
-    nu = loo_novelty(X)
-    lam = np.array([np.quantile(nu[km.labels_ == h], q) for h in range(H)])
-    return km, lam
-
-
 def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, B=5, p_max=400, b_boot=1000):
     """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
 
