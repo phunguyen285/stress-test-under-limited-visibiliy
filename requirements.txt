@@ -1,4 +1,4 @@
-# Notebooks, run in this order: 1_map_antmicro_network, 2_mapping, 3_network_report (then network_generation)
+# Notebooks, run in this order: 1, 2, 3, 3.1, 4, 5, 6, 7 (see README.md)
 # Python >= 3.9. Tested with Python 3.13 and the versions in brackets.
 # Also needed outside pip: git (notebook 1 clones the Antmicro repositories).
 
@@ -6,7 +6,7 @@ numpy>=1.24          # [2.5.4]
 pandas>=2.0          # [3.0.6]
 scipy>=1.10          # [1.18.1]  negative binomial, log-normal MLE, conditional logit
 matplotlib>=3.7      # [3.11.2]  figures
-scikit-learn>=1.3    # [1.9.1]   k-means and silhouette (network generation, stopping rule)
+scikit-learn>=1.3    # [1.9.1]   k-means and gradient-boosted trees (surrogate procedure)
 requests>=2.31       # [2.34.2]  GitHub and Mouser APIs
 openpyxl>=3.1        # [3.1.5]   BOM files in .xlsx; antmicro_network.xlsx
 odfpy>=1.4           # [1.4.1]   BOM files in .ods
