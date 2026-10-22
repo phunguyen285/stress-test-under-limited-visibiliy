@@ -1,4 +1,4 @@
-"""Network generator (paper §3.2 and Appendix A) on the collected data, and the statistics it is fitted to and
+"""Network generator (paper §3.3 and Appendix A) on the collected data, and the statistics it is fitted to and
 validated on.
 
 Data: data/slots.csv (product, material, category, supplier, q), data/qualified.csv (material, supplier, role,
@@ -67,24 +67,50 @@ def families(slots):
     return fam, size
 
 
-def reveal(slots, k, rng, pattern="random"):
-    """Products revealed by a mask of k products; a family is revealed or hidden as a whole, so a mask can hold a few
-    more than k. pattern 'random': families in random order; 'largest': families in order of their largest product
-    (number of slots), ties at random."""
+def mask_order(slots, rng, pattern="random"):
+    """Order in which the families of products are revealed; a mask of k products is a prefix of this order, so the
+    masks of one order are nested. pattern 'random': families in random order; 'largest': in order of their largest
+    product (number of slots), ties at random; 'diverse': a random first family, then each next family is the one
+    adding the most active suppliers not yet revealed (ties: most new materials, then at random)."""
     fam, size = families(slots)
     if pattern == "random":
-        order = rng.permutation(len(fam))
-    elif pattern == "largest":
+        return [fam.iloc[i] for i in rng.permutation(len(fam))]
+    if pattern == "largest":
         big = np.array([size[f].max() for f in fam])
-        order = np.lexsort((rng.random(len(fam)), -big))
-    else:
-        raise ValueError("pattern is 'random' or 'largest'")
+        return [fam.iloc[i] for i in np.lexsort((rng.random(len(fam)), -big))]
+    if pattern != "diverse":
+        raise ValueError("pattern is 'random', 'largest' or 'diverse'")
+    sup = slots[slots.supplier.notna() & (slots.supplier != "")].groupby("product").supplier.apply(set)
+    mat = slots.groupby("product").material.apply(set)
+    fs = [set().union(*(sup.get(p, set()) for p in f)) for f in fam]
+    fm = [set().union(*(mat[p] for p in f)) for f in fam]
+    left = list(range(len(fam)))
+    first = left.pop(int(rng.integers(len(left))))
+    order, seen_s, seen_m = [first], set(fs[first]), set(fm[first])
+    while left:
+        noise = rng.random(len(left))
+        j = max(range(len(left)), key=lambda t: (len(fs[left[t]] - seen_s), len(fm[left[t]] - seen_m), noise[t]))
+        i = left.pop(j)
+        order.append(i)
+        seen_s |= fs[i]
+        seen_m |= fm[i]
+    return [fam.iloc[i] for i in order]
+
+
+def mask_from_order(order, k):
+    """The first families of an order, until at least k products are revealed."""
     chosen = []
-    for i in order:
+    for f in order:
         if len(chosen) >= k:
             break
-        chosen += fam.iloc[i]
+        chosen += list(f)
     return sorted(chosen)
+
+
+def reveal(slots, k, rng, pattern="random"):
+    """Products revealed by a mask of k products; a family is revealed or hidden as a whole, so a mask can hold a few
+    more than k (see mask_order for the patterns)."""
+    return mask_from_order(mask_order(slots, rng, pattern), k)
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -191,6 +217,25 @@ class GenParams:
     def pi(self, c, n):
         return min(1.0, self.pi0[c] * (1.0 + n) ** (-self.theta[c]))
 
+    nu0: dict = field(default_factory=dict)        # declining new-material probability (see reuse_prob)
+    nu_prod: dict = field(default_factory=dict)    # c -> (a, t): new-material probability a P^-t, P products so far
+    rho_theta: dict = field(default_factory=dict)
+
+    def pi(self, c, n):
+        return min(1.0, self.pi0[c] * (1.0 + n) ** (-self.theta[c]))
+
+    def reuse_prob(self, c, n, P=None):
+        """rho_c(n): constant rho_c (eq. reusechoice as written) or, where rho_theta_c is set, 1 - nu_c(n) with the
+        new-material probability nu_c(n) = min(1, nu0_c (1 + n)^-rho_theta_c) declining with the number n of
+        category-c materials already in the network (as pi_c(n), eq. pidecline)."""
+        if c in self.nu_prod and P is not None:          # marginal fit (estimate(reuse="marginal"))
+            a, t = self.nu_prod[c]
+            return 1.0 - min(1.0, a * max(P, 1) ** (-t))
+        th = self.rho_theta.get(c)
+        if th is None:
+            return self.rho.get(c, 0.0)
+        return 1.0 - min(1.0, self.nu0[c] * (1.0 + n) ** (-th))
+
 
 def _choose(weights, rng):
     cs = np.cumsum(weights)
@@ -261,6 +306,7 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             elig = len(u) > len(used)
             m = None
             if rng.random() < prm.rho.get(c, 0.0) and elig:      # 2(b)i reuse, eq. (reusechoice)
+            if rng.random() < prm.reuse_prob(c, len(u), len(net.products) - 1) and elig:   # 2(b)i reuse, eq. (reusechoice)
                 wts = np.asarray(u, float) + prm.iota[c]
                 if used:
                     wts[used] = 0.0
@@ -665,9 +711,91 @@ def _grid(base, tg, points, setter, loss, n_rep, seed, N_total=None):
 
 
 def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, verbose=False):
+def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
+    """New-material probability by category as a function of the number of products already in the network,
+    nu_c(P) = a_c P^-t_c, fitted on the observed products themselves: over random orders, the share of the j-th
+    product's category-c slots whose material none of the first j - 1 products uses, regressed (log-log, weighted by
+    slots) on j - 1. This is the rate the next product sees, not the average over building the observed network.
+    Categories with fewer than min_slots slots per order take the fit pooled over categories."""
+    rng = np.random.default_rng([seed, 7])
+    X, Y, W, C = [], [], [], []
+    for _ in range(n_orders):
+        seen = defaultdict(set)
+        for j, p in enumerate(rng.permutation(net.products)):
+            by = defaultdict(list)
+            for m, _q in net.slots[p]:
+                if net.mat_cat[m] not in NO_SUPPLIER_CATS:
+                    by[net.mat_cat[m]].append(m)
+            for c, ms in by.items():
+                if j > 0:
+                    X.append(math.log(j))
+                    Y.append(sum(m not in seen[c] for m in ms) / len(ms))
+                    W.append(len(ms))
+                    C.append(c)
+                seen[c].update(ms)
+    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
+
+    def fit(g):
+        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
+        sw = np.sqrt(g.w.to_numpy())
+        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
+        return float(math.exp(b[0])), float(max(-b[1], 0.0))
+
+    pooled = fit(d) if len(d) else (1.0, 0.0)
+    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_slots else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS}
+
+
+def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
+    """New-supplier probability by category, pi_c(n) = pi0_c (1 + n)^-theta_c (eq. pidecline), fitted on the observed
+    products themselves: over random orders, each supplier of a material the j-th product brings new is an assignment;
+    it is new if no earlier product uses that supplier, and n is the number of category-c suppliers so far. Log-log
+    regression of the share of new suppliers on 1 + n, weighted by assignments. Categories with fewer than min_assign
+    assignments per order take the pooled fit."""
+    rng = np.random.default_rng([seed, 8])
+    X, Y, W, C = [], [], [], []
+    for _ in range(n_orders):
+        seen_m, seen_s, cat_s = set(), set(), defaultdict(set)
+        for j, p in enumerate(rng.permutation(net.products)):
+            tally = defaultdict(lambda: [0, 0])
+            for m, _q in net.slots[p]:
+                c = net.mat_cat[m]
+                if c in NO_SUPPLIER_CATS or m in seen_m:
+                    continue
+                seen_m.add(m)
+                for s_ in net.A[m]:
+                    tally[c][0] += 1
+                    tally[c][1] += s_ not in seen_s
+            if j > 0:
+                for c, (a, b) in tally.items():
+                    X.append(math.log1p(len(cat_s[c])))
+                    Y.append(b / a)
+                    W.append(a)
+                    C.append(c)
+            for m, _q in net.slots[p]:
+                for s_ in net.A[m]:
+                    seen_s.add(s_)
+                    cat_s[net.mat_cat[m]].add(s_)
+    d = pd.DataFrame(dict(x=X, y=Y, w=W, c=C))
+
+    def fit(g):
+        y = np.log(np.maximum(g.y.to_numpy(), 0.5 / g.w.to_numpy()))
+        sw = np.sqrt(g.w.to_numpy())
+        b = np.linalg.lstsq(np.column_stack([np.ones(len(g)), g.x]) * sw[:, None], y * sw, rcond=None)[0]
+        return float(math.exp(b[0])), float(max(-b[1], 0.0))
+
+    pooled = fit(d) if len(d) else (0.0, 0.0)
+    return {c: (fit(d[d.c == c]) if d[d.c == c].w.sum() / n_orders >= min_assign else pooled)
+            for c in cats if c not in NO_SUPPLIER_CATS}
+
+
+def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, reuse_decline=False,
+             reuse="smm", verbose=False):
     """All generator parameters from the observed subnetwork (Table tab:estimation). Simulated method of moments on
     a grid followed by a finer local grid (robust to the step-function objective of a discrete simulation; the paper
     says grid then Nelder-Mead). N_total: see simulate_from_empty (None: Appendix A as written).
+    reuse: "smm" fits the reuse probability by simulated moments (constant, or declining with reuse_decline);
+    "marginal" fits it directly on the observed products (marginal_reuse) and only iota_c by simulated moments.
     Returns (GenParams, targets)."""
     t0 = time.time()
     d = estimate_direct(net, links_obs)
@@ -689,16 +817,43 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
     offs = [(dr, fi) for dr in (-0.06, -0.03, 0.0, 0.03, 0.06) for fi in (0.5, 1.0, 2.0)]
     pts = [{c: (min(max(best[c][0] + dr, 0.0), 0.98), best[c][1] * fi) for c in cats} for dr, fi in offs]
+    if reuse == "marginal":
+        base = replace(base, nu_prod=marginal_reuse(net, n_orders, seed, cats))
+        set_reuse = lambda b, pt: replace(b, iota={c: pt[c] for c in cats})     # noqa: E731
+        grid = [0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0]
+        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
+        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+        pts = [{c: best[c] * f for c in cats} for f in (0.6, 0.8, 1.0, 1.25, 1.6)]
+    elif reuse_decline:
+        set_reuse = lambda b, pt: replace(b, nu0={c: pt[c][0] for c in cats}, rho_theta={c: pt[c][1] for c in cats},
+                                          iota={c: pt[c][2] for c in cats})        # noqa: E731
+        grid = [(v, t, i) for v in [0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.5, 2.5, 4.0]
+                for t in [0.0, 0.2, 0.4, 0.6, 0.9] for i in [0.05, 0.3, 2.0]]
+        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
+        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+        offs = [(fv, dt, fi) for fv in (0.8, 1.0, 1.25) for dt in (-0.1, 0.0, 0.1) for fi in (0.5, 1.0, 2.0)]
+        pts = [{c: (best[c][0] * fv, max(best[c][1] + dt, 0.0), best[c][2] * fi) for c in cats} for fv, dt, fi in offs]
+    else:
+        set_reuse = lambda b, pt: replace(b, rho={c: pt[c][0] for c in cats}, iota={c: pt[c][1] for c in cats})  # noqa
+        grid = [(r, i) for r in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] for i in [0.05, 0.2, 1.0, 5.0]]
+        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
+        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+        offs = [(dr, fi) for dr in (-0.06, -0.03, 0.0, 0.03, 0.06) for fi in (0.5, 1.0, 2.0)]
+        pts = [{c: (min(max(best[c][0] + dr, 0.0), 0.98), best[c][1] * fi) for c in cats} for dr, fi in offs]
     L = _grid(base, tg, pts, set_reuse, lr, n_rep, seed, N_total)
     base = set_reuse(base, {c: pts[int(np.argmin(L[:, j]))][c] for j, c in enumerate(cats)})
     if verbose:
         print(f"  reuse fitted ({time.time() - t0:.0f}s)")
     # 2. new-supplier probability; pi0 may exceed 1: pi_c(n) = min(1, pi0 (1 + n)^-theta)
     set_pi = lambda b, pt: replace(b, pi0={c: pt[c][0] for c in cats}, theta={c: pt[c][1] for c in cats})  # noqa
-    grid = [(a, t) for a in [0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 1.5, 2.5, 4.0]
-            for t in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]]
-    L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_pi, _loss_sup, max(n_rep // 2, 5), seed, N_total)
-    best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
+    if reuse == "marginal":                              # fitted directly, like the reuse probability
+        best = {c: (0.0, 0.0) for c in cats} | marginal_newsup(net, n_orders, seed, cats)
+    else:
+        grid = [(a, t) for a in [0.05, 0.1, 0.2, 0.35, 0.5, 0.75, 1.0, 1.5, 2.5, 4.0]
+                for t in [0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]]
+        L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_pi, _loss_sup, max(n_rep // 2, 5), seed,
+                  N_total)
+        best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
     base = set_pi(base, best)
     # 3. gamma and the size preference iota_s, jointly: suppliers per product, Gini of supplier breadth and the share
     # of suppliers serving two or more products
@@ -711,7 +866,7 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     g, i = pairs[int(np.argmin(lg))]
     base = replace(base, gamma=g, iota_s=i)
     # 2'. refine pi given gamma and iota_s, twice
-    for _round in range(2):
+    for _round in range(0 if reuse == "marginal" else 2):
         offs = [(fa, dt) for fa in (0.7, 0.85, 1.0, 1.2, 1.4) for dt in (-0.15, 0.0, 0.15)]
         pts = [{c: (best[c][0] * fa, max(best[c][1] + dt, 0.0)) for c in cats} for fa, dt in offs]
         L = _grid(base, tg, pts, set_pi, _loss_sup, n_rep, seed, N_total)
@@ -729,6 +884,10 @@ def param_table(prm):
     for c in prm.cats:
         k = prm.Fk.get(c)
         rows.append(dict(category=c, rho=prm.rho[c], iota=prm.iota[c], pi0=prm.pi0[c], theta=prm.theta[c],
+        nup = prm.nu_prod.get(c)
+        rows.append(dict(category=c, rho=prm.rho.get(c), nu0=prm.nu0.get(c), rho_theta=prm.rho_theta.get(c),
+                         nu_a=nup[0] if nup else None, nu_t=nup[1] if nup else None,
+                         iota=prm.iota[c], pi0=prm.pi0[c], theta=prm.theta[c],
                          nb_r=prm.nb[c][0] if prm.nb.get(c) else None, nb_p=prm.nb[c][1] if prm.nb.get(c) else None,
                          mean_k=float(k[0] @ k[1]) if k else None, lt_median=math.exp(prm.lt[c][0]),
                          lt_sigma=prm.lt[c][1], lt_max=prm.lt_max.get(c)))
@@ -736,60 +895,91 @@ def param_table(prm):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# growth to a known size and to the coverage size P* (stopping rule, §3.2.4)
+# growth to a known size and to the coverage size P* (stopping rule, §3.3.3)
 # ----------------------------------------------------------------------------------------------------------------
-def cluster_observed(net, seed=2026, H=None):
+def cluster_observed(net, seed=2026, H=None, q=1.0, H_min=2):
+    """Groups of the observed suppliers (k-means on the percentile features, number of groups by silhouette, at
+    least H_min) and the novelty threshold lambda_h of each group (eq. lambda): the q-quantile of the leave-one-out
+    novelty of its observed suppliers (q = 1: the largest)."""
     X = pct_features(net)
     if H is None:
+        lo, hi = max(2, H_min), max(min(8, len(X) - 1), max(2, H_min))
         scores = {h: silhouette_score(X, KMeans(h, n_init=20, random_state=seed).fit_predict(X))
-                  for h in range(2, min(8, len(X) - 1) + 1)}
+                  for h in range(lo, hi + 1)}
         H = max(scores, key=scores.get)
     km = KMeans(H, n_init=20, random_state=seed).fit(X)
     nu = loo_novelty(X)
-    lam = np.array([nu[km.labels_ == h].max() for h in range(H)])
+    lam = np.array([np.quantile(nu[km.labels_ == h], q) for h in range(H)])
     return km, lam
 
 
-def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.05, se_max=0.02, p_max=400, b_boot=1000):
-    """Grow R networks from the observed subnetwork one product at a time (independent random numbers). Stops at
-    the coverage size P* (first size at which the upper 95 % bootstrap bound of the novelty share eta falls below
-    eps) and/or at the known size P_known, whichever is later. Returns dict(P_star, at_known, at_star, hist)."""
-    km, lam = cluster_observed(net_obs, seed)
-    n_nu = math.ceil(eps * (1 - eps) / se_max ** 2)
+def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.005, B=1, p_max=400, b_boot=1000,
+                  q=1.0, H_min=2):
+    """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
+
+    Stopping rule (§3.3.3): a new supplier is of a new kind if its novelty against the suppliers already in its
+    network exceeds lambda_h of its nearest group of observed suppliers (q-quantile, at least H_min groups). After
+    each product, the novelty share eta is
+    the share of slots added by the last B products of all R networks that bring a supplier of a new kind. The
+    coverage size P* is the first size at which the upper 95 % bound of eta (bootstrap over networks) falls below
+    eps; growth stops there and/or at the known size P_known, whichever is later, and at p_max (P^max) at the latest.
+    Returns dict(P_star, capped, at_known, at_star, hist, lam, B); capped is True when coverage was not reached by
+    p_max, in which case P_star = p_max and at_star holds the networks at p_max."""
+    km, lam = cluster_observed(net_obs, seed, q=q, H_min=H_min)
     nets = [copy.deepcopy(net_obs) for _ in range(R)]
     rngs = [np.random.default_rng([seed, 99, r]) for r in range(R)]
     boot = np.random.default_rng([seed, 100])
-    rec, hist = [], []
-    P_star, at_star, at_known = None, None, None
+    slots_w, new_w, hist = [], [], []          # per added product: slots and new-kind suppliers of each network
+    P_star, at_star, at_known, capped = None, None, None, False
     P = len(net_obs.products)
     if P_known is not None and P >= P_known:
         at_known = [copy.deepcopy(n) for n in nets]
-    while P < p_max:
+    while True:
         if (not coverage or P_star is not None) and (P_known is None or at_known is not None):
             break
+        if P >= p_max:
+            if coverage and P_star is None:
+                P_star, at_star, capped = P, [copy.deepcopy(n) for n in nets], True
+            break
         P += 1
+        n_slots, n_new = np.zeros(R), np.zeros(R)
         for r, net in enumerate(nets):
             n_before = len(net.sup_order)
-            grow_one_product(net, prm, rngs[r])
+            p = grow_one_product(net, prm, rngs[r])
+            n_slots[r] = len(net.slots[p])
             if coverage and P_star is None and len(net.sup_order) > n_before:
                 X = pct_features(net)
                 Xn = X[n_before:]
                 nov = novelty(Xn, X[:n_before])
-                h = km.predict(Xn)
-                rec += [(P, r, bool(v > lam[g])) for v, g in zip(nov, h)]
-        row = dict(P=P, suppliers=np.mean([len(n.sup_order) for n in nets]))
-        if coverage and P_star is None and len(rec) >= n_nu:
-            win = rec[-n_nu:]
-            cnt, nov_ = np.zeros(R), np.zeros(R)
-            for _P, r, f in win:
-                cnt[r] += 1
-                nov_[r] += f
+                n_new[r] = int((nov > lam[km.predict(Xn)]).sum())
+        slots_w.append(n_slots)
+        new_w.append(n_new)
+        row = dict(P=P, suppliers=np.mean([len(n.sup_order) for n in nets]),
+                   active=np.mean([len(n.active_all) for n in nets]))
+        if coverage and P_star is None and len(slots_w) >= B:
+            sl, nw = np.sum(slots_w[-B:], 0), np.sum(new_w[-B:], 0)
             bi = boot.integers(0, R, size=(b_boot, R))
-            eta_b = nov_[bi].sum(1) / np.maximum(cnt[bi].sum(1), 1)
-            row.update(eta=nov_.sum() / cnt.sum(), ub=float(np.quantile(eta_b, 0.95)))
+            eta_b = nw[bi].sum(1) / np.maximum(sl[bi].sum(1), 1)
+            row.update(eta=nw.sum() / sl.sum(), ub=float(np.quantile(eta_b, 0.95)))
             if row["ub"] < eps:
                 P_star, at_star = P, [copy.deepcopy(n) for n in nets]
         if P_known is not None and P == P_known:
             at_known = [copy.deepcopy(n) for n in nets]
         hist.append(row)
-    return dict(P_star=P_star, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), lam=lam, n_nu=n_nu)
+    return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), lam=lam,
+                B=B)
+
+
+def run_mask(job):
+    """Fit the generator on one mask and grow it to P_full products in R networks (one notebook 3.1 job, picklable for
+    multiprocessing). job: dict(slots, links, prods, P_full, R, seed, n_rep, reuse_decline, reuse, eps, B, q, H_min).
+    Returns the summaries only: parameter table, growth history, the statistics of each grown network, lambda_h."""
+    t0 = time.time()
+    net, lk = build_network(job["slots"], job["links"], job["prods"])
+    prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"],
+                      reuse=job.get("reuse", "smm"))
+    out = grow_ensemble(net, prm, job["R"], seed=job["seed"], P_known=job["P_full"], coverage=True, eps=job["eps"],
+                        B=job["B"], p_max=job["P_full"], q=job["q"], H_min=job["H_min"])
+    return dict(params=param_table(prm), hist=out["hist"], lam=out["lam"],
+                stats=pd.DataFrame([network_stats(n) for n in (out["at_known"] or [])]),
+                n_revealed=len(job["prods"]), n_sup_obs=len(net.active_all), seconds=time.time() - t0)
