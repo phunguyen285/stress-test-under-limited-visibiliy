@@ -902,9 +902,9 @@ def param_table(prm):
 def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, B=5, p_max=400, b_boot=1000):
     """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
 
-    Stopping rule (§3.3.3, eq. drift): after each product, the drift of network g is the mean over the observed
-    suppliers of the largest change of any of their feature percentiles over the last B products,
-    Delta_g(P) = mean_s || x_s(P) - x_s(P - B) ||_inf; the stopping size P* is the first size at which the upper 95 %
+    Drift diagnostic (eq. drift; the stopping rule is stop_rule): after each product, the drift of network g is the
+    mean over the observed suppliers of the largest change of any of their feature percentiles over the last B
+    products, Delta_g(P) = mean_s || x_s(P) - x_s(P - B) ||_inf; P_star is the first size at which the upper 95 %
     bound of the mean drift over the R networks (bootstrap over networks) falls below eps. Growth stops there and/or at
     the known size P_known, whichever is later, and at p_max (P^max) at the latest. eps < 0 records the drift without
     stopping on it. Returns dict(P_star, capped, at_known, at_star, hist, B); capped is True when the drift did not

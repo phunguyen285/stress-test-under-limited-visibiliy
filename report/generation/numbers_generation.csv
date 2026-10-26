@@ -57,7 +57,29 @@ macro,tex,value,description
 \genStopRatioMin,1.30,1.3,Smallest P*/k over the samples
 \genStopRatioMax,1.80,1.8,Largest P*/k over the samples
 \genStopImproved,95,95.0,Samples whose error at P* is below the observed-only error
-\genStopMasks,100,100.0,Samples in the stopping-rule study
+\genStopSamples,100,100.0,Samples in the stopping-rule study
+\genStopSamplesPerK,20,20.0,Samples of visible products per k
+\genStopRatioMedian,1.57,1.57,Median P*/k over the samples
+\genStopErrObsFive,0.377,0.377,"Mean error, visible products only, k = 5"
+\genStopErrStarFive,0.321,0.321,"Mean error at P*, k = 5"
+\genStopReductionFive,15,15.0,"Error reduction (%) at P*, k = 5"
+\genStopImprovedFive,20,20.0,"Samples improved at P* (of 20), k = 5"
+\genStopErrObsTen,0.286,0.286,"Mean error, visible products only, k = 10"
+\genStopErrStarTen,0.244,0.244,"Mean error at P*, k = 10"
+\genStopReductionTen,15,15.0,"Error reduction (%) at P*, k = 10"
+\genStopImprovedTen,20,20.0,"Samples improved at P* (of 20), k = 10"
+\genStopErrObsTwenty,0.215,0.215,"Mean error, visible products only, k = 20"
+\genStopErrStarTwenty,0.181,0.181,"Mean error at P*, k = 20"
+\genStopReductionTwenty,16,16.0,"Error reduction (%) at P*, k = 20"
+\genStopImprovedTwenty,20,20.0,"Samples improved at P* (of 20), k = 20"
+\genStopErrObsThirty,0.171,0.171,"Mean error, visible products only, k = 30"
+\genStopErrStarThirty,0.150,0.15,"Mean error at P*, k = 30"
+\genStopReductionThirty,13,13.0,"Error reduction (%) at P*, k = 30"
+\genStopImprovedThirty,20,20.0,"Samples improved at P* (of 20), k = 30"
+\genStopErrObsForty,0.129,0.129,"Mean error, visible products only, k = 40"
+\genStopErrStarForty,0.122,0.122,"Mean error at P*, k = 40"
+\genStopReductionForty,6,6.0,"Error reduction (%) at P*, k = 40"
+\genStopImprovedForty,15,15.0,"Samples improved at P* (of 20), k = 40"
 \genStopErrObs,0.236,0.236,"Mean error of the observed suppliers' features, visible only"
 \genStopErrStar,0.204,0.204,Mean error of the observed suppliers' features at P*
 \genStopErrReduction,14,14.0,Mean error reduction (%) at P*

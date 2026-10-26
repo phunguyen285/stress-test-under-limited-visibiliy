@@ -66,15 +66,36 @@ Share of the 139 suppliers revealed (mean over 5 nested orders):
 But the generator fails on the non-random samples (0–38% of statistics within the band): largest products give too
 many materials, diverse ones too many suppliers. **Map for coverage, fit on a representative sample.**
 
-### 3.3 Network size / stopping rule
+### 3.3 Network size / stopping rule (stage 1, notebook 3.1 Q4)
+
+The size of the hidden network cannot be estimated from the visible products (a random sample of k products looks
+the same whatever the portfolio size), and the supplier base does not saturate within the portfolio (~0.6 new
+suppliers per product near 86 products). Rules tried and dropped:
 
 | version | idea | outcome |
 |---|---|---|
-| novelty share of "supplier kinds" (Good–Turing missing mass) | stop when new suppliers stop being new kinds | η ≈ 0 from the start; stopped at the earliest allowed size for every ε; quantile threshold and per-slot version did not help |
-| drift of the observed suppliers' feature percentiles | stop when more products no longer move the ranking inputs | well-behaved but never settles: 0.017–0.022 per 5 products at 86 products for every strategy and k; curves for all k coincide → depends on size only |
+| novelty share of "supplier kinds" (Good–Turing missing mass) | stop when new suppliers stop being new kinds | η ≈ 0 from the start; stopped at the earliest allowed size for every ε |
+| drift of the observed suppliers' feature percentiles | stop when more products no longer move them | falls with size, never settles (0.017–0.022 per 5 products at 86); P* set by the chosen ε |
+| number of supplier clusters (elbow, silhouette; 6 features + 8 network metrics) | stop when the number of supplier types stops growing | k* moves 4 → 5 → 6 and changes until the end, on the real data and on generated networks up to 258 products |
 
-The supplier base does not saturate within the portfolio (still ~0.6 new suppliers per product near 86 products).
-**Decision: grow to the known portfolio size; report the drift as a diagnostic.**
+**Rule adopted** (`netgen.stop_rule`, uses the visible products and the generator only — no portfolio size, no
+simulation, no hidden data): grow R = 20 networks; at each size P compare the uncertainty U(P) (how much the networks
+disagree about the visible suppliers' feature percentiles) with the shift Δ(P) (how much their mean moves when the
+networks double); stop at the first P with Δ(P) ≤ U(P).
+
+Test: 20 random samples of k visible products per k, 20 networks per sample (`tab_gen_stoprule`, `tab_gen_summary`,
+`fig_stop_rule`, `fig_stop_eval`). Error = distance between the visible suppliers' generated features and their
+features in the full network (evaluation only):
+
+| k visible | 5 | 10 | 20 | 30 | 40 |
+|---|---|---|---|---|---|
+| P* median [range] | 8 [7–9] | 16 [13–17] | 31 [28–35] | 47 [43–52] | 62 [58–66] |
+| error: visible only → at P* | 0.377 → 0.321 | 0.286 → 0.244 | 0.215 → 0.181 | 0.171 → 0.150 | 0.129 → 0.122 |
+| samples improved (sign test) | 20/20 (p<0.001) | 20/20 | 20/20 | 20/20 | 15/20 (p=0.041) |
+
+P* ≈ 1.55 k on these data (about a third of the network generated). Generation improves the picture in 95 of 100
+samples; the gain shrinks with visibility (6% at k = 40; at k = 50 a pilot run made it slightly worse). The rule is
+conservative: for small k it captures about half of the possible gain, because it cannot know how much is hidden.
 
 ### 3.4 Experiment 1 — does generated context improve the ranking of the observed suppliers?
 
@@ -119,7 +140,7 @@ simulated — a design issue.
 | Mapping order matters; coverage and fitting need different samples | Q1 + Q2 of notebook 3.1 | **strong**, practical |
 | Generated context improves the ranking (RQ1) | Experiment 1 | **not supported** (mixed, small) |
 | Surrogate reduces cost at equal accuracy (RQ2) | Experiment 2 | **not supported** on this network |
-| A stopping rule finds the network size | notebook 3.1 Q3 | **not supported**; known size used |
+| A stopping rule chooses the network size from the visible data only | notebook 3.1 Q4 | **supported** (95/100 samples improve; conservative) |
 
 As it stands the manuscript would likely be rejected at *IISE Transactions*: the two headline methodological claims
 are not supported, there is one dataset, and the introduction, literature review, discussion and conclusion are
@@ -185,5 +206,5 @@ proceedings as a first step).
 
 Run order 1 → 2 → 3 → 3.1 → 4 → 5 → 6 → 7 (see `README.md`). Settings shared by the experiments live in
 `experiments.py` (`REUSE_FIT`, `DRIFT_B`, `TOP_SHARES`, seeds); every notebook uses fixed seeds and writes its tables,
-figures and `\…` number macros to `report/`. Runtimes on 4 cores: notebook 3.1 ≈ 45 min, notebook 6 ≈ 45 min
+figures and `\…` number macros to `report/`. Runtimes on 4 cores: notebook 3.1 ≈ 60 min, notebook 6 ≈ 45 min
 (5 min when reusing `scores.csv`), notebook 7 ≈ 20 min.
