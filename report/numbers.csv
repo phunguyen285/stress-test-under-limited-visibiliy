@@ -15,6 +15,7 @@ macro,text,value,description
 \dataBoards,86,86,Boards
 \dataReposMultiBoard,0,0,Repositories with more than one board
 \dataBoardsFromKicad,76,76,Boards read from KiCad board files
+\dataBoardsFromSch,0,0,Boards whose part numbers were read from the KiCad schematic (the board file carries none)
 \dataBoardsFromBom,10,10,Boards read from BOM spreadsheets
 \dataPlacedParts,"20,738",20738,Placed parts in the included repositories
 \dataPartsWithMPNPct,96.2,0.9624361076285081,Share of placed parts naming both a manufacturer and an MPN (%)
@@ -53,8 +54,8 @@ macro,text,value,description
 \dataGiniBreadth,0.68,0.6759447984725322,Gini coefficient of supplier breadth (products served)
 \dataSupSharedPct,97.4,0.9742506978827247,Mean share of a product's suppliers that also serve another product (%)
 \dataAccumOrderings,200,200,Random orderings of the products
-\dataAccumA,29.4,29.383907954364005,Power law S(P) = a P^b of the mean number of suppliers: a
-\dataAccumB,0.351,0.3509342828977651,Power law: exponent b
+\dataAccumA,29.4,29.383907954363966,Power law S(P) = a P^b of the mean number of suppliers: a
+\dataAccumB,0.351,0.35093428289776557,Power law: exponent b
 \dataAccumRsq,0.999,0.9990061506823082,Power law: R^2 (log scale)
 \dataAccumPmin,5,5,Power law fitted from P = this value to all products
 \dataHOverallMin,0.910,0.9102564102564102,h_c counted over all of a supplier's materials: smallest value among categories with intervals
@@ -70,6 +71,9 @@ macro,text,value,description
 \dataMatBackupSameMPN,17,17,Materials with a backup from the same part number at another maker (Mouser)
 \dataFFFLevel,loose,loose,Form-fit-function class level used for backups
 \dataMouserFirst,2026-10-19,2026-10-19,Date of the earliest Mouser answer used
+\dataLTRounded,0,0,Lead times changed by rounding up to whole weeks
+\dataLTBelowWeek,0,0,Lead times quoted below one week (in days)
+\dataHSFromMouser,0,0,Materials whose HS heading comes from their Mouser category
 \dataMouserLast,2026-10-19,2026-10-19,Date of the latest Mouser answer used
 \dataLTMatched,"1,249",1249,Active materials with a Mouser lead time
 \dataLTMatchedPct,78.8,0.78801261829653,"Same, share of supplied materials (%)"

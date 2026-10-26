@@ -6,6 +6,7 @@ undisrupted baseline is the calibrated one of notebook 4 (service-level safety s
 Impacts are lost sales in units of finished product. Reference impacts are means over N_REF paired replications with
 seeds REF_SEEDS, which no method ever uses.
 """
+import math
 import time
 from dataclasses import replace
 
@@ -20,7 +21,8 @@ START_SPAN = 10          # start weeks t0 = WARMUP .. WARMUP + START_SPAN
 TD = 10                  # disruption duration T_d (weeks)
 SEVERITY = 1.0           # psi
 AFTER = 104              # horizon: weeks after the latest disruption end + the longest lead time
-M_TOP = 10               # size of the top set (also reported: 5, 20)
+TOP_SHARES = (0.1, 0.2, 0.3)  # Experiment 1: top set = this share of the suppliers ranked, rounded up (§4.2)
+M_TOP = 10               # Experiment 2 (in progress): top-set size used by the adaptive procedure
 M_ALSO = (5, 20)
 R_NET = 100              # generated networks per mask (notebook 6)
 DRIFT_EPS = 0.01         # drift diagnostic (§3.3.3): tolerance on the mean largest percentile change of an observed
@@ -98,7 +100,7 @@ def sim_scores(mnet, names, seeds):
     return runs.groupby("supplier").y.mean()
 
 
-def exp1_mask(job):
+def exp1_visibility_mask(job):
     """One mask of Experiment 1 (picklable for multiprocessing). job: dict(slots, links, prods, P_full, R, seed,
     n_rep_est, seeds). Returns the scores of the mask's observed active suppliers under three rankings:
     load (w_s in the observed subnetwork), obs_only (simulation of the observed subnetwork alone) and context (mean
@@ -132,13 +134,14 @@ def exp1_mask(job):
 EXP2_BUDGETS = (0.25, 0.5, 1, 2, 5, 10)      # replications per supplier: B = round(b x N)
 EXP2_SEED_BASE = 1_000_000                   # repetition r uses seeds EXP2_SEED_BASE + 10_000 r + j
 EXP2_DEV_SEED_BASE = 2_000_000               # development repetitions (tau)
-N_KEEP = 20                                  # length of the stored ranking (enough for M = 5, 10, 20)
+N_KEEP = None                                # length of the stored ranking (None: all suppliers, for the top shares)
 
 
 def exp2_repetition(rep, net, demand, budgets=EXP2_BUDGETS, taus=None, methods=("load", "uniform", "adaptive", "full"),
-                    seed_base=EXP2_SEED_BASE, M=M_TOP, proc=None):
+                    seed_base=EXP2_SEED_BASE, M=None, proc=None):
     """All methods and budgets of Experiment 2 in repetition `rep`, sharing one oracle (common random numbers).
-    taus: acceptance thresholds for the full procedure (one run each). Returns a list of rows: method, budget per
+    taus: acceptance thresholds for the full procedure (one run each). M: top-set size that adaptive allocation and
+    the procedure aim at (default: the first of TOP_SHARES of the suppliers, rounded up). Returns a list of rows: method, budget per
     supplier, B, tau, used replications by phase, executed simulations, and the top N_KEEP suppliers by name."""
     import surrogate as sg
     st = settings_for(net)
@@ -153,6 +156,8 @@ def exp2_repetition(rep, net, demand, budgets=EXP2_BUDGETS, taus=None, methods=(
     proc = proc or sg.ProcSettings(M=M)
     taus = [proc.tau] if taus is None else list(taus)
     N = len(sup)
+    M = M or int(math.ceil(TOP_SHARES[0] * N))
+    proc = replace(proc, M=M)
     rows = []
     if "load" in methods:
         rows.append(dict(rep=rep, method="load", b=0.0, B=0, tau=np.nan, used=0, phases={},

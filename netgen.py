@@ -7,8 +7,13 @@ lead_time_weeks, mouser_lt_censored) and data/products.csv (product, repo). Prod
 
 Everything the generator uses is estimated from the revealed (observed) products only (estimate()): compositions,
 quantity per assembly, category span, F_{k,c} (admissible suppliers per material in the revealed qualified network),
-lead times (censored log-normal per category, truncated at the category's longest observed lead time), and by
-simulated method of moments rho_c, iota_c, pi0_c, theta_c and gamma. zeta (lead-time preference) is a scenario.
+lead times (censored log-normal per category, truncated at the category's longest observed lead time), the
+new-material probability nu_c(P) = a_c P^-t_c and the new-supplier probability pi_c(n) = pi0_c (1 + n)^-theta_c
+fitted on the observed products' marginal rates (marginal_reuse, marginal_newsup; estimate(reuse="marginal")), and by
+simulated method of moments iota_c, gamma and the size preference iota_s. zeta (lead-time preference) is a scenario.
+
+Networks are grown to the known portfolio size (grow_ensemble); the drift of the observed suppliers' feature
+percentiles (eq. drift) is recorded as a diagnostic and can serve as a stopping rule.
 
 A generated network is converted to an mrp_sim.Network by to_mrp(): lead times rounded up to whole weeks, materials
 without a supplier (bare boards) left out, as in mrp_sim.load_network().
@@ -27,14 +32,12 @@ import pandas as pd
 import scipy.sparse as sp
 from scipy import optimize, stats
 from scipy.stats import rankdata
-from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
 
 import mrp_sim as ms
 
 CATS = ["8542", "8541", "8532", "8533", "8504", "8536", "7318", "Other", "None", "8534"]
 NO_SUPPLIER_CATS = frozenset({"8534"})          # bare PCBs: no named supplier
-STOP_FEATURES = ["w_rel", "d_out", "n_ss", "r_alt", "b", "e"]   # x_s of the stopping rule (eq. features)
+STOP_FEATURES = ["w_rel", "d_out", "n_ss", "r_alt", "b", "e"]   # x_s (eq. features), order of pct_features
 K_NN = 5
 
 
@@ -214,9 +217,6 @@ class GenParams:
     lt_max: dict = field(default_factory=dict)  # c -> longest observed lead time (truncation)
     no_sup: frozenset = NO_SUPPLIER_CATS
 
-    def pi(self, c, n):
-        return min(1.0, self.pi0[c] * (1.0 + n) ** (-self.theta[c]))
-
     nu0: dict = field(default_factory=dict)        # declining new-material probability (see reuse_prob)
     nu_prod: dict = field(default_factory=dict)    # c -> (a, t): new-material probability a P^-t, P products so far
     rho_theta: dict = field(default_factory=dict)
@@ -305,7 +305,6 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             used = [net.mat_idx[m] for m, _q in net.slots[p] if net.mat_cat[m] == c]
             elig = len(u) > len(used)
             m = None
-            if rng.random() < prm.rho.get(c, 0.0) and elig:      # 2(b)i reuse, eq. (reusechoice)
             if rng.random() < prm.reuse_prob(c, len(u), len(net.products) - 1) and elig:   # 2(b)i reuse, eq. (reusechoice)
                 wts = np.asarray(u, float) + prm.iota[c]
                 if used:
@@ -395,7 +394,7 @@ def to_mrp(net, backup_rule="not_slower"):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# features of the stopping rule
+# supplier features (eq. features) and novelty (eq. novelty)
 # ----------------------------------------------------------------------------------------------------------------
 def raw_features(net):
     S = net.sup_order
@@ -626,12 +625,16 @@ def subset_stats(net, prods, cats, P_grid, rng):
         st[f"r_{c}"] = 1 - len(u) / u.sum() if len(u) else np.nan
         st[f"share2_{c}"] = float((u >= 2).mean()) if len(u) else np.nan
     seen, acc, Pset = {c: set() for c in cats}, [], set(P_grid)
+    mseen, macc = {c: set() for c in cats}, []
     for i, p in enumerate(rng.permutation(prods), 1):
         for c in cats:
             seen[c] |= pc[p][c]
+        for m, _ in net.slots[p]:
+            mseen[net.mat_cat[m]].add(m)
         if i in Pset:
             acc.append([len(seen[c]) for c in cats])
-    st["acc"] = np.array(acc)
+            macc.append([len(mseen[c]) for c in cats])
+    st["acc"], st["macc"] = np.array(acc), np.array(macc)
     st["spp"] = float(np.mean([len(set().union(*pc[p].values())) for p in prods]))
     b = defaultdict(int)
     for p in prods:
@@ -671,16 +674,18 @@ def simulate_from_empty(prm, n_rep, seed, P_grid, N_total=None):
     for rep in range(n_rep):
         rng = np.random.default_rng([seed, rep])
         net = Network()
-        acc = []
+        acc, macc = [], []
         for i, j in enumerate(rng.permutation(len(comps)), 1):
             grow_one_product(net, prm, rng, comp=comps[j])
             if i in Pset:
                 acc.append([len(net.cat_active[c]) for c in prm.cats])
+                macc.append([len(net.cat_mats[c]) for c in prm.cats])
         st = network_stats(net)
         for c in prm.cats:
             out[f"r_{c}"].append(st[f"r_{c}"])
             out[f"share2_{c}"].append(st[f"share2_{c}"])
         out["acc"].append(np.array(acc))
+        out["macc"].append(np.array(macc))
         out["spp"].append(st["sup_per_product"])
         out["gini_b"].append(st["gini_breadth"])
         out["share2b"].append(st["share_sup_2plus"])
@@ -694,7 +699,9 @@ def _rel(a, b, floor):
 def _loss_reuse(sim, tg, c):
     if np.isnan(tg[f"r_{c}"]):
         return 0.0
-    return _rel(sim[f"r_{c}"], tg[f"r_{c}"], 0.05) + _rel(sim[f"share2_{c}"], tg[f"share2_{c}"], 0.05)
+    j = CATS.index(c)
+    curve = float(np.mean(((sim["macc"][:, j] - tg["macc"][:, j]) / np.maximum(tg["macc"][:, j], 1.0)) ** 2))
+    return _rel(sim[f"r_{c}"], tg[f"r_{c}"], 0.05) + _rel(sim[f"share2_{c}"], tg[f"share2_{c}"], 0.05) + curve
 
 
 def _loss_sup(sim, tg, j):
@@ -725,8 +732,6 @@ def _loglog_rate(x, a, b):
 
 
 def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30, j_from=0.5):
-def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, verbose=False):
-def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30):
     """New-material probability by category as a function of the number of products already in the network,
     nu_c(P) = a_c P^-t_c, fitted on the observed products themselves: over random orders, the share of the j-th
     product's category-c slots whose material none of the first j - 1 products uses, summed by j - 1 and regressed
@@ -792,7 +797,7 @@ def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
 
 
 def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_total=None, reuse_decline=False,
-             reuse="smm", verbose=False):
+             reuse="marginal", verbose=False):
     """All generator parameters from the observed subnetwork (Table tab:estimation). Simulated method of moments on
     a grid followed by a finer local grid (robust to the step-function objective of a discrete simulation; the paper
     says grid then Nelder-Mead). N_total: see simulate_from_empty (None: Appendix A as written).
@@ -804,21 +809,15 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     cats = CATS
     n = len(net.products)
     P_grid = sorted(set(np.unique(np.linspace(1, n, min(n, 10)).round().astype(int))))
-    acc, _tot = accumulation_observed(net, cats, P_grid, n_orders, np.random.default_rng(seed))
+    acc, _tot, macc = accumulation_observed(net, cats, P_grid, n_orders, np.random.default_rng(seed), materials=True)
     st = network_stats(net)
-    tg = {**st, "acc": acc, "P_grid": P_grid, "spp": st["sup_per_product"], "gini_b": st["gini_breadth"],
+    tg = {**st, "acc": acc, "macc": macc, "P_grid": P_grid, "spp": st["sup_per_product"], "gini_b": st["gini_breadth"],
           "share2b": st["share_sup_2plus"]}
     base = GenParams(cats=cats, comps=d["comps"], rho={c: 0.5 for c in cats}, iota={c: 1.0 for c in cats},
                      pi0={c: 0.5 for c in cats}, theta={c: 0.5 for c in cats}, gamma=0.0, zeta=zeta,
                      nb=d["nb"], span=d["span"], Fk=d["Fk"], lt=d["lt"], lt_max=d["lt_max"])
-    # 1. reuse; targets: repetition and the share of materials used by 2+ products
+    # 1. reuse; targets: repetition, share of materials used by 2+ products and the material accumulation curve
     lr = lambda sim, tg_, j: _loss_reuse(sim, tg_, cats[j])                      # noqa: E731
-    set_reuse = lambda b, pt: replace(b, rho={c: pt[c][0] for c in cats}, iota={c: pt[c][1] for c in cats})  # noqa
-    grid = [(r, i) for r in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9] for i in [0.05, 0.2, 1.0, 5.0]]
-    L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
-    best = {c: grid[int(np.argmin(L[:, j]))] for j, c in enumerate(cats)}
-    offs = [(dr, fi) for dr in (-0.06, -0.03, 0.0, 0.03, 0.06) for fi in (0.5, 1.0, 2.0)]
-    pts = [{c: (min(max(best[c][0] + dr, 0.0), 0.98), best[c][1] * fi) for c in cats} for dr, fi in offs]
     if reuse == "marginal":
         base = replace(base, nu_prod=marginal_reuse(net, n_orders, seed, cats))
         set_reuse = lambda b, pt: replace(b, iota={c: pt[c] for c in cats})     # noqa: E731
@@ -885,7 +884,6 @@ def param_table(prm):
     rows = []
     for c in prm.cats:
         k = prm.Fk.get(c)
-        rows.append(dict(category=c, rho=prm.rho[c], iota=prm.iota[c], pi0=prm.pi0[c], theta=prm.theta[c],
         nup = prm.nu_prod.get(c)
         rows.append(dict(category=c, rho=prm.rho.get(c), nu0=prm.nu0.get(c), rho_theta=prm.rho_theta.get(c),
                          nu_a=nup[0] if nup else None, nu_t=nup[1] if nup else None,
@@ -899,22 +897,6 @@ def param_table(prm):
 # ----------------------------------------------------------------------------------------------------------------
 # growth to a known size and to the stopping size P* (drift of the observed suppliers' features, §3.3.3)
 # ----------------------------------------------------------------------------------------------------------------
-def cluster_observed(net, seed=2026, H=None, q=1.0, H_min=2):
-    """Groups of the observed suppliers (k-means on the percentile features, number of groups by silhouette, at
-    least H_min) and the novelty threshold lambda_h of each group (eq. lambda): the q-quantile of the leave-one-out
-    novelty of its observed suppliers (q = 1: the largest)."""
-    X = pct_features(net)
-    if H is None:
-        lo, hi = max(2, H_min), max(min(8, len(X) - 1), max(2, H_min))
-        scores = {h: silhouette_score(X, KMeans(h, n_init=20, random_state=seed).fit_predict(X))
-                  for h in range(lo, hi + 1)}
-        H = max(scores, key=scores.get)
-    km = KMeans(H, n_init=20, random_state=seed).fit(X)
-    nu = loo_novelty(X)
-    lam = np.array([np.quantile(nu[km.labels_ == h], q) for h in range(H)])
-    return km, lam
-
-
 def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, B=5, p_max=400, b_boot=1000):
     """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
 
