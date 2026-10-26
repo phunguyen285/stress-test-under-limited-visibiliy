@@ -12,8 +12,10 @@ new-material probability nu_c(P) = a_c P^-t_c and the new-supplier probability p
 fitted on the observed products' marginal rates (marginal_reuse, marginal_newsup; estimate(reuse="marginal")), and by
 simulated method of moments iota_c, gamma and the size preference iota_s. zeta (lead-time preference) is a scenario.
 
-Networks are grown to the known portfolio size (grow_ensemble); the drift of the observed suppliers' feature
-percentiles (eq. drift) is recorded as a diagnostic and can serve as a stopping rule.
+Networks grow until the stopping rule (stop_rule) says that growing further moves the observed suppliers' feature
+percentiles less than the generated networks disagree about them; it uses the observed subnetwork and the fitted
+generator only, not the size of the full portfolio. grow_ensemble grows to a given size and records the drift of the
+observed suppliers' feature percentiles (eq. drift) as a diagnostic.
 
 A generated network is converted to an mrp_sim.Network by to_mrp(): lead times rounded up to whole weeks, materials
 without a supplier (bare boards) left out, as in mrp_sim.load_network().
@@ -946,6 +948,73 @@ def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, 
             at_known = [copy.deepcopy(n) for n in nets]
         hist.append(row)
     return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), B=B)
+
+
+def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
+    """Stopping rule (§3.3.3, eq. stop): uses the observed subnetwork and the fitted generator only.
+
+    R networks grow from the observed subnetwork one product at a time (network r at size lam*P extends network r at
+    size P). x_s^r(P) are the feature percentiles of observed supplier s in network r of size P (pct_features) and
+    xbar_s(P) their mean over the networks. With the norm ||.||_inf over the features and the mean over the observed
+    suppliers,
+        U(P)     = mean_s mean_r || x_s^r(P) - xbar_s(P) ||      (the networks disagree about the observed suppliers)
+        Delta(P) = mean_s || xbar_s(ceil(lam P)) - xbar_s(P) ||  (growing lam-fold moves their mean position),
+    and growth stops at P* = min{P > P_obs : Delta(P) <= U(P)}; if no P with ceil(lam P) <= p_max qualifies, at the
+    largest P evaluated (capped). curve_to: keep evaluating up to this P after P* (for figures; P* is unchanged).
+    Returns dict(P_star, capped, nets (the R networks at P*), curve (P, U, shift, ratio, suppliers, active),
+    xbar (P_obs.. last grown size, n_obs, d), sups (the observed suppliers))."""
+    k = len(net_obs.products)
+    n_obs = len(net_obs.sup_order)                     # the observed suppliers are the first rows of pct_features
+    nets = [copy.deepcopy(net_obs) for _ in range(R)]
+    rngs = [np.random.default_rng([seed, 99, r]) for r in range(R)]
+    X = [np.repeat(pct_features(net_obs)[None, :n_obs], R, axis=0)]
+    size = [(float(len(net_obs.sup_order)), float(len(net_obs.active_all)))]
+    curve, P_star, P, Q = [], None, k + 1, k
+    while True:
+        while math.ceil(lam * P - 1e-9) <= Q and (P_star is None or (curve_to is not None and P <= curve_to)):
+            Xp, xq = X[P - k], X[math.ceil(lam * P - 1e-9) - k].mean(0)
+            xb = Xp.mean(0)
+            U = float(np.abs(Xp - xb).max(-1).mean())
+            D = float(np.abs(xq - xb).max(-1).mean())
+            curve.append(dict(P=P, U=U, shift=D, ratio=D / U if U > 0 else np.inf,
+                              suppliers=size[P - k][0], active=size[P - k][1]))
+            if P_star is None and U > 0 and D <= U:
+                P_star = P
+            P += 1
+        done = P_star is not None and (curve_to is None or P > curve_to)
+        if done or Q >= p_max:
+            break
+        Q += 1
+        for r, net in enumerate(nets):
+            grow_one_product(net, prm, rngs[r])
+        X.append(np.stack([pct_features(net)[:n_obs] for net in nets]))
+        size.append((np.mean([len(n.sup_order) for n in nets]), np.mean([len(n.active_all) for n in nets])))
+    capped = P_star is None
+    if capped:
+        P_star = P - 1
+    at_star = [copy.deepcopy(net_obs) for _ in range(R)]   # the same random numbers again, stopped at P*
+    for r, net in enumerate(at_star):
+        rng = np.random.default_rng([seed, 99, r])
+        for _ in range(P_star - k):
+            grow_one_product(net, prm, rng)
+    return dict(P_star=P_star, capped=capped, nets=at_star, curve=pd.DataFrame(curve),
+                xbar=np.stack([x.mean(0) for x in X]), sups=list(net_obs.sup_order[:n_obs]))
+
+
+def run_stop(job):
+    """Fit the generator on one mask and apply the stopping rule (one notebook 3.1 job, picklable).
+    job: dict(slots, links, prods, R, seed, n_rep, reuse_decline, reuse, lam, p_max, curve_to).
+    Returns P*, capped, the rule's curve, the mean percentiles xbar by size, the observed suppliers and the
+    statistics (network_stats) of the R networks at P*."""
+    t0 = time.time()
+    net, lk = build_network(job["slots"], job["links"], job["prods"])
+    prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"],
+                      reuse=job.get("reuse", "smm"))
+    out = stop_rule(net, prm, job["R"], seed=job["seed"], lam=job["lam"], p_max=job["p_max"],
+                    curve_to=job.get("curve_to"))
+    return dict(P_star=out["P_star"], capped=out["capped"], curve=out["curve"], xbar=out["xbar"], sups=out["sups"],
+                stats=pd.DataFrame([network_stats(n) for n in out["nets"]]),
+                n_revealed=len(job["prods"]), n_sup_obs=len(net.active_all), seconds=time.time() - t0)
 
 
 def run_mask(job):

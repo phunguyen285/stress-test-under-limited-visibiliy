@@ -11,7 +11,7 @@ public, so the full supply network is known and can serve as ground truth when p
 | `1_map_antmicro_network` | screens the organization's public repositories, reads the bills of materials at fixed commits, maps parts to materials, manufacturers and HS 2022 categories | `data/bom_*.csv` |
 | `2_mapping_others` | settles supplier names (checked against Mouser), backups from form-fit-function classes, lead times and prices from the Mouser API | `data/slots.csv`, `data/qualified.csv`, `data/products.csv` |
 | `3_network_report` | every table and number of the data appendix (Appendix C) and the 5-product network figure | `report/tables/`, `report/numbers.tex`, `report/figures/` |
-| `3_1_network_generation` | fits the network generator on masks of the network (three sampling strategies, nested masks), grows them to the full portfolio and compares with the hidden network; drift of the observed suppliers' features | `report/generation/` |
+| `3_1_network_generation` | fits the network generator on masks of the network (three sampling strategies, nested masks), grows them to the full portfolio and compares with the hidden network; drift of the observed suppliers' features; the stopping rule (observed products and generator only) for k = 10…50 and its evaluation, and the stage-1 summary table against the hidden network | `report/generation/` |
 | `4_test_simulation` | unit tests of the MRP simulation on small networks, and calibration of the undisrupted baseline | — |
 | `5_base_case` | disrupts every supplier of the collected network; reference impacts | `report/reference_impacts.csv` |
 | `6_experiment1_visibility` | **Experiment 1**: ranks the observed suppliers of a mask by load, by simulating the observed subnetwork, with generated context, and with full visibility | `report/experiment1/` |
@@ -28,7 +28,7 @@ re-run the notebook that writes them.
 | file | content | paper |
 |---|---|---|
 | `mrp_sim.py` | MRP simulation of a supply network: demand, planning, capacity allocation, backups, paired disrupted and undisrupted runs, performance measures | Appendix B |
-| `netgen.py` | network generator: masks, the observed subnetwork, parameter estimation (marginal-rate fit of new materials and new suppliers, simulated moments for the preferences), growth of $R$ networks to the portfolio size with the drift diagnostic, conversion to `mrp_sim` | §3.3, Appendix A |
+| `netgen.py` | network generator: masks, the observed subnetwork, parameter estimation (marginal-rate fit of new materials and new suppliers, simulated moments for the preferences), growth of $R$ networks, the stopping rule (`stop_rule`) and the drift diagnostic, conversion to `mrp_sim` | §3.3, Appendix A |
 | `surrogate.py` | supplier features, the adaptive simulation–surrogate procedure (training rounds, replication allocation, acceptance, conformal calibration, audit) and the ranking methods it is compared with | §3.4 |
 | `experiments.py` | the scenario and settings shared by the experiments (disruption, horizon, seeds, top shares, generator settings), reference impacts, and one job per mask (Experiment 1) or repetition (Experiment 2) | §4.2 |
 
