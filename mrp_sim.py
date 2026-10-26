@@ -10,8 +10,9 @@ One run simulates weeks t = 0 .. T-1:
                  (on hand + in transit + backlog at suppliers). Requirements use the orders already received for
                  the next T_dl weeks (demand visibility) and the mean demand beyond;
 4. supply        each supplier ships what its weekly capacity allows, shared over its materials in proportion to
-                 (priority-weighted) requirements; the rest stays in backlog. A shipment arrives after a transit of
-                 max(1, round(N(L, (cv*L)^2))) weeks, L the lead time of that material at that supplier;
+                 (priority-weighted) requirements; the rest stays in backlog. A shipment arrives on time, after L
+                 weeks (L the lead time of that material at that supplier), with probability on_time; otherwise
+                 it is late by 1 .. max(1, ceil(late_max*L)) weeks, uniformly;
 5. disruption    from t0 for `duration` weeks the disrupted supplier keeps (1 - severity) of its capacity. From
                  `switch_delay` weeks after t0 until the disruption ends (if severity > 0), NEW orders of a material
                  whose active supplier is disrupted go to its backup: the backup with the shortest lead time among
@@ -24,8 +25,8 @@ The run starts in steady state: on-hand stock at the safety stock, one mean ship
 L weeks, no backlog. The disruption must start after the warm-up (t0 >= warmup); detect_warmup() finds the warm-up
 from the fill rate of the undisrupted run.
 
-Random numbers (demand and transit noise) are drawn before the run from the seed, so a disrupted run and its
-undisrupted twin with the same seed see the same demand and the same transit noise (common random numbers). The
+Random numbers (demand and late deliveries) are drawn before the run from the seed, so a disrupted run and its
+undisrupted twin with the same seed see the same demand and the same late deliveries (common random numbers). The
 disruption's impact has two parts, reported separately and then added (measures()):
 
   lost sales     y = LS_s - LS_0, in units of finished product, and its value sum_p (LS_s,p - LS_0,p) v_p, with v_p
@@ -254,7 +255,8 @@ class Settings:
     w: float = 4.0             # safety stock in weeks of average demand (ss_rule "weeks")
     z: float = 2.33            # safety factor (ss_rule "service"); 2.33 = 99% cycle service level per material
     cap_factor: float = 1.25   # supplier capacity C0_s = cap_factor x mean weekly load (see capacities())
-    lt_cv: float = 0.1         # transit time ~ N(L, (lt_cv L)^2), rounded, at least 1 week
+    on_time: float = 0.95      # share of shipments that arrive after exactly L weeks
+    late_max: float = 0.25     # a late shipment arrives 1 .. max(1, ceil(late_max L)) weeks late, uniformly
     switch_delay: int = 2      # weeks after t0 before new orders go to the backup
     theta: float = 0.95        # fill-rate target of FTA (share of weeks with FR >= theta)
     frt_share: float = 0.99    # FRT: weeks from t0 until this share of the lost sales y has occurred
@@ -275,12 +277,12 @@ class Disruption:
 def safety_stock(net, demand, st, d):
     """'weeks': SS_m = w d_m. 'service': SS_m = z sigma_m, with sigma_m^2 the variance of material m's requirements
     over the weeks of its lead time beyond the demand visibility (max(1, L_m - T_dl) weeks; products independent)
-    plus the transit-time noise (lt_cv L_m d_m)^2."""
+    plus the late deliveries (d_m sd(X_m))^2, X_m the delay of a shipment (late_delay_var)."""
     if st.ss_rule == "weeks":
         return st.w * d
     L = net.link_L[net.active_link].astype(float)
     var_week = (net.q.multiply(net.q)).T @ demand.var()
-    sig = np.sqrt(np.maximum(1, L - st.T_dl) * var_week + (st.lt_cv * L * d) ** 2)
+    sig = np.sqrt(np.maximum(1, L - st.T_dl) * var_week + late_delay_var(L, st) * d ** 2)
     return st.z * sig
 
 
@@ -298,13 +300,35 @@ def capacities(net, d, cap_factor):
 # ----------------------------------------------------------------------------------------------------------------
 # one run
 # ----------------------------------------------------------------------------------------------------------------
+def late_weeks_max(L, st):
+    """Longest delay of a late shipment on a link of lead time L: max(1, ceil(late_max L)) weeks."""
+    return np.maximum(1, np.ceil(st.late_max * np.asarray(L, float) - 1e-9)).astype(int)
+
+
+def late_delay_var(L, st):
+    """Variance of a shipment's delay X: 0 with probability on_time, else uniform on 1 .. k (k = late_weeks_max)."""
+    k = late_weeks_max(L, st)
+    q = 1.0 - st.on_time
+    m1, m2 = q * (k + 1) / 2, q * (k + 1) * (2 * k + 1) / 6
+    return m2 - m1 ** 2
+
+
+def delays(u, k, on_time):
+    """Delay in weeks of shipments with uniform draws u: late if u < 1 - on_time, then 1 + floor(k u / (1 - on_time))
+    (u / (1 - on_time) is again uniform), else 0."""
+    q = 1.0 - on_time
+    if q <= 0:
+        return np.zeros(np.shape(u), int)
+    return np.where(u < q, 1 + np.minimum(np.floor(k * u / q), k - 1), 0).astype(int)
+
+
 def _draws(net, demand, settings, seed):
     """All random numbers of a run, from the seed alone (common random numbers)."""
     ss = np.random.SeedSequence(seed)
     rd, rt = (np.random.default_rng(s) for s in ss.spawn(2))
     received = demand.sample(settings.T + settings.T_dl, rd)          # weeks -T_dl .. T-1
-    z = np.clip(rt.standard_normal((settings.T, net.shape[3])), -3, 3)
-    return received, z
+    u = rt.random((settings.T, net.shape[3]))                         # late deliveries (delays())
+    return received, u
 
 
 def simulate(net, demand, settings=None, disruption=None, seed=0, trace=False, draws=None):
@@ -319,16 +343,16 @@ def simulate(net, demand, settings=None, disruption=None, seed=0, trace=False, d
                              f"({st.warmup}): it must start at t0 >= warmup")
         if disruption.t0 + disruption.duration > T:
             raise ValueError("the disruption ends after the horizon T")
-    received, z = draws if draws is not None else _draws(net, demand, st, seed)
+    received, u = draws if draws is not None else _draws(net, demand, st, seed)
     due = received[:, :T]                     # due in week t: received in week t - T_dl (column t of `received`)
     Dbar = demand.mean()
     d = net.qT @ Dbar                         # mean weekly requirement of each material
     SS = safety_stock(net, demand, st, d)
     Lplan = net.link_L[net.active_link]       # planned lead time: the active link's lead time
-    sigma = st.lt_cv * net.link_L
+    k_late = late_weeks_max(net.link_L, st)
     C0 = capacities(net, d, st.cap_factor)
     Oprod = np.full(P, np.inf) if math.isinf(st.prod_cap) else st.prod_cap * Dbar
-    H = int(net.link_L.max() + np.ceil(3 * sigma.max()) + 2)
+    H = int((net.link_L + k_late).max() + 2)
     arrive = np.zeros((H, M))
     arrive_flat = arrive.reshape(-1)
     # start in steady state: stock at the safety stock, one mean shipment arriving in each of the next L weeks
@@ -404,7 +428,7 @@ def simulate(net, demand, settings=None, disruption=None, seed=0, trace=False, d
         over = (W > cap)[pool]
         ship = np.where(over, np.minimum(req, cap[pool] * wreq / np.maximum(W[pool], 1e-12)), req)
         backlog = req - ship
-        transit = np.maximum(1, np.rint(net.link_L + sigma * z[t])).astype(int)
+        transit = net.link_L.astype(int) + delays(u[t], k_late, st.on_time)
         go = ship > 0
         np.add.at(arrive_flat, ((t + transit[go]) % H) * M + net.link_m[go], ship[go])
         intransit += np.bincount(net.link_m, weights=ship, minlength=M)
