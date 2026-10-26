@@ -2,7 +2,7 @@
 
 The disruption scenario: a supplier loses all its capacity (SEVERITY) for TD weeks, starting in a week drawn at
 random from WARMUP .. WARMUP + START_SPAN (one start per replication, the same for every supplier: start_of()). The
-undisrupted baseline is the calibrated one of notebook 4 (service-level safety stock z = 3.5, capacity 1.25 -> 1.5).
+undisrupted baseline is the calibrated one of notebook 4 (service-level safety stock z = 4.0, capacity 1.25 -> 1.5).
 Impacts are lost sales in units of finished product. Reference impacts are means over N_REF paired replications with
 seeds REF_SEEDS, which no method ever uses.
 """
@@ -14,7 +14,7 @@ import pandas as pd
 
 import mrp_sim as ms
 
-SCEN = ms.Settings(ss_rule="service", z=3.5, cap_factor=1.5)   # notebook 4 §13
+SCEN = ms.Settings(ss_rule="service", z=4.0, cap_factor=1.5)   # notebook 4 §13 (z = 3.5 before deliveries 95 % on time)
 WARMUP = 52              # weeks; notebook 5 §2 detects 0-10 from the fill rate
 START_SPAN = 10          # start weeks t0 = WARMUP .. WARMUP + START_SPAN
 TD = 10                  # disruption duration T_d (weeks)
