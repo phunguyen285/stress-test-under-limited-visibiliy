@@ -1,0 +1,62 @@
+{
+ "d5abd4b1c0": {
+  "settings": {
+   "T": 240,
+   "warmup": 52,
+   "T_dl": 4,
+   "ss_rule": "service",
+   "w": 4.0,
+   "z": 4.0,
+   "cap_factor": 1.5,
+   "on_time": 0.95,
+   "late_max": 0.25,
+   "switch_delay": 2,
+   "theta": 0.95,
+   "frt_share": 0.99,
+   "tail": 10,
+   "prod_cap": Infinity,
+   "markup": 1.0,
+   "gap_floor": 0.0
+  },
+  "starts": [
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62
+  ],
+  "severity": 1.0,
+  "demand": {
+   "p": [
+    0.6
+   ],
+   "mu": [
+    2.0
+   ],
+   "alpha": [
+    2.0
+   ],
+   "beta": [
+    5.0
+   ]
+  },
+  "network": {
+   "shape": [
+    86,
+    1585,
+    152,
+    1905
+   ],
+   "lead_time_sum": 37538,
+   "suppliers": "01dc9db872c9",
+   "materials": "bce2edeaff2b"
+  },
+  "first_used": "2026-10-26T13:28:34+00:00"
+ }
+}
