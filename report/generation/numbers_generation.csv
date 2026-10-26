@@ -48,16 +48,16 @@ macro,tex,value,description
 \genDriftFullRandom,0.019,0.019,"Mean drift at the full portfolio, random masks"
 \genDriftFullLargest,0.018,0.018,"Mean drift at the full portfolio, largest masks"
 \genDriftFullDiverse,0.018,0.018,"Mean drift at the full portfolio, diverse masks"
-\genStopPstarTen,16,16.0,Median stopping size P* for random masks of k = 10
-\genStopPstarTwenty,33,33.0,Median stopping size P* for random masks of k = 20
-\genStopPstarThirty,46,46.0,Median stopping size P* for random masks of k = 30
-\genStopPstarForty,62,62.0,Median stopping size P* for random masks of k = 40
-\genStopPstarFifty,76,76.0,Median stopping size P* for random masks of k = 50
+\genStopPstarTen,16,16.0,Median stopping size P* over the random samples of k = 10 visible products
+\genStopPstarTwenty,33,33.0,Median stopping size P* over the random samples of k = 20 visible products
+\genStopPstarThirty,46,46.0,Median stopping size P* over the random samples of k = 30 visible products
+\genStopPstarForty,62,62.0,Median stopping size P* over the random samples of k = 40 visible products
+\genStopPstarFifty,76,76.0,Median stopping size P* over the random samples of k = 50 visible products
 \genStopLambda,2,2.0,Growth factor lambda of the stopping rule
-\genStopRatioMin,1.38,1.38,Smallest P*/k over the masks
-\genStopRatioMax,1.75,1.75,Largest P*/k over the masks
-\genStopImproved,20,20.0,Masks whose error at P* is below the observed-only error
-\genStopMasks,25,25.0,Masks in the stopping-rule study
+\genStopRatioMin,1.38,1.38,Smallest P*/k over the samples
+\genStopRatioMax,1.75,1.75,Largest P*/k over the samples
+\genStopImproved,20,20.0,Samples whose error at P* is below the observed-only error
+\genStopMasks,25,25.0,Samples in the stopping-rule study
 \genStopErrObs,0.177,0.177,"Mean error of the observed suppliers' features, visible only"
 \genStopErrStar,0.156,0.156,Mean error of the observed suppliers' features at P*
 \genStopErrReduction,12,12.0,Mean error reduction (%) at P*
