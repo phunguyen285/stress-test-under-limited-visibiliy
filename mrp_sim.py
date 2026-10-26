@@ -39,6 +39,7 @@ Units: weeks, pieces and the price currency (EUR at quantity 100, from notebook 
 from __future__ import annotations
 
 import math
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from functools import partial
@@ -49,7 +50,13 @@ import scipy.sparse as sp
 from scipy import stats
 
 __all__ = ["Network", "Demand", "Settings", "Disruption", "simulate", "measures", "paired", "impacts", "start_of",
-           "detect_warmup", "load_network"]
+           "detect_warmup", "load_network", "pool"]
+
+
+def pool(n_jobs):
+    """A process pool whose workers are started with 'spawn': safe after numerical libraries have started threads
+    in this process (forking such a process can crash it), and the same on Linux, macOS and Windows."""
+    return ProcessPoolExecutor(max_workers=n_jobs, mp_context=multiprocessing.get_context("spawn"))
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -505,7 +512,7 @@ def impacts(net, demand, settings, suppliers, seeds, durations=(12,), t0=None, s
                   severity=severity, series=series, pre=pre)
     H = settings.T - max(starts) + pre
     if n_jobs > 1:
-        with ProcessPoolExecutor(max_workers=n_jobs) as ex:
+        with pool(n_jobs) as ex:
             futs = [ex.submit(_impacts_seed, s, starts=st_, **common) for s, st_ in plan]
             out = [f.result() for f in futs]
     else:
@@ -533,7 +540,7 @@ def detect_warmup(net, demand, settings, seeds, batch=5, n_jobs=1):
     st = replace(settings, warmup=0)
     work = partial(_fr_seed, net=net, demand=demand, settings=st)
     if n_jobs > 1:
-        with ProcessPoolExecutor(max_workers=n_jobs) as ex:
+        with pool(n_jobs) as ex:
             FR = np.mean(list(ex.map(work, seeds)), axis=0)
     else:
         FR = np.mean([work(s) for s in seeds], axis=0)
