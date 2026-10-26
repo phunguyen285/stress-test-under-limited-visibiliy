@@ -1003,7 +1003,8 @@ def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
 def run_stop(job):
     """Fit the generator on one mask and apply the stopping rule (one notebook 3.1 job, picklable).
     job: dict(slots, links, prods, R, seed, n_rep, reuse_decline, reuse, lam, p_max, curve_to).
-    Returns P*, capped, the rule's curve, the mean percentiles xbar by size and the observed suppliers."""
+    Returns P*, capped, the rule's curve, the mean percentiles xbar by size, the observed suppliers and the
+    statistics (network_stats) of the R networks at P*."""
     t0 = time.time()
     net, lk = build_network(job["slots"], job["links"], job["prods"])
     prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"],
@@ -1011,6 +1012,7 @@ def run_stop(job):
     out = stop_rule(net, prm, job["R"], seed=job["seed"], lam=job["lam"], p_max=job["p_max"],
                     curve_to=job.get("curve_to"))
     return dict(P_star=out["P_star"], capped=out["capped"], curve=out["curve"], xbar=out["xbar"], sups=out["sups"],
+                stats=pd.DataFrame([network_stats(n) for n in out["nets"]]),
                 n_revealed=len(job["prods"]), n_sup_obs=len(net.active_all), seconds=time.time() - t0)
 
 
