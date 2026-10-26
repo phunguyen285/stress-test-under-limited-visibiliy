@@ -48,3 +48,15 @@ macro,tex,value,description
 \genDriftFullRandom,0.019,0.019,"Mean drift at the full portfolio, random masks"
 \genDriftFullLargest,0.018,0.018,"Mean drift at the full portfolio, largest masks"
 \genDriftFullDiverse,0.018,0.018,"Mean drift at the full portfolio, diverse masks"
+\genStopPstarTen,16,16.0,Median stopping size P* for random masks of k = 10
+\genStopPstarFifteen,25,25.0,Median stopping size P* for random masks of k = 15
+\genStopPstarTwenty,29,29.0,Median stopping size P* for random masks of k = 20
+\genStopPstarTwentyFive,40,40.0,Median stopping size P* for random masks of k = 25
+\genStopPstarThirty,47,47.0,Median stopping size P* for random masks of k = 30
+\genStopPstarThirtyFive,53,53.0,Median stopping size P* for random masks of k = 35
+\genStopPstarForty,59,59.0,Median stopping size P* for random masks of k = 40
+\genStopLambda,2,2.0,Growth factor lambda of the stopping rule
+\genStopRatioMin,1.33,1.33,Smallest P*/k over the masks
+\genStopRatioMax,1.80,1.8,Largest P*/k over the masks
+\genStopImproved,34,34.0,Masks whose error at P* is below the observed-only error
+\genStopMasks,35,35.0,Masks in the stopping-rule study
