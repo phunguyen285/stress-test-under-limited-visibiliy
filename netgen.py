@@ -820,6 +820,7 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     lr = lambda sim, tg_, j: _loss_reuse(sim, tg_, cats[j])                      # noqa: E731
     if reuse == "marginal":
         base = replace(base, nu_prod=marginal_reuse(net, n_orders, seed, cats))
+        base.nu_prod.update({c: (1.0, 0.0) for c in NO_SUPPLIER_CATS})   # bare boards: always a new board
         set_reuse = lambda b, pt: replace(b, iota={c: pt[c] for c in cats})     # noqa: E731
         grid = [0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0]
         L = _grid(base, tg, [{c: g for c in cats} for g in grid], set_reuse, lr, n_rep, seed, N_total)
