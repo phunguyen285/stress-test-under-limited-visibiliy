@@ -41,6 +41,76 @@ STARTS = list(range(WARMUP, WARMUP + START_SPAN + 1))
 REFERENCE_FILE = "report/reference_impacts.csv"
 
 
+
+# ----------------------------------------------------------------------------------------------------------------
+# bookkeeping: identifiers, and every seed derived from them (never from a loop counter or a job's position)
+#   sample       k20_s07            sample j = 7 of k = 20 visible products: the first k products of random order j
+#   network      k20_s07_r13        generated network r = 13 of that sample (stopped at the sample's P*)
+#   replication  k20_s07_r13_q004   replication q = 4 in that network (the same seed for every supplier: CRN)
+# Other sampling strategies prefix the sample id ("largest-k20_s07"). Networks are not stored: rebuild_networks()
+# recreates them from samples.csv (written by notebook 3.1).
+# ----------------------------------------------------------------------------------------------------------------
+SEED = 2026
+STRATEGIES = ("random", "largest", "diverse")
+GEN_R = 20               # generated networks per sample
+GEN_N_REP_EST = 10       # replications of the simulated method of moments when the generator is fitted (netgen.estimate)
+
+
+def sample_id(k, j, strategy="random"):
+    return ("" if strategy == "random" else f"{strategy}-") + f"k{k:02d}_s{j:02d}"
+
+
+def network_id(sid, r):
+    return f"{sid}_r{r:02d}"
+
+
+def replication_id(nid, q):
+    return f"{nid}_q{q:03d}"
+
+
+def sample_order(slots, j, strategy="random"):
+    """Order j in which products become visible (netgen.mask_order); samples of one order are nested."""
+    import netgen as ng
+    return ng.mask_order(slots, np.random.default_rng([SEED, STRATEGIES.index(strategy), j]), strategy)
+
+
+def sample_products(slots, k, j, strategy="random"):
+    import netgen as ng
+    return ng.mask_from_order(sample_order(slots, j, strategy), k)
+
+
+def _seed(*key):
+    return int(np.random.SeedSequence([SEED, *key]).generate_state(1)[0])
+
+
+def sample_seed(k, j, strategy="random"):
+    """Seed of a sample: fits its generator and, with r, grows its networks (netgen.network_rng)."""
+    return _seed(1, STRATEGIES.index(strategy), k, j)
+
+
+def replication_seed(k, j, r, q, strategy="random"):
+    """Seed of replication q in network r of a sample; shared by every supplier of the network (common random
+    numbers)."""
+    return _seed(2, STRATEGIES.index(strategy), k, j, r, q)
+
+
+def fit_sample(slots, links, k, j, strategy="random"):
+    """The observed subnetwork of a sample and the generator fitted on it. Returns (net, links, params)."""
+    import netgen as ng
+    net, lk = ng.build_network(slots, links, sample_products(slots, k, j, strategy))
+    prm, _ = ng.estimate(net, lk, n_rep=GEN_N_REP_EST, seed=sample_seed(k, j, strategy), reuse=REUSE_FIT,
+                         reuse_decline=REUSE_DECLINE)
+    return net, lk, prm
+
+
+def rebuild_networks(slots, links, k, j, P_star, rs=None, strategy="random"):
+    """The generated networks of a sample at its stopping size P_star (samples.csv), as {network_id: Network}."""
+    import netgen as ng
+    net, _, prm = fit_sample(slots, links, k, j, strategy)
+    sid = sample_id(k, j, strategy)
+    return {network_id(sid, r): ng.grow_network(net, prm, sample_seed(k, j, strategy), r, P_star)
+            for r in (range(GEN_R) if rs is None else rs)}
+
 def settings_for(net, td=TD):
     """The scenario's settings for a network: the horizon covers the latest start, the disruption, the network's
     longest lead time (active or backup) and AFTER more weeks."""

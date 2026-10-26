@@ -949,6 +949,19 @@ def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, 
     return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), B=B)
 
 
+def network_rng(seed, r):
+    """Random numbers of generated network r of a sample whose seed is `seed` (stop_rule, grow_network)."""
+    return np.random.default_rng([seed, 99, r])
+
+
+def grow_network(net_obs, prm, seed, r, P):
+    """Generated network r of a sample (seed `seed`) grown to P products: the network stop_rule holds at size P."""
+    net, rng = copy.deepcopy(net_obs), network_rng(seed, r)
+    for _ in range(P - len(net_obs.products)):
+        grow_one_product(net, prm, rng)
+    return net
+
+
 def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
     """Stopping rule (§3.3.3, eq. stop): uses the observed subnetwork and the fitted generator only.
 
@@ -965,7 +978,7 @@ def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
     k = len(net_obs.products)
     n_obs = len(net_obs.sup_order)                     # the observed suppliers are the first rows of pct_features
     nets = [copy.deepcopy(net_obs) for _ in range(R)]
-    rngs = [np.random.default_rng([seed, 99, r]) for r in range(R)]
+    rngs = [network_rng(seed, r) for r in range(R)]
     X = [np.repeat(pct_features(net_obs)[None, :n_obs], R, axis=0)]
     size = [(float(len(net_obs.sup_order)), float(len(net_obs.active_all)))]
     curve, P_star, P, Q = [], None, k + 1, k
@@ -991,11 +1004,7 @@ def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
     capped = P_star is None
     if capped:
         P_star = P - 1
-    at_star = [copy.deepcopy(net_obs) for _ in range(R)]   # the same random numbers again, stopped at P*
-    for r, net in enumerate(at_star):
-        rng = np.random.default_rng([seed, 99, r])
-        for _ in range(P_star - k):
-            grow_one_product(net, prm, rng)
+    at_star = [grow_network(net_obs, prm, seed, r, P_star) for r in range(R)]   # the same random numbers, at P*
     return dict(P_star=P_star, capped=capped, nets=at_star, curve=pd.DataFrame(curve),
                 xbar=np.stack([x.mean(0) for x in X]), sups=list(net_obs.sup_order[:n_obs]))
 
