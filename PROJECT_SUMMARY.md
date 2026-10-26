@@ -84,13 +84,13 @@ disagree about the visible suppliers' feature percentiles) with the shift Δ(P) 
 networks double); stop at the first P with Δ(P) ≤ U(P).
 
 Test: 20 random samples of k visible products per k, 20 networks per sample (`tab_gen_stoprule`, `tab_gen_summary`,
-`fig_stop_rule`, `fig_stop_eval`). Error = distance between the visible suppliers' generated features and their
+`fig_stop_rule`, `fig_stop_eval`; every sample and network is listed in `samples.csv` and `networks.csv`). Error = distance between the visible suppliers' generated features and their
 features in the full network (evaluation only):
 
 | k visible | 5 | 10 | 20 | 30 | 40 |
 |---|---|---|---|---|---|
-| P* median [range] | 8 [7–9] | 16 [13–17] | 31 [28–35] | 47 [43–52] | 62 [58–66] |
-| error: visible only → at P* | 0.377 → 0.321 | 0.286 → 0.244 | 0.215 → 0.181 | 0.171 → 0.150 | 0.129 → 0.122 |
+| P* median [range] | 8 [7–10] | 16 [13–18] | 31 [28–39] | 46 [43–50] | 60 [55–66] |
+| error: visible only → at P* | 0.377 → 0.320 | 0.286 → 0.244 | 0.215 → 0.181 | 0.171 → 0.150 | 0.129 → 0.121 |
 | samples improved (sign test) | 20/20 (p<0.001) | 20/20 | 20/20 | 20/20 | 15/20 (p=0.041) |
 
 P* ≈ 1.55 k on these data (about a third of the network generated). Generation improves the picture in 95 of 100
