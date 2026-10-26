@@ -8,15 +8,15 @@
     \toprule
     $k$ & Visible suppliers & $P^*$ & Generated share & Materials & Active suppliers & Repetition & Suppliers per product & Backup share & Error: visible only & Error: at $P^*$ & Reduction & Improved \\
     \midrule
-    10 & 67 (48\%) & 16 & 37\% & 555 & 83 & 0.322 & 20.4 & 0.18 & 0.275 & 0.229 & 17\% & 5/5 \\
-    20 & 81 (58\%) & 33 & 39\% & 867 & 99 & 0.468 & 19.9 & 0.15 & 0.221 & 0.180 & 18\% & 5/5 \\
-    30 & 97 (70\%) & 46 & 34\% & 1,092 & 113 & 0.536 & 20.4 & 0.14 & 0.170 & 0.150 & 12\% & 5/5 \\
-    40 & 108 (78\%) & 62 & 35\% & 1,372 & 127 & 0.577 & 20.6 & 0.14 & 0.126 & 0.120 & 4\% & 4/5 \\
-    50 & 118 (85\%) & 76 & 34\% & 1,550 & 138 & 0.612 & 20.8 & 0.13 & 0.095 & 0.099 & -4\% & 1/5 \\
+    5 & 49 (35\%) & 8 & 35\% & 310 & 60 & 0.242 & 21.0 & 0.22 & 0.377 & 0.321 & 15\% & 20/20 \\
+    10 & 66 (48\%) & 16 & 35\% & 539 & 81 & 0.343 & 20.8 & 0.17 & 0.286 & 0.244 & 15\% & 20/20 \\
+    20 & 84 (61\%) & 31 & 37\% & 881 & 102 & 0.474 & 20.5 & 0.15 & 0.215 & 0.181 & 16\% & 20/20 \\
+    30 & 97 (70\%) & 47 & 35\% & 1,131 & 115 & 0.539 & 20.8 & 0.13 & 0.171 & 0.150 & 13\% & 20/20 \\
+    40 & 108 (77\%) & 62 & 35\% & 1,370 & 126 & 0.587 & 21.0 & 0.13 & 0.129 & 0.122 & 6\% & 15/20 \\
     full & 139 (100\%) & 86 & -- & 1,671 & 139 & 0.644 & 20.8 & 0.12 & -- & -- & -- & -- \\
     \bottomrule
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} 5 random samples of visible products per $k$, 20 networks per sample. Visible suppliers: active suppliers of the visible products (share of the full network's active suppliers). Generated share: $1-k/P^*$. Materials to backup share: mean over the networks at $P^*$. Error: mean over the observed suppliers of the largest absolute difference between their feature percentiles (mean over the networks) and those in the full network; reduction and improved samples compare $P^*$ with the visible products alone. Last row: the full network (hidden; evaluation only).
+  \textit{Notes.} 20 random samples of visible products per $k$, 20 networks per sample. Visible suppliers: active suppliers of the visible products (share of the full network's active suppliers). Generated share: $1-k/P^*$. Materials to backup share: mean over the networks at $P^*$. Error: mean over the observed suppliers of the largest absolute difference between their feature percentiles (mean over the networks) and those in the full network; reduction and improved samples compare $P^*$ with the visible products alone. Last row: the full network (hidden; evaluation only).
 \end{table}
