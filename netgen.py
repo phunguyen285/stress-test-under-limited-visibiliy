@@ -404,8 +404,8 @@ def write_network_tables(nets, prefix):
     """Write {network_id: Network} as prefix.slots.csv.gz, prefix.links.csv.gz, prefix.suppliers.csv.gz."""
     tabs = [network_tables(n, nid) for nid, n in nets.items()]
     for t in NETWORK_TABLES:
-        pd.concat([x[t] for x in tabs], ignore_index=True).to_csv(f"{prefix}.{t}.csv.gz", index=False,
-                                                                   float_format=CSV_FLOAT)
+        pd.concat([x[t] for x in tabs], ignore_index=True).to_csv(          # mtime 0: the same bytes on every run
+            f"{prefix}.{t}.csv.gz", index=False, float_format=CSV_FLOAT, compression={"method": "gzip", "mtime": 0})
 
 
 def read_network_tables(prefix, network_ids=None):

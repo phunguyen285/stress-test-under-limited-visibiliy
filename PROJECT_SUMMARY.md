@@ -24,7 +24,7 @@ Research questions of the paper:
 
 | component | file | role |
 |---|---|---|
-| Data pipeline | notebooks 1–3 | 893 Antmicro repositories screened → 86 products with complete public BOMs; manufacturers as suppliers; HS 2022 categories; backups from form-fit-function classes; Mouser lead times and prices; every table of Appendix C generated (`report/tables`, `report/numbers.tex`) |
+| Data pipeline | notebooks 1, 2, 3.0 | 893 Antmicro repositories screened → 86 products with complete public BOMs; manufacturers as suppliers; HS 2022 categories; backups from form-fit-function classes; Mouser lead times and prices; every table of Appendix C generated (`report/tables`, `report/numbers.tex`) |
 | MRP simulation | `mrp_sim.py`, notebook 4 | weekly MRP with demand, safety stock, capacity allocation, backups; paired disrupted/undisrupted runs (common random numbers); 0.08 s per run |
 | Network generator | `netgen.py`, notebook 3.1 | grows the observed subnetwork product by product (material reuse, supplier choice, backups, lead times, quantities); $R$ networks per sample; stopping rule (Δ(P) ≤ U(P)); drift diagnostic |
 | Stage-1 data | notebook 3.1 Q4 → `data/generated/stage1/` | 100 samples (20 per k = 5, 10, 20, 30, 40), the generator fitted on each, 2,000 networks at P*; ids and seeds per sample/network; regenerated and checked identical |
@@ -97,6 +97,14 @@ features in the full network (evaluation only):
 P* ≈ 1.55 k on these data (about a third of the network generated). Generation improves the picture in 95 of 100
 samples; the gain shrinks with visibility (6% at k = 40; at k = 50 a pilot run made it slightly worse). The rule is
 conservative: for small k it captures about half of the possible gain, because it cannot know how much is hidden.
+
+**How close the stage-1 picture is to the truth** (`tab_gen_match`, `fig_gen_match`; evaluation only, no
+simulation): less visibility means more variance, and stage 1 reduces it. The share of visible suppliers whose six
+structural features all lie within 20 percentile points of their values in the full network rises with stage 1 (about
+22% → 30% at k = 5, 76% → 83% at k = 40 in the exploratory run); the variation of the error across samples falls by up
+to about 40%; the order of the visible suppliers on each feature agrees slightly less with the truth than from the
+visible products alone (stage 1 corrects their level in the whole network, not their order among themselves). The
+notebook gives the final numbers.
 
 ### 3.4 Experiment 1 — does generated context improve the ranking of the observed suppliers?
 
@@ -210,8 +218,8 @@ proceedings as a first step).
 | notebook | stage | purpose |
 |---|---|---|
 | 1, 2 | data | collect the bills of materials, suppliers, backups, lead times and prices (GitHub and Mouser APIs) → `data/` |
-| 3 | data | data appendix: every table and number about the collected network |
-| **3.1** | **stage 1** | network generation: what samples reveal (Q1), validation against the hidden network (Q2), drift (Q3), the stopping rule and **the stage-1 data** (Q4), stage-1 summary table |
+| 3.0 | data | data appendix: every table and number about the collected network |
+| **3.1** | **stage 1** | network generation: what samples reveal (Q1), validation against the hidden network (Q2), drift (Q3), the stopping rule and **the stage-1 data** (Q4), how close the visible suppliers' structure is to the truth (`tab_gen_match`), stage-1 summary table |
 | 4 | stage 2 | tests of the MRP simulation, baseline calibration |
 | 5 | stage 2 | reference impacts of every supplier (100 replications) |
 | 6 (`6_experiment1_visibility`) | stage 2 | Experiment 1: ranking the visible suppliers (still grows to the true size; to be moved onto the stage-1 data) |
@@ -237,7 +245,7 @@ the networks from these files (`ex.load_stage1`) and records every run with `sam
 
 ### Running
 
-Run order 1 → 2 → 3 → 3.1 → 4 → 5 → 6 → 7 (see `README.md`). Settings shared by the experiments live in
+Run order 1 → 2 → 3.0 → 3.1 → 4 → 5 → 6 → 7 (see `README.md`). Settings shared by the experiments live in
 `experiments.py` (`REUSE_FIT`, `STOP_*`, `GEN_*`, `TOP_SHARES`, the bookkeeping ids and seeds); every notebook uses
 fixed seeds and writes its tables, figures and `\…` number macros to `report/`. Runtimes on 4 cores: notebook 3.1
 ≈ 70 min (including the regeneration check), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20

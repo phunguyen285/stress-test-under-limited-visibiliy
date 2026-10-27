@@ -128,6 +128,31 @@ def verify_stage1_sample(job):
                 identical=sum(nid in disk and ng.same_network(n, disk[nid]) for nid, n in new.items()))
 
 
+MATCH_TOL = (0.10, 0.20)   # tolerances (percentile points / 100) of the stage-1 match check (notebook 3.1)
+
+
+def stage1_match(job):
+    """Evaluation of a stage-1 sample against the full network (picklable): how close the visible suppliers' feature
+    percentiles are to their percentiles in the full network, from the visible products alone and as the mean over the
+    sample's saved networks at P*. job: dict(slots, links, sample_id, products (list), XF: DataFrame of the full
+    network's feature percentiles indexed by supplier)."""
+    import netgen as ng
+    from scipy.stats import spearmanr
+    obs, _ = ng.build_network(job["slots"], job["links"], job["products"])
+    sups = obs.sup_order
+    n = len(sups)
+    T = job["XF"].loc[sups].to_numpy()
+    Xg = np.stack([ng.pct_features(g)[:n] for g in load_stage1(job["sample_id"]).values()])   # (R, n, features)
+    out = dict(sample_id=job["sample_id"], n_visible=n, spread=float(np.abs(Xg - Xg.mean(0)).max(-1).mean()))
+    for name, X in (("visible", ng.pct_features(obs)[:n]), ("stage1", Xg.mean(0))):
+        e = np.abs(X - T).max(1)                       # each visible supplier's largest error over the features
+        out[f"error_{name}"] = float(e.mean())
+        for t in MATCH_TOL:
+            out[f"within{round(100 * t)}_{name}"] = float((e <= t).mean())
+        out[f"order_{name}"] = float(np.mean([spearmanr(X[:, f], T[:, f])[0] for f in range(T.shape[1])]))
+    return out
+
+
 def rebuild_networks(slots, links, k, j, P_star, rs=None, strategy="random"):
     """The generated networks of a sample at its stopping size P_star (samples.csv), as {network_id: Network}."""
     import netgen as ng
