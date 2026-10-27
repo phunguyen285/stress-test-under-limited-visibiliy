@@ -103,6 +103,31 @@ def fit_sample(slots, links, k, j, strategy="random"):
     return net, lk, prm
 
 
+STAGE1_DIR = "data/generated/stage1"   # the stage-1 data (notebook 3.1 Q4): samples.csv, networks.csv, params.csv and
+                                       # <sample_id>.{slots,links,suppliers}.csv.gz with the networks of each sample
+
+
+def stage1_prefix(sid):
+    return f"{STAGE1_DIR}/{sid}"
+
+
+def load_stage1(sample_id, network_ids=None):
+    """The generated networks of a stage-1 sample as saved on disk, {network_id: Network} (netgen.Network)."""
+    import netgen as ng
+    return ng.read_network_tables(stage1_prefix(sample_id), network_ids)
+
+
+def verify_stage1_sample(job):
+    """Regenerate the networks of one stage-1 sample from its ids and seed and compare them with the saved ones
+    (picklable). job: dict(slots, links, k, j, P_star). Returns dict(sample_id, networks, identical)."""
+    import netgen as ng
+    sid = sample_id(job["k"], job["j"])
+    new = rebuild_networks(job["slots"], job["links"], job["k"], job["j"], job["P_star"])
+    disk = load_stage1(sid)
+    return dict(sample_id=sid, networks=len(new),
+                identical=sum(nid in disk and ng.same_network(n, disk[nid]) for nid, n in new.items()))
+
+
 def rebuild_networks(slots, links, k, j, P_star, rs=None, strategy="random"):
     """The generated networks of a sample at its stopping size P_star (samples.csv), as {network_id: Network}."""
     import netgen as ng
