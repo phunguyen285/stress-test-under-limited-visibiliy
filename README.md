@@ -4,18 +4,19 @@ Code, data and notebooks of the paper *Stress Testing Supply Chain Production Ne
 (Nguyen, Borodin, Dolgui, Ivanov). The case is the open-source hardware of Antmicro Ltd: every bill of materials is
 public, so the full supply network is known and can serve as ground truth when part of it is hidden.
 
-## Run order
+## Notebooks: what each one is for (run order)
 
-| notebook | what it does | main outputs |
-|---|---|---|
-| `1_map_antmicro_network` | screens the organization's public repositories, reads the bills of materials at fixed commits, maps parts to materials, manufacturers and HS 2022 categories | `data/bom_*.csv` |
-| `2_mapping_others` | settles supplier names (checked against Mouser), backups from form-fit-function classes, lead times and prices from the Mouser API | `data/slots.csv`, `data/qualified.csv`, `data/products.csv` |
-| `3_network_report` | every table and number of the data appendix (Appendix C) and the 5-product network figure | `report/tables/`, `report/numbers.tex`, `report/figures/` |
-| `3_1_network_generation` | fits the network generator on masks of the network (three sampling strategies, nested masks), grows them to the full portfolio and compares with the hidden network; drift of the observed suppliers' features; the stopping rule (observed products and generator only) for k = 10…50 and its evaluation, and the stage-1 summary table against the hidden network | `report/generation/` |
-| `4_test_simulation` | unit tests of the MRP simulation on small networks, and calibration of the undisrupted baseline | — |
-| `5_base_case` | disrupts every supplier of the collected network; reference impacts | `report/reference_impacts.csv` |
-| `6_experiment1_visibility` | **Experiment 1**: ranks the observed suppliers of a mask by load, by simulating the observed subnetwork, with generated context, and with full visibility | `report/experiment1/` |
-| `7_experiment2_budget` | **Experiment 2**: ranks all suppliers at equal simulation budgets with load, uniform allocation, adaptive allocation and the full simulation–surrogate procedure | `report/experiment2/` |
+| notebook | stage | what it does | main outputs |
+|---|---|---|---|
+| `1_map_antmicro_network` | data | screens the organization's public repositories, reads the bills of materials at fixed commits, maps parts to materials, manufacturers and HS 2022 categories | `data/bom_*.csv` |
+| `2_mapping_others` | data | settles supplier names (checked against Mouser), backups from form-fit-function classes, lead times and prices from the Mouser API | `data/slots.csv`, `data/qualified.csv`, `data/products.csv` |
+| `3_0_network_report` | data | every table and number of the data appendix (Appendix C) and the 5-product network figure | `report/tables/`, `report/numbers.tex`, `report/figures/` |
+| `3_1_network_generation` | **stage 1** | network generation under limited visibility, simple random samples of k = 5, 10, 20, 30, 40 observed products (20 each). §1: the stopping rule, which **writes the stage-1 data** (`data/generated/stage1/`) and regenerates every network from its seed to check it; §2: evaluation of the stopping rule against the ground truth (`tab_gen_stage1`, `fig_gen_match`; appendix `tab_gen_stopeval`, `fig_stop_eval`); §3: validation of the generator grown to the size of the full network (`tab_gen_validation`) | `data/generated/stage1/`, `report/generation/` |
+| `4_test_simulation` | stage 2 | unit tests of the MRP simulation on small networks, and calibration of the undisrupted baseline | — |
+| `5_base_case` | stage 2 | disrupts every supplier of the collected network; reference impacts | `report/reference_impacts.csv` |
+| `6_experiment1_visibility` | stage 2 | **Experiment 1**: ranks the observed suppliers of a sample by load, by simulating the observed subnetwork, with generated context, and with full visibility (still grows to the true size; to be moved to the stage-1 data) | `report/experiment1/` |
+| `7_experiment2_budget` | stage 2 | **Experiment 2**: ranks all suppliers at equal simulation budgets with load, uniform allocation, adaptive allocation and the full simulation–surrogate procedure | `report/experiment2/` |
+| `6_experiment1`, `7_experiment2` | stage 2 | a second version of Experiments 1 and 2 written in another session (merged from `main`); not reconciled with the two above yet — one pair is to be kept | `report/exp1*/` |
 
 Notebooks 1 and 2 call the GitHub and Mouser APIs (a `GITHUB_TOKEN` raises the GitHub rate limit; the Mouser key is
 read from `.env`); every later notebook works offline from `data/`. Notebook 6 writes the reference impacts if
@@ -32,12 +33,46 @@ re-run the notebook that writes them.
 | `surrogate.py` | supplier features, the adaptive simulation–surrogate procedure (training rounds, replication allocation, acceptance, conformal calibration, audit) and the ranking methods it is compared with | §3.4 |
 | `experiments.py` | the scenario and settings shared by the experiments (disruption, horizon, seeds, top shares, generator settings), reference impacts, and one job per mask (Experiment 1) or repetition (Experiment 2) | §4.2 |
 
+## Stage-1 data and bookkeeping
+
+**Stage 1 produces data, and everything reported for stage 1 is computed from that data.** Notebook 3.1 Q4 draws the
+samples, fits the generator on each, applies the stopping rule and writes `data/generated/stage1/`:
+
+| file | one row per | content |
+|---|---|---|
+| `samples.csv` | sample (100) | `sample_id`, k, j, seed, visible products, visible suppliers, stopping size `P_star` |
+| `params.csv` | (sample, category) | the generator's fitted parameters |
+| `networks.csv` | generated network (2,000) | `network_id`, `sample_id`, r, seed and the network's statistics |
+| `<sample_id>.slots.csv.gz` | (network, product, material) | products in order, observed or generated, their materials and quantities |
+| `<sample_id>.links.csv.gz` | (network, material, supplier) | materials in order with their category, admissible suppliers (rank 0 active), lead times, prices |
+| `<sample_id>.suppliers.csv.gz` | (network, supplier) | suppliers in order, observed or generated, their categories |
+
+`ex.load_stage1(sample_id)` reads a sample's networks back exactly (`netgen.read_network_tables`; floats are written
+with 17 digits and read back bit for bit). The notebook checks reproducibility twice: every network read back from
+disk has the statistics it had when generated, and every network generated again from its ids and seed alone
+(`ex.verify_stage1_sample`) is identical to the saved one. Later stages read the networks from these files.
+
+Every result can be traced to the sample and the network it came from, and every seed is derived from these ids
+(`experiments.py`, bookkeeping section), never from a loop counter:
+
+| level | id | meaning | seed |
+|---|---|---|---|
+| sample | `k20_s07` | sample j = 7 of k = 20 visible products: the first k products of random order j (samples of one order are nested; other strategies are prefixed, `largest-k20_s07`) | `sample_seed(k, j)`: fits the sample's generator |
+| network | `k20_s07_r13` | generated network r = 13 of that sample, stopped at the sample's $P^*$ | `netgen.network_rng(sample_seed, r)` |
+| replication | `k20_s07_r13_q004` | replication q = 4 of a simulation in that network | `replication_seed(k, j, r, q)`: the same for every supplier of the network (common random numbers) |
+
+Results of later stages carry `sample_id` and `network_id` (and `replication_id` for single runs). The networks of
+Q2 (grown to the full size for validation only) are not saved; `run_mask` regenerates them from the same seeds.
+
 ## Data
 
 `data/` holds the collected network: `slots.csv` (product, material, category, supplier, quantity), `qualified.csv`
 (admissible suppliers of each material, with lead times and prices), `products.csv`, `materials.csv`,
 `suppliers.csv`, and the intermediate files of notebooks 1 and 2. The current extraction has 86 products, 1,671
 materials, 4,539 product–material slots and 139 active suppliers.
+
+`data/generated/stage1/` holds the stage-1 data written by notebook 3.1 Q4 (see above): the samples, the generator
+fitted on each, and the 2,000 generated networks at their stopping sizes.
 
 ## Setup
 

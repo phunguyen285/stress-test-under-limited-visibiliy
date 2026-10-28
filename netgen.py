@@ -371,6 +371,87 @@ def build_network(slots, links, products):
     return net, lk
 
 
+
+# ----------------------------------------------------------------------------------------------------------------
+# a network as tables (the stage-1 data on disk) and back
+# ----------------------------------------------------------------------------------------------------------------
+def network_tables(net, network_id):
+    """Three tables that hold a network exactly (network_from_tables rebuilds it): slots (products in order, their
+    materials and quantities), links (materials in order with their category and admissible suppliers, rank 0
+    active; materials without a supplier have rank -1) and suppliers (in order, with their categories)."""
+    slots = pd.DataFrame([(network_id, p, p in net.observed_products, net.demand[p], m, q)
+                          for p in net.products for m, q in net.slots[p]],
+                         columns=["network_id", "product", "product_observed", "demand", "material", "q"])
+    rows = []
+    for m, c in net.mat_cat.items():
+        if not net.A[m]:
+            rows.append((network_id, m, c, m in net.observed_mats, -1, "", np.nan, np.nan))
+        for j, s in enumerate(net.A[m]):
+            rows.append((network_id, m, c, m in net.observed_mats, j, s, net.L[(s, m)],
+                         net.price.get((s, m), np.nan)))
+    links = pd.DataFrame(rows, columns=["network_id", "material", "category", "material_observed", "rank", "supplier",
+                                        "lead_time", "price"])
+    sups = pd.DataFrame([(network_id, s, s in net.observed_sups, ";".join(sorted(net.sup_cats[s])))
+                         for s in net.sup_order], columns=["network_id", "supplier", "supplier_observed", "categories"])
+    return dict(slots=slots, links=links, suppliers=sups)
+
+
+NETWORK_TABLES = ("slots", "links", "suppliers")
+CSV_FLOAT = "%.17g"                      # writes every float exactly (lead times are drawn, not rounded)
+
+
+def write_network_tables(nets, prefix):
+    """Write {network_id: Network} as prefix.slots.csv.gz, prefix.links.csv.gz, prefix.suppliers.csv.gz."""
+    tabs = [network_tables(n, nid) for nid, n in nets.items()]
+    for t in NETWORK_TABLES:
+        pd.concat([x[t] for x in tabs], ignore_index=True).to_csv(          # mtime 0: the same bytes on every run
+            f"{prefix}.{t}.csv.gz", index=False, float_format=CSV_FLOAT, compression={"method": "gzip", "mtime": 0})
+
+
+def read_network_tables(prefix, network_ids=None):
+    """The networks written by write_network_tables, as {network_id: Network}; floats are read back exactly."""
+    t = {k: pd.read_csv(f"{prefix}.{k}.csv.gz", keep_default_na=False, na_values=[""], float_precision="round_trip",
+                        dtype={"category": str, "categories": str})
+         for k in NETWORK_TABLES}
+    ids = list(dict.fromkeys(t["slots"].network_id)) if network_ids is None else list(network_ids)
+    g = {k: dict(tuple(d.groupby("network_id", sort=False))) for k, d in t.items()}
+    return {nid: network_from_tables(g["slots"][nid], g["links"][nid], g["suppliers"][nid]) for nid in ids}
+
+
+def same_network(a, b):
+    """True when two networks hold the same products, slots, materials, suppliers, lead times and prices, in the
+    same order."""
+    def eq(x, y):
+        return x == y or (isinstance(x, float) and isinstance(y, float) and math.isnan(x) and math.isnan(y))
+    return (a.products == b.products and a.slots == b.slots and a.demand == b.demand
+            and list(a.mat_cat.items()) == list(b.mat_cat.items()) and a.A == b.A and a.sup_order == b.sup_order
+            and a.L.keys() == b.L.keys() and all(a.L[k] == b.L[k] for k in a.L)
+            and a.price.keys() == b.price.keys() and all(eq(a.price[k], b.price[k]) for k in a.price)
+            and a.observed_products == b.observed_products and a.observed_sups == b.observed_sups
+            and a.observed_mats == b.observed_mats)
+
+
+def network_from_tables(slots, links, suppliers):
+    """The network held by network_tables (one network_id), in the same order, so that its features and
+    statistics are identical."""
+    net = Network()
+    for s, cats in suppliers[["supplier", "categories"]].itertuples(index=False):
+        net.add_supplier(s, [c for c in str(cats).split(";") if c and c != "nan"])
+    for m, g in links.groupby("material", sort=False):
+        net.add_material(m, g.category.iat[0])
+        for s, lt, pr in g[g["rank"] >= 0].sort_values("rank")[["supplier", "lead_time", "price"]].itertuples(index=False):
+            net.add_qualification(s, m, float(lt))
+            if g.material_observed.iat[0]:              # observed links carry a price, possibly unknown (NaN)
+                net.price[(s, m)] = float(pr)
+    for p, g in slots.groupby("product", sort=False):
+        net.add_product(p, float(g.demand.iat[0]))
+        for m, q in g[["material", "q"]].itertuples(index=False):
+            net.add_slot(p, m, int(q))
+    net.observed_products = set(slots.loc[slots.product_observed, "product"])
+    net.observed_sups = set(suppliers.loc[suppliers.supplier_observed, "supplier"])
+    net.observed_mats = set(links.loc[links.material_observed, "material"])
+    return net
+
 def to_mrp(net, backup_rule="not_slower"):
     """mrp_sim.Network of a generator network: lead times rounded up to whole weeks; materials without a supplier
     (bare boards) left out. Returns (mrp_sim.Network, names of the observed suppliers in it)."""
@@ -903,9 +984,9 @@ def param_table(prm):
 def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, B=5, p_max=400, b_boot=1000):
     """Grow R networks from the observed subnetwork together, one product at a time (independent random numbers).
 
-    Stopping rule (§3.3.3, eq. drift): after each product, the drift of network g is the mean over the observed
-    suppliers of the largest change of any of their feature percentiles over the last B products,
-    Delta_g(P) = mean_s || x_s(P) - x_s(P - B) ||_inf; the stopping size P* is the first size at which the upper 95 %
+    Drift diagnostic (eq. drift; the stopping rule is stop_rule): after each product, the drift of network g is the
+    mean over the observed suppliers of the largest change of any of their feature percentiles over the last B
+    products, Delta_g(P) = mean_s || x_s(P) - x_s(P - B) ||_inf; P_star is the first size at which the upper 95 %
     bound of the mean drift over the R networks (bootstrap over networks) falls below eps. Growth stops there and/or at
     the known size P_known, whichever is later, and at p_max (P^max) at the latest. eps < 0 records the drift without
     stopping on it. Returns dict(P_star, capped, at_known, at_star, hist, B); capped is True when the drift did not
@@ -950,6 +1031,19 @@ def grow_ensemble(net_obs, prm, R, seed, P_known=None, coverage=True, eps=0.01, 
     return dict(P_star=P_star, capped=capped, at_known=at_known, at_star=at_star, hist=pd.DataFrame(hist), B=B)
 
 
+def network_rng(seed, r):
+    """Random numbers of generated network r of a sample whose seed is `seed` (stop_rule, grow_network)."""
+    return np.random.default_rng([seed, 99, r])
+
+
+def grow_network(net_obs, prm, seed, r, P):
+    """Generated network r of a sample (seed `seed`) grown to P products: the network stop_rule holds at size P."""
+    net, rng = copy.deepcopy(net_obs), network_rng(seed, r)
+    for _ in range(P - len(net_obs.products)):
+        grow_one_product(net, prm, rng)
+    return net
+
+
 def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
     """Stopping rule (§3.3.3, eq. stop): uses the observed subnetwork and the fitted generator only.
 
@@ -966,7 +1060,7 @@ def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
     k = len(net_obs.products)
     n_obs = len(net_obs.sup_order)                     # the observed suppliers are the first rows of pct_features
     nets = [copy.deepcopy(net_obs) for _ in range(R)]
-    rngs = [np.random.default_rng([seed, 99, r]) for r in range(R)]
+    rngs = [network_rng(seed, r) for r in range(R)]
     X = [np.repeat(pct_features(net_obs)[None, :n_obs], R, axis=0)]
     size = [(float(len(net_obs.sup_order)), float(len(net_obs.active_all)))]
     curve, P_star, P, Q = [], None, k + 1, k
@@ -992,28 +1086,29 @@ def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
     capped = P_star is None
     if capped:
         P_star = P - 1
-    at_star = [copy.deepcopy(net_obs) for _ in range(R)]   # the same random numbers again, stopped at P*
-    for r, net in enumerate(at_star):
-        rng = np.random.default_rng([seed, 99, r])
-        for _ in range(P_star - k):
-            grow_one_product(net, prm, rng)
+    at_star = [grow_network(net_obs, prm, seed, r, P_star) for r in range(R)]   # the same random numbers, at P*
     return dict(P_star=P_star, capped=capped, nets=at_star, curve=pd.DataFrame(curve),
                 xbar=np.stack([x.mean(0) for x in X]), sups=list(net_obs.sup_order[:n_obs]))
 
 
 def run_stop(job):
     """Fit the generator on one mask and apply the stopping rule (one notebook 3.1 job, picklable).
-    job: dict(slots, links, prods, R, seed, n_rep, reuse_decline, reuse, lam, p_max, curve_to).
-    Returns P*, capped, the rule's curve, the mean percentiles xbar by size, the observed suppliers and the
-    statistics (network_stats) of the R networks at P*."""
+    job: dict(slots, links, prods, R, seed, n_rep, reuse_decline, reuse, lam, p_max, curve_to, out_prefix).
+    out_prefix (optional): write the R networks at P* there (write_network_tables), network r as <sample>_rNN.
+    Returns P*, capped, the rule's curve, the mean percentiles xbar by size, the observed suppliers, the
+    statistics (network_stats) of the R networks at P* and the fitted parameters."""
     t0 = time.time()
     net, lk = build_network(job["slots"], job["links"], job["prods"])
     prm, _ = estimate(net, lk, n_rep=job["n_rep"], seed=job["seed"], reuse_decline=job["reuse_decline"],
                       reuse=job.get("reuse", "smm"))
     out = stop_rule(net, prm, job["R"], seed=job["seed"], lam=job["lam"], p_max=job["p_max"],
                     curve_to=job.get("curve_to"))
+    if job.get("out_prefix"):                          # the stage-1 data: the R networks at P*, network ids prefix_rNN
+        write_network_tables({f"{job['out_prefix'].rsplit('/', 1)[-1]}_r{r:02d}": n for r, n in enumerate(out["nets"])},
+                             job["out_prefix"])
     return dict(P_star=out["P_star"], capped=out["capped"], curve=out["curve"], xbar=out["xbar"], sups=out["sups"],
                 stats=pd.DataFrame([network_stats(n) for n in out["nets"]]),
+                params=param_table(prm).assign(gamma=prm.gamma, zeta=prm.zeta, iota_s=prm.iota_s),
                 n_revealed=len(job["prods"]), n_sup_obs=len(net.active_all), seconds=time.time() - t0)
 
 

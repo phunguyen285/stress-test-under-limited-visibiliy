@@ -31,6 +31,8 @@ DRIFT_EPS = 0.01         # drift diagnostic (§3.3.3): tolerance on the mean lar
 DRIFT_B = 5              # window B (products) of the drift
 STOP_LAMBDA = 2.0        # stopping rule (§3.3.3, netgen.stop_rule): growth factor lambda of the shift Delta(P)
 STOP_P_MAX = 400         # largest size the stopping rule may grow to (computing budget; not the portfolio size)
+STOP_K = (5, 10, 20, 30, 40)  # notebook 3.1 Q4: visible products per sample
+STOP_SAMPLES = 20        # notebook 3.1 Q4: random samples of visible products per k (20 lets a sign test reach 5 %)
 REUSE_FIT = "marginal"   # reuse and new-supplier probabilities fitted on the observed products' marginal rates
 REUSE_DECLINE = True     # (REUSE_FIT = "smm" only) reuse rises with the number of materials in the network
 N_REF = 100              # replications of the reference impacts
@@ -38,6 +40,145 @@ REF_SEEDS = list(range(100_001, 100_001 + N_REF))
 STARTS = list(range(WARMUP, WARMUP + START_SPAN + 1))
 REFERENCE_FILE = "report/reference_impacts.csv"
 
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# bookkeeping: identifiers, and every seed derived from them (never from a loop counter or a job's position)
+#   sample       k20_s07            sample j = 7 of k = 20 visible products: the first k products of random order j
+#   network      k20_s07_r13        generated network r = 13 of that sample (stopped at the sample's P*)
+#   replication  k20_s07_r13_q004   replication q = 4 in that network (the same seed for every supplier: CRN)
+# Other sampling strategies prefix the sample id ("largest-k20_s07"). Networks are not stored: rebuild_networks()
+# recreates them from samples.csv (written by notebook 3.1).
+# ----------------------------------------------------------------------------------------------------------------
+SEED = 2026
+STRATEGIES = ("random", "largest", "diverse")
+GEN_R = 20               # generated networks per sample
+GEN_N_REP_EST = 10       # replications of the simulated method of moments when the generator is fitted (netgen.estimate)
+
+
+def sample_id(k, j, strategy="random"):
+    return ("" if strategy == "random" else f"{strategy}-") + f"k{k:02d}_s{j:02d}"
+
+
+def network_id(sid, r):
+    return f"{sid}_r{r:02d}"
+
+
+def replication_id(nid, q):
+    return f"{nid}_q{q:03d}"
+
+
+def sample_order(slots, j, strategy="random"):
+    """Order j in which products become visible (netgen.mask_order); samples of one order are nested."""
+    import netgen as ng
+    return ng.mask_order(slots, np.random.default_rng([SEED, STRATEGIES.index(strategy), j]), strategy)
+
+
+def sample_products(slots, k, j, strategy="random"):
+    import netgen as ng
+    return ng.mask_from_order(sample_order(slots, j, strategy), k)
+
+
+def _seed(*key):
+    return int(np.random.SeedSequence([SEED, *key]).generate_state(1)[0])
+
+
+def sample_seed(k, j, strategy="random"):
+    """Seed of a sample: fits its generator and, with r, grows its networks (netgen.network_rng)."""
+    return _seed(1, STRATEGIES.index(strategy), k, j)
+
+
+def replication_seed(k, j, r, q, strategy="random"):
+    """Seed of replication q in network r of a sample; shared by every supplier of the network (common random
+    numbers)."""
+    return _seed(2, STRATEGIES.index(strategy), k, j, r, q)
+
+
+def fit_sample(slots, links, k, j, strategy="random"):
+    """The observed subnetwork of a sample and the generator fitted on it. Returns (net, links, params)."""
+    import netgen as ng
+    net, lk = ng.build_network(slots, links, sample_products(slots, k, j, strategy))
+    prm, _ = ng.estimate(net, lk, n_rep=GEN_N_REP_EST, seed=sample_seed(k, j, strategy), reuse=REUSE_FIT,
+                         reuse_decline=REUSE_DECLINE)
+    return net, lk, prm
+
+
+STAGE1_DIR = "data/generated/stage1"   # the stage-1 data (notebook 3.1 Q4): samples.csv, networks.csv, params.csv and
+                                       # <sample_id>.{slots,links,suppliers}.csv.gz with the networks of each sample
+
+
+def stage1_prefix(sid):
+    return f"{STAGE1_DIR}/{sid}"
+
+
+def load_stage1(sample_id, network_ids=None):
+    """The generated networks of a stage-1 sample as saved on disk, {network_id: Network} (netgen.Network)."""
+    import netgen as ng
+    return ng.read_network_tables(stage1_prefix(sample_id), network_ids)
+
+
+def verify_stage1_sample(job):
+    """Regenerate the networks of one stage-1 sample from its ids and seed and compare them with the saved ones
+    (picklable). job: dict(slots, links, k, j, P_star). Returns dict(sample_id, networks, identical)."""
+    import netgen as ng
+    sid = sample_id(job["k"], job["j"])
+    new = rebuild_networks(job["slots"], job["links"], job["k"], job["j"], job["P_star"])
+    disk = load_stage1(sid)
+    return dict(sample_id=sid, networks=len(new),
+                identical=sum(nid in disk and ng.same_network(n, disk[nid]) for nid, n in new.items()))
+
+
+MATCH_TOL = (0.10, 0.20)   # tolerances (percentile points / 100) of the stage-1 match check (notebook 3.1)
+
+
+def stage1_match(job):
+    """Evaluation of a stage-1 sample against the full network (picklable): how close the visible suppliers' feature
+    percentiles are to their percentiles in the full network, from the visible products alone and as the mean over the
+    sample's saved networks at P*. job: dict(slots, links, sample_id, products (list), XF: DataFrame of the full
+    network's feature percentiles indexed by supplier)."""
+    import netgen as ng
+    from scipy.stats import spearmanr
+    obs, _ = ng.build_network(job["slots"], job["links"], job["products"])
+    sups = obs.sup_order
+    n = len(sups)
+    T = job["XF"].loc[sups].to_numpy()
+    Xg = np.stack([ng.pct_features(g)[:n] for g in load_stage1(job["sample_id"]).values()])   # (R, n, features)
+    out = dict(sample_id=job["sample_id"], n_visible=n, spread=float(np.abs(Xg - Xg.mean(0)).max(-1).mean()))
+    for name, X in (("visible", ng.pct_features(obs)[:n]), ("stage1", Xg.mean(0))):
+        e = np.abs(X - T).max(1)                       # each visible supplier's largest error over the features
+        out[f"error_{name}"] = float(e.mean())
+        for t in MATCH_TOL:
+            out[f"within{round(100 * t)}_{name}"] = float((e <= t).mean())
+        out[f"order_{name}"] = float(np.mean([spearmanr(X[:, f], T[:, f])[0] for f in range(T.shape[1])]))
+    return out
+
+
+VALIDATION_STATS = ["n_suppliers", "n_materials", "repetition", "sup_per_product", "share_sup_2plus", "gini_breadth",
+                    "h_cont", "backup_share"]   # the eight structural statistics of the generator's validation
+
+
+def validate_sample(job):
+    """Validation of the generator on one sample (picklable): the sample's R networks grown to the size of the full
+    network (the stage-1 networks continued with the same random numbers), and their structural statistics.
+    job: dict(slots, links, k, j, strategy, P_full). Returns a DataFrame, one row per network."""
+    import netgen as ng
+    k, j, strategy = job["k"], job["j"], job["strategy"]
+    net, _, prm = fit_sample(job["slots"], job["links"], k, j, strategy)
+    sid, seed = sample_id(k, j, strategy), sample_seed(k, j, strategy)
+    rows = []
+    for r in range(GEN_R):
+        st = ng.network_stats(ng.grow_network(net, prm, seed, r, job["P_full"]))
+        rows.append(dict(sample_id=sid, strategy=strategy, k=k, j=j, r=r, **{c: st[c] for c in VALIDATION_STATS}))
+    return pd.DataFrame(rows)
+
+
+def rebuild_networks(slots, links, k, j, P_star, rs=None, strategy="random"):
+    """The generated networks of a sample at its stopping size P_star (samples.csv), as {network_id: Network}."""
+    import netgen as ng
+    net, _, prm = fit_sample(slots, links, k, j, strategy)
+    sid = sample_id(k, j, strategy)
+    return {network_id(sid, r): ng.grow_network(net, prm, sample_seed(k, j, strategy), r, P_star)
+            for r in (range(GEN_R) if rs is None else rs)}
 
 def settings_for(net, td=TD):
     """The scenario's settings for a network: the horizon covers the latest start, the disruption, the network's

@@ -8,56 +8,93 @@ macro,tex,value,description
 \genRevealedDiverseTen,70,70.0,Mean share (%) of reference suppliers revealed by diverse masks of k = 10
 \genRevealedDiverseTwenty,89,89.0,Mean share (%) of reference suppliers revealed by diverse masks of k = 20
 \genRevealedDiverseForty,100,100.0,Mean share (%) of reference suppliers revealed by diverse masks of k = 40
-\genSupRandomFive,210,210.0,Median active suppliers grown from random masks of k = 5 (reference 139)
+\genSupRandomFive,220,220.0,Median active suppliers grown from random masks of k = 5 (reference 139)
 \genWithinRandomFive,62,62.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 5"
-\genSupRandomTen,190,190.0,Median active suppliers grown from random masks of k = 10 (reference 139)
-\genWithinRandomTen,50,50.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 10"
+\genSupRandomTen,194,194.0,Median active suppliers grown from random masks of k = 10 (reference 139)
+\genWithinRandomTen,62,62.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 10"
 \genSupRandomFifteen,162,162.0,Median active suppliers grown from random masks of k = 15 (reference 139)
 \genWithinRandomFifteen,88,88.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 15"
-\genSupRandomTwenty,147,147.0,Median active suppliers grown from random masks of k = 20 (reference 139)
-\genWithinRandomTwenty,88,88.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 20"
-\genSupRandomThirty,145,145.0,Median active suppliers grown from random masks of k = 30 (reference 139)
-\genWithinRandomThirty,88,88.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 30"
-\genSupRandomForty,146,146.0,Median active suppliers grown from random masks of k = 40 (reference 139)
-\genWithinRandomForty,88,88.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 40"
-\genSupLargestFive,182,182.0,Median active suppliers grown from largest masks of k = 5 (reference 139)
+\genSupRandomTwenty,150,150.0,Median active suppliers grown from random masks of k = 20 (reference 139)
+\genWithinRandomTwenty,75,75.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 20"
+\genSupRandomThirty,144,144.0,Median active suppliers grown from random masks of k = 30 (reference 139)
+\genWithinRandomThirty,100,100.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 30"
+\genSupRandomForty,144,144.0,Median active suppliers grown from random masks of k = 40 (reference 139)
+\genWithinRandomForty,75,75.0,"Share (%) of statistics within the generated 5-95% band, random masks of k = 40"
+\genSupLargestFive,193,193.0,Median active suppliers grown from largest masks of k = 5 (reference 139)
 \genWithinLargestFive,25,25.0,"Share (%) of statistics within the generated 5-95% band, largest masks of k = 5"
-\genSupLargestTen,154,154.0,Median active suppliers grown from largest masks of k = 10 (reference 139)
+\genSupLargestTen,155,155.0,Median active suppliers grown from largest masks of k = 10 (reference 139)
 \genWithinLargestTen,0,0.0,"Share (%) of statistics within the generated 5-95% band, largest masks of k = 10"
-\genSupLargestFifteen,131,131.0,Median active suppliers grown from largest masks of k = 15 (reference 139)
+\genSupLargestFifteen,133,133.0,Median active suppliers grown from largest masks of k = 15 (reference 139)
 \genWithinLargestFifteen,25,25.0,"Share (%) of statistics within the generated 5-95% band, largest masks of k = 15"
-\genSupLargestTwenty,141,141.0,Median active suppliers grown from largest masks of k = 20 (reference 139)
+\genSupLargestTwenty,142,142.0,Median active suppliers grown from largest masks of k = 20 (reference 139)
 \genWithinLargestTwenty,12,12.0,"Share (%) of statistics within the generated 5-95% band, largest masks of k = 20"
-\genSupLargestThirty,153,153.0,Median active suppliers grown from largest masks of k = 30 (reference 139)
+\genSupLargestThirty,156,156.0,Median active suppliers grown from largest masks of k = 30 (reference 139)
 \genWithinLargestThirty,12,12.0,"Share (%) of statistics within the generated 5-95% band, largest masks of k = 30"
-\genSupLargestForty,156,156.0,Median active suppliers grown from largest masks of k = 40 (reference 139)
+\genSupLargestForty,155,155.0,Median active suppliers grown from largest masks of k = 40 (reference 139)
 \genWithinLargestForty,25,25.0,"Share (%) of statistics within the generated 5-95% band, largest masks of k = 40"
-\genSupDiverseFive,290,290.0,Median active suppliers grown from diverse masks of k = 5 (reference 139)
-\genWithinDiverseFive,38,38.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 5"
-\genSupDiverseTen,259,259.0,Median active suppliers grown from diverse masks of k = 10 (reference 139)
+\genSupDiverseFive,282,282.0,Median active suppliers grown from diverse masks of k = 5 (reference 139)
+\genWithinDiverseFive,25,25.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 5"
+\genSupDiverseTen,255,255.0,Median active suppliers grown from diverse masks of k = 10 (reference 139)
 \genWithinDiverseTen,12,12.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 10"
-\genSupDiverseFifteen,250,250.0,Median active suppliers grown from diverse masks of k = 15 (reference 139)
-\genWithinDiverseFifteen,25,25.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 15"
-\genSupDiverseTwenty,230,230.0,Median active suppliers grown from diverse masks of k = 20 (reference 139)
-\genWithinDiverseTwenty,25,25.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 20"
-\genSupDiverseThirty,203,203.0,Median active suppliers grown from diverse masks of k = 30 (reference 139)
+\genSupDiverseFifteen,242,242.0,Median active suppliers grown from diverse masks of k = 15 (reference 139)
+\genWithinDiverseFifteen,38,38.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 15"
+\genSupDiverseTwenty,224,224.0,Median active suppliers grown from diverse masks of k = 20 (reference 139)
+\genWithinDiverseTwenty,38,38.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 20"
+\genSupDiverseThirty,204,204.0,Median active suppliers grown from diverse masks of k = 30 (reference 139)
 \genWithinDiverseThirty,38,38.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 30"
 \genSupDiverseForty,187,187.0,Median active suppliers grown from diverse masks of k = 40 (reference 139)
-\genWithinDiverseForty,38,38.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 40"
+\genWithinDiverseForty,25,25.0,"Share (%) of statistics within the generated 5-95% band, diverse masks of k = 40"
 \genRefSuppliers,139,139.0,Active suppliers of the reference network
 \genDriftFullRandom,0.019,0.019,"Mean drift at the full portfolio, random masks"
 \genDriftFullLargest,0.018,0.018,"Mean drift at the full portfolio, largest masks"
-\genDriftFullDiverse,0.018,0.018,"Mean drift at the full portfolio, diverse masks"
-\genStopPstarTen,16,16.0,Median stopping size P* for random masks of k = 10
-\genStopPstarTwenty,33,33.0,Median stopping size P* for random masks of k = 20
-\genStopPstarThirty,46,46.0,Median stopping size P* for random masks of k = 30
-\genStopPstarForty,62,62.0,Median stopping size P* for random masks of k = 40
-\genStopPstarFifty,76,76.0,Median stopping size P* for random masks of k = 50
+\genDriftFullDiverse,0.017,0.017,"Mean drift at the full portfolio, diverse masks"
+\genStopPstarFive,8,8.0,Median stopping size P* over the random samples of k = 5 visible products
+\genStopPstarTen,16,16.0,Median stopping size P* over the random samples of k = 10 visible products
+\genStopPstarTwenty,31,31.0,Median stopping size P* over the random samples of k = 20 visible products
+\genStopPstarThirty,46,46.0,Median stopping size P* over the random samples of k = 30 visible products
+\genStopPstarForty,60,60.0,Median stopping size P* over the random samples of k = 40 visible products
 \genStopLambda,2,2.0,Growth factor lambda of the stopping rule
-\genStopRatioMin,1.38,1.38,Smallest P*/k over the masks
-\genStopRatioMax,1.75,1.75,Largest P*/k over the masks
-\genStopImproved,20,20.0,Masks whose error at P* is below the observed-only error
-\genStopMasks,25,25.0,Masks in the stopping-rule study
-\genStopErrObs,0.177,0.177,"Mean error of the observed suppliers' features, visible only"
-\genStopErrStar,0.156,0.156,Mean error of the observed suppliers' features at P*
-\genStopErrReduction,12,12.0,Mean error reduction (%) at P*
+\genStopRatioMin,1.30,1.3,Smallest P*/k over the samples
+\genStopRatioMax,2.00,2.0,Largest P*/k over the samples
+\genStopImproved,95,95.0,Samples whose error at P* is below the observed-only error
+\genStopSamples,100,100.0,Samples in the stopping-rule study
+\genStopSamplesPerK,20,20.0,Samples of visible products per k
+\genStopRatioMedian,1.55,1.55,Median P*/k over the samples
+\genStopErrObsFive,0.377,0.377,"Mean error, visible products only, k = 5"
+\genStopErrStarFive,0.320,0.32,"Mean error at P*, k = 5"
+\genStopReductionFive,15,15.0,"Error reduction (%) at P*, k = 5"
+\genStopImprovedFive,20,20.0,"Samples improved at P* (of 20), k = 5"
+\genStopErrObsTen,0.286,0.286,"Mean error, visible products only, k = 10"
+\genStopErrStarTen,0.244,0.244,"Mean error at P*, k = 10"
+\genStopReductionTen,15,15.0,"Error reduction (%) at P*, k = 10"
+\genStopImprovedTen,20,20.0,"Samples improved at P* (of 20), k = 10"
+\genStopErrObsTwenty,0.215,0.215,"Mean error, visible products only, k = 20"
+\genStopErrStarTwenty,0.181,0.181,"Mean error at P*, k = 20"
+\genStopReductionTwenty,16,16.0,"Error reduction (%) at P*, k = 20"
+\genStopImprovedTwenty,20,20.0,"Samples improved at P* (of 20), k = 20"
+\genStopErrObsThirty,0.171,0.171,"Mean error, visible products only, k = 30"
+\genStopErrStarThirty,0.150,0.15,"Mean error at P*, k = 30"
+\genStopReductionThirty,12,12.0,"Error reduction (%) at P*, k = 30"
+\genStopImprovedThirty,20,20.0,"Samples improved at P* (of 20), k = 30"
+\genStopErrObsForty,0.129,0.129,"Mean error, visible products only, k = 40"
+\genStopErrStarForty,0.121,0.121,"Mean error at P*, k = 40"
+\genStopReductionForty,6,6.0,"Error reduction (%) at P*, k = 40"
+\genStopImprovedForty,15,15.0,"Samples improved at P* (of 20), k = 40"
+\genMatchVisibleFive,22,22.0,"Visible suppliers within 20 percentile points on every feature (%), visible products only, k = 5"
+\genMatchStageFive,30,30.0,"Visible suppliers within 20 percentile points on every feature (%), stage 1, k = 5"
+\genMatchSdReductionFive,7,7.0,"Reduction (%) of the variation of the error across samples by stage 1, k = 5"
+\genMatchVisibleTen,38,38.0,"Visible suppliers within 20 percentile points on every feature (%), visible products only, k = 10"
+\genMatchStageTen,48,48.0,"Visible suppliers within 20 percentile points on every feature (%), stage 1, k = 10"
+\genMatchSdReductionTen,23,23.0,"Reduction (%) of the variation of the error across samples by stage 1, k = 10"
+\genMatchVisibleTwenty,56,56.0,"Visible suppliers within 20 percentile points on every feature (%), visible products only, k = 20"
+\genMatchStageTwenty,65,65.0,"Visible suppliers within 20 percentile points on every feature (%), stage 1, k = 20"
+\genMatchSdReductionTwenty,38,38.0,"Reduction (%) of the variation of the error across samples by stage 1, k = 20"
+\genMatchVisibleThirty,66,66.0,"Visible suppliers within 20 percentile points on every feature (%), visible products only, k = 30"
+\genMatchStageThirty,75,75.0,"Visible suppliers within 20 percentile points on every feature (%), stage 1, k = 30"
+\genMatchSdReductionThirty,37,37.0,"Reduction (%) of the variation of the error across samples by stage 1, k = 30"
+\genMatchVisibleForty,76,76.0,"Visible suppliers within 20 percentile points on every feature (%), visible products only, k = 40"
+\genMatchStageForty,83,83.0,"Visible suppliers within 20 percentile points on every feature (%), stage 1, k = 40"
+\genMatchSdReductionForty,40,40.0,"Reduction (%) of the variation of the error across samples by stage 1, k = 40"
+\genStopErrObs,0.236,0.236,"Mean error of the observed suppliers' features, visible only"
+\genStopErrStar,0.203,0.203,Mean error of the observed suppliers' features at P*
+\genStopErrReduction,14,14.0,Mean error reduction (%) at P*
