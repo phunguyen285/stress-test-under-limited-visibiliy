@@ -31,8 +31,8 @@ DRIFT_EPS = 0.01         # drift diagnostic (§3.3.3): tolerance on the mean lar
 DRIFT_B = 5              # window B (products) of the drift
 STOP_LAMBDA = 2.0        # stopping rule (§3.3.3, netgen.stop_rule): growth factor lambda of the shift Delta(P)
 STOP_P_MAX = 400         # largest size the stopping rule may grow to (computing budget; not the portfolio size)
-STOP_K = (5, 10, 20, 30, 40)  # notebook 3.1 Q4: visible products per sample
-STOP_SAMPLES = 30        # notebook 3.1: samples per k (simple random sampling, nested); ids 0-29, the first 20 unchanged
+STOP_K = (5, 10, 15, 20, 25, 30, 35, 40)  # notebook 3.1: sample sizes k (observed products per sample)
+STOP_SAMPLES = 50        # notebook 3.1: samples per k (simple random sampling, nested); ids 0-49
 REUSE_FIT = "marginal"   # reuse and new-supplier probabilities fitted on the observed products' marginal rates
 REUSE_DECLINE = True     # (REUSE_FIT = "smm" only) reuse rises with the number of materials in the network
 N_REF = 100              # replications of the reference impacts
