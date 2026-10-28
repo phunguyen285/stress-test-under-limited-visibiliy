@@ -27,7 +27,7 @@ Research questions of the paper:
 | Data pipeline | notebooks 1, 2, 3.0 | 893 Antmicro repositories screened → 86 products with complete public BOMs; manufacturers as suppliers; HS 2022 categories; backups from form-fit-function classes; Mouser lead times and prices; every table of Appendix C generated (`report/tables`, `report/numbers.tex`) |
 | MRP simulation | `mrp_sim.py`, notebook 4 | weekly MRP with demand, safety stock, capacity allocation, backups; paired disrupted/undisrupted runs (common random numbers); 0.08 s per run |
 | Network generator | `netgen.py`, notebook 3.1 | grows the observed subnetwork product by product (material reuse, supplier choice, backups, lead times, quantities); $R$ networks per sample; stopping rule (Δ(P) ≤ U(P)); drift diagnostic |
-| Stage-1 data | notebook 3.1 Q4 → `data/generated/stage1/` | 100 samples (20 per k = 5, 10, 20, 30, 40), the generator fitted on each, 2,000 networks at P*; ids and seeds per sample/network; regenerated and checked identical |
+| Stage-1 data | notebook 3.1 Q4 → `data/generated/stage1/` | 400 samples (50 per k = 5, 10, 15, 20, 25, 30, 35, 40), the generator fitted on each, 8,000 networks at P*; ids and seeds per sample/network; regenerated and checked identical |
 | Simulation–surrogate procedure | `surrogate.py` | clustering, initial sample, training rounds, replication allocation (eq. allocation), acceptance (width + novelty), conformal calibration, audit |
 | Experiments | `experiments.py`, notebooks 5–7 | reference impacts (100 replications per supplier); Experiment 1 (visibility); Experiment 2 (budget) |
 
@@ -248,5 +248,5 @@ the networks from these files (`ex.load_stage1`) and records every run with `sam
 Run order 1 → 2 → 3.0 → 3.1 → 4 → 5 → 6 → 7 (see `README.md`). Settings shared by the experiments live in
 `experiments.py` (`REUSE_FIT`, `STOP_*`, `GEN_*`, `TOP_SHARES`, the bookkeeping ids and seeds); every notebook uses
 fixed seeds and writes its tables, figures and `\…` number macros to `report/`. Runtimes on 4 cores: notebook 3.1
-≈ 50 min (including the regeneration check and the validation), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20
+≈ 2-2.5 h on 20 CPUs (including the regeneration check and the validation), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20
 min.

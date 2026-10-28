@@ -1,0 +1,14 @@
+,5,10,20,30,40
+Observed suppliers,52,71,91,105,118
+"Stopping size: $P^*$, median [range]",8 [7--10],16 [14--19],31 [29--37],46 [41--55],62 [58--71]
+"Stopping size: Generated products, $1-k/P^*$",35\%,37\%,36\%,36\%,35\%
+Mean error (percentile points): Observed subnetwork,37.7,28.6,21.5,17.1,12.9
+Mean error (percentile points): Generated networks,32.0,24.2,18.2,15.1,12.2
+Observed suppliers with $e_s\le 10$ percentile points: Observed subnetwork,10\%,18\%,31\%,45\%,60\%
+Observed suppliers with $e_s\le 10$ percentile points: Generated networks,11\%,19\%,33\%,44\%,55\%
+Observed suppliers with $e_s\le 20$ percentile points: Observed subnetwork,22\%,38\%,56\%,66\%,76\%
+Observed suppliers with $e_s\le 20$ percentile points: Generated networks,30\%,48\%,66\%,75\%,83\%
+Standard deviation of the mean error across samples: Observed subnetwork,4.4,3.4,2.6,2.4,2.1
+Standard deviation of the mean error across samples: Generated networks,3.6,2.5,1.5,1.7,1.3
+"Samples with smaller mean error, generated networks",20/20,20/20,20/20,20/20,14/20
+"Sign test, $p$",$<0.001$,$<0.001$,$<0.001$,$<0.001$,0.115

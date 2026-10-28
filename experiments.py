@@ -31,8 +31,8 @@ DRIFT_EPS = 0.01         # drift diagnostic (§3.3.3): tolerance on the mean lar
 DRIFT_B = 5              # window B (products) of the drift
 STOP_LAMBDA = 2.0        # stopping rule (§3.3.3, netgen.stop_rule): growth factor lambda of the shift Delta(P)
 STOP_P_MAX = 400         # largest size the stopping rule may grow to (computing budget; not the portfolio size)
-STOP_K = (5, 10, 20, 30, 40)  # notebook 3.1 Q4: visible products per sample
-STOP_SAMPLES = 20        # notebook 3.1 Q4: random samples of visible products per k (20 lets a sign test reach 5 %)
+STOP_K = (5, 10, 15, 20, 25, 30, 35, 40)  # notebook 3.1: sample sizes k (observed products per sample)
+STOP_SAMPLES = 50        # notebook 3.1: samples per k (simple random sampling, nested); ids 0-49
 REUSE_FIT = "marginal"   # reuse and new-supplier probabilities fitted on the observed products' marginal rates
 REUSE_DECLINE = True     # (REUSE_FIT = "smm" only) reuse rises with the number of materials in the network
 N_REF = 100              # replications of the reference impacts
@@ -109,6 +109,27 @@ STAGE1_DIR = "data/generated/stage1"   # the stage-1 data (notebook 3.1 Q4): sam
 
 def stage1_prefix(sid):
     return f"{STAGE1_DIR}/{sid}"
+
+
+def n_jobs():
+    """Processes for the parallel steps: the environment variable N_JOBS if set, else every logical CPU."""
+    import os
+    return max(1, int(os.environ.get("N_JOBS", os.cpu_count() or 1)))
+
+
+def stage1_network_rows(job):
+    """Read one stage-1 sample's networks back from disk (picklable) and check that each has the statistics it had
+    when generated. job: dict(sample_id, k, j, seed, stats: DataFrame of the networks' statistics in generation order).
+    Returns one row per network for networks.csv."""
+    import netgen as ng
+    rows = []
+    for q, (nid, g) in enumerate(load_stage1(job["sample_id"]).items()):
+        st = ng.network_stats(g)
+        mem = job["stats"].iloc[q]
+        assert all(np.isclose(st[c], mem[c], equal_nan=True) for c in mem.index), nid
+        rows.append(dict(network_id=nid, sample_id=job["sample_id"], k=job["k"], j=job["j"], r=q, seed=job["seed"],
+                         **st))
+    return rows
 
 
 def load_stage1(sample_id, network_ids=None):

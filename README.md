@@ -11,7 +11,7 @@ public, so the full supply network is known and can serve as ground truth when p
 | `1_map_antmicro_network` | data | screens the organization's public repositories, reads the bills of materials at fixed commits, maps parts to materials, manufacturers and HS 2022 categories | `data/bom_*.csv` |
 | `2_mapping_others` | data | settles supplier names (checked against Mouser), backups from form-fit-function classes, lead times and prices from the Mouser API | `data/slots.csv`, `data/qualified.csv`, `data/products.csv` |
 | `3_0_network_report` | data | every table and number of the data appendix (Appendix C) and the 5-product network figure | `report/tables/`, `report/numbers.tex`, `report/figures/` |
-| `3_1_network_generation` | **stage 1** | network generation under limited visibility, simple random samples of k = 5, 10, 20, 30, 40 observed products (20 each). §1: the stopping rule, which **writes the stage-1 data** (`data/generated/stage1/`) and regenerates every network from its seed to check it; §2: evaluation of the stopping rule against the ground truth (`tab_gen_stage1`, `fig_gen_match`; appendix `tab_gen_stopeval`, `fig_stop_eval`); §3: validation of the generator grown to the size of the full network (`tab_gen_validation`) | `data/generated/stage1/`, `report/generation/` |
+| `3_1_network_generation` | **stage 1** | network generation under limited visibility, simple random samples of k = 5, 10, 15, 20, 25, 30, 35, 40 observed products (50 each). §1: the stopping rule, which **writes the stage-1 data** (`data/generated/stage1/`) and regenerates every network from its seed to check it; §2: evaluation of the stopping rule against the ground truth (`tab_gen_stage1`, `fig_gen_match`; appendix `tab_gen_stopeval`, `fig_stop_eval`); §3: validation of the generator grown to the size of the full network (`tab_gen_validation`) | `data/generated/stage1/`, `report/generation/` |
 | `4_test_simulation` | stage 2 | unit tests of the MRP simulation on small networks, and calibration of the undisrupted baseline | — |
 | `5_base_case` | stage 2 | disrupts every supplier of the collected network; reference impacts | `report/reference_impacts.csv` |
 | `6_experiment1_visibility` | stage 2 | **Experiment 1**: ranks the observed suppliers of a sample by load, by simulating the observed subnetwork, with generated context, and with full visibility (still grows to the true size; to be moved to the stage-1 data) | `report/experiment1/` |
@@ -47,7 +47,7 @@ samples, fits the generator on each, applies the stopping rule and writes `data/
 | `<sample_id>.links.csv.gz` | (network, material, supplier) | materials in order with their category, admissible suppliers (rank 0 active), lead times, prices |
 | `<sample_id>.suppliers.csv.gz` | (network, supplier) | suppliers in order, observed or generated, their categories |
 
-`ex.load_stage1(sample_id)` reads a sample's networks back exactly (`netgen.read_network_tables`; floats are written
+`ex.load_stage1(sample_id)` reads a sample's networks back exactly (after a local run of notebook 3.1) (`netgen.read_network_tables`; floats are written
 with 17 digits and read back bit for bit). The notebook checks reproducibility twice: every network read back from
 disk has the statistics it had when generated, and every network generated again from its ids and seed alone
 (`ex.verify_stage1_sample`) is identical to the saved one. Later stages read the networks from these files.
@@ -63,6 +63,23 @@ Every result can be traced to the sample and the network it came from, and every
 
 Results of later stages carry `sample_id` and `network_id` (and `replication_id` for single runs). The networks of
 Q2 (grown to the full size for validation only) are not saved; `run_mask` regenerates them from the same seeds.
+
+## Data policy: what is pushed and what is rebuilt
+
+**Pushed:** everything the paper reports and everything the next step reads: the collected data (`data/*.csv`), the
+ground-truth impacts (`report/reference_impacts.csv`), the stage-1 metadata (`data/generated/stage1/samples.csv`,
+`params.csv`, `networks.csv`), every table, figure and macro in `report/`, the per-sample and per-supplier results
+of the experiments (with `sample_id`, `network_id`, supplier and number of runs), and the executed notebooks.
+
+**Kept locally, not pushed** (`.gitignore`): data that is rebuilt exactly from ids and seeds:
+
+| data | rebuilt by | guarantee |
+|---|---|---|
+| stage-1 networks, `data/generated/stage1/<sample_id>.{slots,links,suppliers}.csv.gz` | `ex.rebuild_networks(slots, links, k, j, P_star)` with `k`, `j`, `P_star` from `samples.csv` | notebook 3.1 regenerates every network from its seed and checks it is identical to the saved one |
+| single simulation runs of the experiments, `data/generated/runs/` | the simulation with `ex.replication_seed(k, j, r, q)` | the experiment notebooks recompute a random subset of runs and compare them |
+
+Running notebook 3.1 writes the stage-1 networks locally; a later stage reads them from there or rebuilds the
+samples it needs.
 
 ## Data
 
