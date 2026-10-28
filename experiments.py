@@ -153,6 +153,25 @@ def stage1_match(job):
     return out
 
 
+VALIDATION_STATS = ["n_suppliers", "n_materials", "repetition", "sup_per_product", "share_sup_2plus", "gini_breadth",
+                    "h_cont", "backup_share"]   # the eight structural statistics of the generator's validation
+
+
+def validate_sample(job):
+    """Validation of the generator on one sample (picklable): the sample's R networks grown to the size of the full
+    network (the stage-1 networks continued with the same random numbers), and their structural statistics.
+    job: dict(slots, links, k, j, strategy, P_full). Returns a DataFrame, one row per network."""
+    import netgen as ng
+    k, j, strategy = job["k"], job["j"], job["strategy"]
+    net, _, prm = fit_sample(job["slots"], job["links"], k, j, strategy)
+    sid, seed = sample_id(k, j, strategy), sample_seed(k, j, strategy)
+    rows = []
+    for r in range(GEN_R):
+        st = ng.network_stats(ng.grow_network(net, prm, seed, r, job["P_full"]))
+        rows.append(dict(sample_id=sid, strategy=strategy, k=k, j=j, r=r, **{c: st[c] for c in VALIDATION_STATS}))
+    return pd.DataFrame(rows)
+
+
 def rebuild_networks(slots, links, k, j, P_star, rs=None, strategy="random"):
     """The generated networks of a sample at its stopping size P_star (samples.csv), as {network_id: Network}."""
     import netgen as ng
