@@ -219,7 +219,7 @@ proceedings as a first step).
 |---|---|---|
 | 1, 2 | data | collect the bills of materials, suppliers, backups, lead times and prices (GitHub and Mouser APIs) → `data/` |
 | 3.0 | data | data appendix: every table and number about the collected network |
-| **3.1** | **stage 1** | network generation: what samples reveal (Q1), validation against the hidden network (Q2), drift (Q3), the stopping rule and **the stage-1 data** (Q4), how close the visible suppliers' structure is to the truth (`tab_gen_match`), stage-1 summary table |
+| **3.1** | **stage 1** | network generation (simple random samples only): §1 stopping rule and **the stage-1 data**, §2 evaluation of the stopping rule (`tab_gen_stage1`, `fig_gen_match`), §3 validation of the generator (`tab_gen_validation`) |
 | 4 | stage 2 | tests of the MRP simulation, baseline calibration |
 | 5 | stage 2 | reference impacts of every supplier (100 replications) |
 | 6 (`6_experiment1_visibility`) | stage 2 | Experiment 1: ranking the visible suppliers (still grows to the true size; to be moved onto the stage-1 data) |
@@ -248,5 +248,5 @@ the networks from these files (`ex.load_stage1`) and records every run with `sam
 Run order 1 → 2 → 3.0 → 3.1 → 4 → 5 → 6 → 7 (see `README.md`). Settings shared by the experiments live in
 `experiments.py` (`REUSE_FIT`, `STOP_*`, `GEN_*`, `TOP_SHARES`, the bookkeeping ids and seeds); every notebook uses
 fixed seeds and writes its tables, figures and `\…` number macros to `report/`. Runtimes on 4 cores: notebook 3.1
-≈ 70 min (including the regeneration check), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20
+≈ 50 min (including the regeneration check and the validation), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20
 min.
