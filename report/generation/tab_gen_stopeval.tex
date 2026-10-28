@@ -8,14 +8,17 @@
     \toprule
     $k$ & \makecell[r]{Observed\\subnetwork} & At $P^*$ & \makecell[r]{At the full\\size (86)} & \makecell[r]{Best $P$\\in hindsight} & Improved & \makecell[r]{Sign\\test $p$} & \makecell[r]{Gain\\captured} \\
     \midrule
-    5 & 37.7 & 32.0 & 21.5 & 20.9 (24--88) & 20/20 & 0.000 & 33\% \\
-    10 & 28.6 & 24.2 & 20.1 & 18.9 (16--88) & 20/20 & 0.000 & 47\% \\
-    20 & 21.5 & 18.2 & 17.0 & 16.2 (31--93) & 20/20 & 0.000 & 63\% \\
-    30 & 17.1 & 15.1 & 15.4 & 14.4 (39--102) & 20/20 & 0.000 & 88\% \\
-    40 & 12.9 & 12.2 & 13.0 & 11.9 (41--111) & 14/20 & 0.115 & 79\% \\
+    5 & 38.1 & 32.3 & 21.2 & 20.6 (24--88) & 50/50 & 0.000 & 33\% \\
+    10 & 29.2 & 24.5 & 19.8 & 18.9 (16--88) & 50/50 & 0.000 & 46\% \\
+    15 & 25.0 & 20.7 & 18.2 & 17.3 (33--90) & 50/50 & 0.000 & 57\% \\
+    20 & 21.6 & 18.3 & 17.0 & 16.2 (31--107) & 50/50 & 0.000 & 63\% \\
+    25 & 19.1 & 16.3 & 16.3 & 15.3 (33--104) & 50/50 & 0.000 & 79\% \\
+    30 & 17.0 & 14.9 & 15.2 & 14.3 (34--111) & 49/50 & 0.000 & 84\% \\
+    35 & 14.9 & 13.4 & 14.0 & 13.0 (42--111) & 50/50 & 0.000 & 83\% \\
+    40 & 13.0 & 12.1 & 12.9 & 11.8 (41--111) & 39/50 & 0.000 & 82\% \\
     \bottomrule
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} Error of an observed supplier: largest absolute difference over the features between its feature percentiles (mean over the generated networks) and the ground truth; mean over the observed suppliers and over the 20 samples of each size $k$. Best $P$: the size with the smallest error (range over the samples). Improved: samples with a smaller error at $P^*$ than from the observed subnetwork; sign test: two-sided binomial test. Gain captured: (observed subnetwork $-$ at $P^*$) / (observed subnetwork $-$ best), median over the samples whose best size is larger than $k$; negative when $P^*$ is worse than the observed subnetwork.
+  \textit{Notes.} Error of an observed supplier: largest absolute difference over the features between its feature percentiles (mean over the generated networks) and the ground truth; mean over the observed suppliers and over the 50 samples of each size $k$. Best $P$: the size with the smallest error (range over the samples). Improved: samples with a smaller error at $P^*$ than from the observed subnetwork; sign test: two-sided binomial test. Gain captured: (observed subnetwork $-$ at $P^*$) / (observed subnetwork $-$ best), median over the samples whose best size is larger than $k$; negative when $P^*$ is worse than the observed subnetwork.
 \end{table}
