@@ -111,6 +111,27 @@ def stage1_prefix(sid):
     return f"{STAGE1_DIR}/{sid}"
 
 
+def n_jobs():
+    """Processes for the parallel steps: the environment variable N_JOBS if set, else every logical CPU."""
+    import os
+    return max(1, int(os.environ.get("N_JOBS", os.cpu_count() or 1)))
+
+
+def stage1_network_rows(job):
+    """Read one stage-1 sample's networks back from disk (picklable) and check that each has the statistics it had
+    when generated. job: dict(sample_id, k, j, seed, stats: DataFrame of the networks' statistics in generation order).
+    Returns one row per network for networks.csv."""
+    import netgen as ng
+    rows = []
+    for q, (nid, g) in enumerate(load_stage1(job["sample_id"]).items()):
+        st = ng.network_stats(g)
+        mem = job["stats"].iloc[q]
+        assert all(np.isclose(st[c], mem[c], equal_nan=True) for c in mem.index), nid
+        rows.append(dict(network_id=nid, sample_id=job["sample_id"], k=job["k"], j=job["j"], r=q, seed=job["seed"],
+                         **st))
+    return rows
+
+
 def load_stage1(sample_id, network_ids=None):
     """The generated networks of a stage-1 sample as saved on disk, {network_id: Network} (netgen.Network)."""
     import netgen as ng
