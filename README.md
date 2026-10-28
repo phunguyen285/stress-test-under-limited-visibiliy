@@ -47,7 +47,7 @@ samples, fits the generator on each, applies the stopping rule and writes `data/
 | `<sample_id>.links.csv.gz` | (network, material, supplier) | materials in order with their category, admissible suppliers (rank 0 active), lead times, prices |
 | `<sample_id>.suppliers.csv.gz` | (network, supplier) | suppliers in order, observed or generated, their categories |
 
-`ex.load_stage1(sample_id)` reads a sample's networks back exactly (`netgen.read_network_tables`; floats are written
+`ex.load_stage1(sample_id)` reads a sample's networks back exactly (after a local run of notebook 3.1) (`netgen.read_network_tables`; floats are written
 with 17 digits and read back bit for bit). The notebook checks reproducibility twice: every network read back from
 disk has the statistics it had when generated, and every network generated again from its ids and seed alone
 (`ex.verify_stage1_sample`) is identical to the saved one. Later stages read the networks from these files.
@@ -63,6 +63,23 @@ Every result can be traced to the sample and the network it came from, and every
 
 Results of later stages carry `sample_id` and `network_id` (and `replication_id` for single runs). The networks of
 Q2 (grown to the full size for validation only) are not saved; `run_mask` regenerates them from the same seeds.
+
+## Data policy: what is pushed and what is rebuilt
+
+**Pushed:** everything the paper reports and everything the next step reads: the collected data (`data/*.csv`), the
+ground-truth impacts (`report/reference_impacts.csv`), the stage-1 metadata (`data/generated/stage1/samples.csv`,
+`params.csv`, `networks.csv`), every table, figure and macro in `report/`, the per-sample and per-supplier results
+of the experiments (with `sample_id`, `network_id`, supplier and number of runs), and the executed notebooks.
+
+**Kept locally, not pushed** (`.gitignore`): data that is rebuilt exactly from ids and seeds:
+
+| data | rebuilt by | guarantee |
+|---|---|---|
+| stage-1 networks, `data/generated/stage1/<sample_id>.{slots,links,suppliers}.csv.gz` | `ex.rebuild_networks(slots, links, k, j, P_star)` with `k`, `j`, `P_star` from `samples.csv` | notebook 3.1 regenerates every network from its seed and checks it is identical to the saved one |
+| single simulation runs of the experiments, `data/generated/runs/` | the simulation with `ex.replication_seed(k, j, r, q)` | the experiment notebooks recompute a random subset of runs and compare them |
+
+Running notebook 3.1 writes the stage-1 networks locally; a later stage reads them from there or rebuilds the
+samples it needs.
 
 ## Data
 

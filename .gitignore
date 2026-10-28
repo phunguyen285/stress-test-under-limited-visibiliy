@@ -15,3 +15,6 @@ __pycache__/
 # per-mask result files of notebook 6 (large, re-created by the notebook; the summaries are in report/)
 report/exp1/
 report/exp1_quick/
+# generated data that is rebuilt exactly from ids and seeds (README, "Data policy"): kept locally, not pushed
+data/generated/stage1/*.csv.gz
+data/generated/runs/
