@@ -453,7 +453,7 @@ def trace_replication(job):
 EXP_SCENARIOS = tuple(SCENARIOS_L1.scenario_l1)   # level-1 scenarios of the experiment (to be chosen after notebook 5)
 EXP_PER_SCENARIO = 2                    # benchmark: runs per supplier and level-1 scenario
 EXP_TOP_SHARE = 0.2                     # the procedure focuses on the top 20% of the observed suppliers
-EXP_TAU = None                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
+EXP_TAU = 1.0                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
                                         # samples) before the experiment is run; None refuses to run the experiment
 DEV_DRAWS = range(50, 55)               # development draws j = 50..54 (all k): used only to choose tau, never reported
 TAU_GRID = (1.0, 2.0, 3.0, 4.0, 5.0)    # tau values compared on the development samples
