@@ -17,8 +17,9 @@ One run simulates weeks t = 0 .. T-1:
                  whose active supplier is disrupted go to its backup: the backup with the shortest lead time among
                  those not slower than the active supplier (ties: the lower price; backup_rule "not_slower"), or
                  among all backups (backup_rule "fastest"). A material without such a backup waits. Orders already
-                 placed stay with the active supplier. A backup ships backup orders from a capacity reserved for
-                 them, cap_factor x the mean load it backs up, so they do not compete with its own customers.
+                 placed stay with the active supplier. A backup ships backup orders from its own weekly capacity,
+                 shared with its own materials in proportion to their requirements (step 4), so it delivers only what
+                 its capacity allows.
 
 The run starts in steady state: on-hand stock at the safety stock, one mean shipment arriving in each of the next
 L weeks, no backlog. The disruption must start after the warm-up (t0 >= warmup); detect_warmup() finds the warm-up
@@ -78,7 +79,7 @@ class Network:
                    one; "fastest": to the fastest backup whatever its lead time
     Derived: fast_backup[m] = the backup link a material switches to: the shortest lead time at a supplier other than
     the active one, within backup_rule (ties: lower price, then link order), -1 if none; link_pool[k] = the capacity
-    pool of link k (supplier s for active links, S + s for backup links); gap[k] = price of backup link k - price of
+    pool of link k (its supplier: active and backup orders share it); gap[k] = price of backup link k - price of
     its material's active link (0 where either price is unknown), gap_known[k] whether both prices are known.
     """
     products: list
@@ -132,7 +133,6 @@ class Network:
                 price = np.where(np.isnan(self.link_price[b]), np.inf, self.link_price[b])
                 self.fast_backup[m] = b[np.lexsort((b, price, self.link_L[b]))[0]]
         self.link_pool = self.link_s.copy()
-        self.link_pool[self.backup_idx] += len(self.suppliers)
         pa = self.link_price[self.active_link][self.link_m]
         self.gap_known = ~np.isnan(self.link_price) & ~np.isnan(pa)
         self.gap_known[self.active_link] = False
@@ -285,14 +285,15 @@ def safety_stock(net, demand, st, d):
 
 
 def capacities(net, d, cap_factor):
-    """Weekly capacity of each pool (Network.link_pool): pool s = cap_factor x supplier s's mean weekly load as active
-    supplier (C0_s); pool S + s = cap_factor x the mean weekly load of the materials for which s is the backup
-    switched to (fast_backup), reserved for backup orders. Returns an array of length 2S."""
+    """Weekly capacity of each supplier (Network.link_pool), shared by its active and its backup orders:
+    C0_s = cap_factor x its mean weekly load as active supplier; a supplier that is only a backup (no active load)
+    has cap_factor x the mean weekly load of the materials for which it is the backup switched to (fast_backup).
+    Returns an array of length S."""
     P, M, S, K = net.shape
     load = np.bincount(net.link_s[net.active_link], weights=d, minlength=S)
     has = net.fast_backup >= 0
     backed = np.bincount(net.link_s[net.fast_backup[has]], weights=d[has], minlength=S)
-    return cap_factor * np.r_[load, backed]
+    return cap_factor * np.where(load > 0, load, backed)
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -389,7 +390,7 @@ def simulate(net, demand, settings=None, disruption=None, seed=0, trace=False, d
         new[net.active_link] = order
         cap = C0.copy()
         if disruption is not None and disruption.t0 <= t < disruption.t0 + disruption.duration:
-            cap[[disruption.supplier, S + disruption.supplier]] *= 1.0 - disruption.severity
+            cap[disruption.supplier] *= 1.0 - disruption.severity
             if disruption.severity > 0 and t >= disruption.t0 + st.switch_delay:
                 moved = (act_s == disruption.supplier) & has_bk
                 if moved.any():
@@ -400,7 +401,7 @@ def simulate(net, demand, settings=None, disruption=None, seed=0, trace=False, d
         req = backlog + new
         wreq = net.phi[net.link_m] * req
         pool = net.link_pool
-        W = np.bincount(pool, weights=wreq, minlength=2 * S)
+        W = np.bincount(pool, weights=wreq, minlength=S)
         over = (W > cap)[pool]
         ship = np.where(over, np.minimum(req, cap[pool] * wreq / np.maximum(W[pool], 1e-12)), req)
         backlog = req - ship

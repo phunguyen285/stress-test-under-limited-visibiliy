@@ -1,8 +1,9 @@
 """Settings shared by the notebooks (stage 1: 3.1; ground truth: 5; Experiment 1: 6), defined once.
 
-The simulation scenario of every network: the calibrated baseline of notebook 4 (service-level safety stock z = 3.5,
-capacity 1.25 -> 1.5), a warm-up of WARMUP weeks, and a disruption in which one supplier loses SEVERITY of its
-capacity. Impacts are lost sales in units of finished product, measured against the undisrupted twin run (same seed).
+The simulation scenario of every network: a safety stock per material, z = 2.33 standard deviations of its requirement
+over its own lead time beyond the demand visibility (mrp_sim.safety_stock, rule "service"), supplier capacity 1.5 x
+its mean load, a warm-up of WARMUP weeks, and a disruption in which one supplier loses SEVERITY of its capacity.
+Impacts are lost sales in units of finished product, measured against the undisrupted twin run (same seed).
 """
 import math
 import time
@@ -13,7 +14,7 @@ import pandas as pd
 
 import mrp_sim as ms
 
-SCEN = ms.Settings(ss_rule="service", z=3.5, cap_factor=1.5)   # notebook 4
+SCEN = ms.Settings(ss_rule="service", z=2.33, cap_factor=1.5)   # SS_m = z sigma_m: per material, from its lead time
 WARMUP = 52              # weeks excluded from every measure; notebook 5 validates it from the fill rate (MSER-5)
 SEVERITY = 1.0           # psi: share of capacity the disrupted supplier loses
 AFTER = 104              # horizon: weeks after the latest disruption end + the longest lead time
@@ -201,6 +202,9 @@ GT_REPS = 100                           # replications (seeds) per level-2 scena
 GT_NETWORK = "full"                     # network id of the full network (the ground truth)
 GT_DIR = "data/generated/ground_truth"  # <network_id>_q007.{runs,base}.csv.gz, one pair per replication (not pushed)
 GT_OUT = "report/ground_truth"          # validation tables, figures and the ground-truth impacts (pushed)
+GT_DETAIL_REPS = 5                      # replications whose undisrupted run is traced in detail (validation)
+SIM_MODEL = "backup capacity shared"    # model label written with every replication: change it when the simulator
+                                        # changes, so that replications of another model are refused
 
 
 def scenario_l1(t0, td):
@@ -261,6 +265,11 @@ def replication(job):
     net, nid, q = job["net"], job["nid"], job["q"]
     runs_path, base_path = gt_paths(nid, q)
     if os.path.exists(runs_path) and os.path.exists(base_path):
+        b = pd.read_csv(base_path, nrows=1)
+        st = scenario_settings(net)
+        same = "model" in b and b.model.iloc[0] == SIM_MODEL and b.z.iloc[0] == st.z and b.cap_factor.iloc[0] == st.cap_factor
+        if not same:
+            raise RuntimeError(f"{base_path} was simulated with other settings: delete {GT_DIR} and run again")
         return nid, q, 0.0
     t_ = time.time()
     st = scenario_settings(net)
@@ -268,8 +277,8 @@ def replication(job):
     seed = run_seed(nid, q)
     draws = ms._draws(net, demand, st, seed)
     base = ms.simulate(net, demand, st, None, seed, draws=draws)
-    weekly = pd.DataFrame(dict(network_id=nid, q=q, seed=seed, week=np.arange(st.T), demand=draws[0][:, :st.T].sum(0),
-                               lost=base["LS_t"], FR=base["FR"]))
+    weekly = pd.DataFrame(dict(network_id=nid, q=q, seed=seed, model=SIM_MODEL, z=st.z, cap_factor=st.cap_factor,
+                               week=np.arange(st.T), demand=draws[0][:, :st.T].sum(0), lost=base["LS_t"], FR=base["FR"]))
     rows = []
     for s in active_suppliers(net):
         for sc in SCENARIOS_L1.itertuples():
@@ -300,3 +309,61 @@ def mser(series, batch=5):
     b = np.asarray(series[:n * batch]).reshape(n, batch).mean(1)
     crit = np.array([((b[k:] - b[k:].mean()) ** 2).sum() / (n - k) ** 2 for k in range(n // 2 + 1)])
     return int(np.argmin(crit)) * batch
+
+
+def baseline_detail(job):
+    """The undisrupted run of replication q in detail (picklable), after the warm-up, for the validation of the model.
+    job: dict(net, nid, q). Returns dict of DataFrames:
+      materials  per material: mean requirement d, safety stock SS, lead time L, mean on-hand / SS, smallest on-hand,
+                 share of weeks the material is short (stock before production < requirement), orders / consumption
+      suppliers  per supplier: capacity (shared by active and backup orders), utilisation = shipped / capacity, share of weeks at
+                 capacity
+      products   per product: fill rate (sold / due)
+      flow       per run: conservation of material: the receipts implied by the stock against the shipments
+                 arriving after their drawn transit times (largest gap, in units)."""
+    net, nid, q = job["net"], job["nid"], job["q"]
+    st = scenario_settings(net)
+    demand = ms.Demand.equal(net.shape[0])
+    seed = run_seed(nid, q)
+    r = ms.simulate(net, demand, st, None, seed, trace=True)
+    P, M, S, K = net.shape
+    W, T = st.warmup, st.T
+    d = net.qT @ demand.mean()
+    SS = ms.safety_stock(net, demand, st, d)
+    L = net.link_L[net.active_link]
+    cons = np.asarray(net.qT @ r["Y"]).T                          # T x M: consumed in production
+    need = np.asarray(net.qT @ r["due"]).T                        # T x M: required by the demand due
+    oh = r["oh"]                                                  # T x M: on hand at the end of the week
+    before = oh + cons                                            # on hand before production (after receipts)
+    received = np.diff(np.vstack([SS, oh]), axis=0) + cons        # receipts: stock change + consumption
+    sl = slice(W, T)
+    mat = pd.DataFrame(dict(
+        material=net.materials, supplier=[net.suppliers[s] for s in net.link_s[net.active_link]], d=d, SS=SS, L=L,
+        oh_over_SS=oh[sl].mean(0) / np.maximum(SS, 1e-12), oh_min=oh[sl].min(0),
+        short_weeks=(before[sl] < need[sl] - 1e-9).mean(0),
+        orders_over_consumption=r["order"][sl].sum(0) / np.maximum(cons[sl].sum(0), 1e-12)))
+    cap = ms.capacities(net, d, st.cap_factor)
+    ship_s = np.zeros((T, S))
+    np.add.at(ship_s.T, net.link_pool, r["ship"].T)
+    own = np.bincount(net.link_s[net.active_link], weights=d, minlength=S) > 0
+    sup = pd.DataFrame(dict(supplier=net.suppliers, capacity=cap, active=own,
+                            utilisation=ship_s[sl].mean(0) / np.maximum(cap, 1e-12),
+                            at_capacity=(ship_s[sl] >= cap - 1e-6).mean(0)))
+    sup = sup[sup.capacity > 0]
+    prod = pd.DataFrame(dict(product=net.products, FR=r["Y"][:, sl].sum(1) / np.maximum(r["due"][:, sl].sum(1), 1e-12)))
+    # conservation: the receipts implied by the stock (change + consumption) must equal the shipments arriving, each
+    # after its own drawn transit time, plus the initial pipeline (one mean shipment in each of the first L weeks)
+    z = ms._draws(net, demand, st, seed)[1]
+    arrive = np.zeros((T + 2 * int(net.link_L.max()) + 2, M))
+    arrive[:int(L.max())] += np.where(np.arange(int(L.max()))[:, None] < L[None, :], d[None, :], 0.0)
+    for t in range(T):
+        go = r["ship"][t] > 0
+        tt = t + np.maximum(1, np.rint(net.link_L[go] + st.lt_cv * net.link_L[go] * z[t, go])).astype(int)
+        np.add.at(arrive, (tt, net.link_m[go]), r["ship"][t, go])
+    gap = np.abs(arrive[:T] - received)
+    flow = pd.DataFrame([dict(shipped=float(r["ship"].sum()), received=float(received.sum()),
+                              arrival_gap=float(gap.max()), arrival_gap_rel=float(gap.sum() / received.sum()),
+                              received_min=float(received.min()), oh_min=float(oh.min()))])
+    for df in (mat, sup, prod, flow):
+        df.insert(0, "q", q)
+    return dict(materials=mat, suppliers=sup, products=prod, flow=flow)
