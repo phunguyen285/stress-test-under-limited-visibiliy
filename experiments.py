@@ -1,8 +1,9 @@
 """Settings shared by the notebooks (stage 1: 3.1; ground truth: 5; Experiment 1: 6), defined once.
 
-The simulation scenario of every network: the calibrated baseline of notebook 4 (service-level safety stock z = 3.5,
-capacity 1.25 -> 1.5), a warm-up of WARMUP weeks, and a disruption in which one supplier loses SEVERITY of its
-capacity. Impacts are lost sales in units of finished product, measured against the undisrupted twin run (same seed).
+The simulation scenario of every network: a safety stock per material, z = 2.33 standard deviations of its requirement
+over its own lead time beyond the demand visibility (mrp_sim.safety_stock, rule "service"), supplier capacity 1.5 x
+its mean load, a warm-up of WARMUP weeks, and a disruption in which one supplier loses SEVERITY of its capacity.
+Impacts are lost sales in units of finished product, measured against the undisrupted twin run (same seed).
 """
 import math
 import time
@@ -13,7 +14,7 @@ import pandas as pd
 
 import mrp_sim as ms
 
-SCEN = ms.Settings(ss_rule="service", z=3.5, cap_factor=1.5)   # notebook 4
+SCEN = ms.Settings(ss_rule="service", z=2.33, cap_factor=1.5)   # SS_m = z sigma_m: per material, from its lead time
 WARMUP = 52              # weeks excluded from every measure; notebook 5 validates it from the fill rate (MSER-5)
 SEVERITY = 1.0           # psi: share of capacity the disrupted supplier loses
 AFTER = 104              # horizon: weeks after the latest disruption end + the longest lead time
@@ -262,6 +263,10 @@ def replication(job):
     net, nid, q = job["net"], job["nid"], job["q"]
     runs_path, base_path = gt_paths(nid, q)
     if os.path.exists(runs_path) and os.path.exists(base_path):
+        b = pd.read_csv(base_path, nrows=1)
+        st = scenario_settings(net)
+        if "z" not in b or b.z.iloc[0] != st.z or b.cap_factor.iloc[0] != st.cap_factor:
+            raise RuntimeError(f"{base_path} was simulated with other settings: delete {GT_DIR} and run again")
         return nid, q, 0.0
     t_ = time.time()
     st = scenario_settings(net)
@@ -269,8 +274,8 @@ def replication(job):
     seed = run_seed(nid, q)
     draws = ms._draws(net, demand, st, seed)
     base = ms.simulate(net, demand, st, None, seed, draws=draws)
-    weekly = pd.DataFrame(dict(network_id=nid, q=q, seed=seed, week=np.arange(st.T), demand=draws[0][:, :st.T].sum(0),
-                               lost=base["LS_t"], FR=base["FR"]))
+    weekly = pd.DataFrame(dict(network_id=nid, q=q, seed=seed, z=st.z, cap_factor=st.cap_factor, week=np.arange(st.T),
+                               demand=draws[0][:, :st.T].sum(0), lost=base["LS_t"], FR=base["FR"]))
     rows = []
     for s in active_suppliers(net):
         for sc in SCENARIOS_L1.itertuples():
