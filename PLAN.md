@@ -33,17 +33,24 @@
 
 ## 4. Design (one experiment for RQ1 and RQ2)
 
+Two references, both scored against the same ground truth:
+
+- **Ground truth**: the answer key, the stress test of the full network (notebook 5).
+- **Benchmark**: what a firm would do without the proposed approach: stress-test only the k observed products
+  (the observed subnetwork), ignore the hidden part, rank its suppliers. The proposed approach must beat it.
+
 For each sample (k, j):
 
-1. **Stage 1.** Generate R = 20 networks from the observed subnetwork (done: notebook 3.1).
-2. **Stage 2.** Run the adaptive simulation–surrogate procedure on the 20 generated networks; it ends with an
-   accepted surrogate.
-3. **RQ1 (a), observed suppliers.** Rank the observed suppliers; compare with the ground truth.
-   Benchmark: the observed subnetwork alone.
+1. **Benchmark.** Simulate every observed supplier in the observed subnetwork; rank them.
+2. **Proposed approach.** Stage 1: the 20 generated networks (done, notebook 3.1). Stage 2: the adaptive
+   simulation–surrogate procedure on them: it simulates part of the suppliers, predicts the rest, and ends with an
+   accepted surrogate. Rank the observed suppliers.
+3. **RQ1 (a), observed suppliers.** Compare both rankings (1 and 2) with the ground truth.
 4. **RQ1 (b), more visibility.** When more products become visible (larger k′ of the same draw j, up to the full
    network), the surrogate predicts the impacts of the newly visible suppliers from their features, without
    simulation; compare with the ground truth (their impacts in the full network).
-5. **RQ2.** Number of simulations the procedure used, against simulating every supplier, at that ranking quality.
+5. **RQ2.** Number of runs the procedure used in step 2, against the number needed to simulate every supplier in the
+   20 generated networks.
 
 Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), never on row order.
 
