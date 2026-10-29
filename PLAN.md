@@ -1,0 +1,75 @@
+# Plan: stress testing under limited visibility
+
+## 1. Definitions
+
+| term | meaning | id |
+|---|---|---|
+| full network | all 86 collected products and their 139 active suppliers | `full` |
+| ground truth | the stress test of the full network (notebook 5) | — |
+| sample (k, j) | the first k products of random draw j of the 86 products (simple random sampling); k = 5, 10, …, 40; j = 0 … 49; for the same j, samples are nested (k = 10 contains k = 5) | `k20_s07` |
+| observed subnetwork | the k products of a sample and their suppliers (the observed suppliers) | `k20_s07_obs` |
+| hidden part | the other 86 − k products and the suppliers that appear only in them (the hidden suppliers) | — |
+| generated networks | R = 20 networks grown from the observed subnetwork to its stopping size P* (stage 1, notebook 3.1) | `k20_s07_r00` … `r19` |
+| scenario level 1 | disruption start week t0 and duration T_d; the supplier loses all its capacity | `T53_D04` |
+| scenario level 2 | scenario level 1 + network + disrupted supplier | (`T53_D04`, `full`, `Murata`) |
+| replication | seed q of a level-2 scenario; the same seed for the undisrupted run, every supplier and every level-1 scenario of a network | q = 0 … 99 |
+| impact | lost sales of the disrupted run − lost sales of the undisrupted run (same seed), in units | `y` |
+
+## 2. Simulation model (notebook 4: tests; `experiments.py`: settings)
+
+- Demand: random weekly orders per product; orders known 4 weeks ahead.
+- Safety stock per material: z = 2.33 × the standard deviation of its requirement over its own lead time.
+- Supplier capacity: 1.5 × its mean load from Antmicro; a backup-only supplier: 1.5 × the load it backs up.
+- Backups: from 2 weeks after the disruption starts, new orders go to the fastest backup that is not slower; the
+  backup serves them from its own capacity, shared with its own orders.
+- Antmicro (focal company): no production capacity limit.
+- Warm-up 52 weeks; one horizon for every scenario.
+
+## 3. Research questions
+
+- **RQ1.** How well does the proposed approach (stage 1 + stage 2) identify critical suppliers under limited
+  visibility k?
+- **RQ2.** How much simulation does the adaptive simulation–surrogate procedure save, at that ranking quality?
+
+## 4. Design (one experiment for RQ1 and RQ2)
+
+For each sample (k, j):
+
+1. **Stage 1.** Generate R = 20 networks from the observed subnetwork (done: notebook 3.1).
+2. **Stage 2.** Run the adaptive simulation–surrogate procedure on the 20 generated networks; it ends with an
+   accepted surrogate.
+3. **RQ1 (a), observed suppliers.** Rank the observed suppliers; compare with the ground truth.
+   Benchmark: the observed subnetwork alone.
+4. **RQ1 (b), more visibility.** When more products become visible (larger k′ of the same draw j, up to the full
+   network), the surrogate predicts the impacts of the newly visible suppliers from their features, without
+   simulation; compare with the ground truth (their impacts in the full network).
+5. **RQ2.** Number of simulations the procedure used, against simulating every supplier, at that ranking quality.
+
+Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), never on row order.
+
+## 5. Steps
+
+| step | what | who | status |
+|---|---|---|---|
+| 1 | Ground truth, one replication: check | user runs notebook 5 (`REPLICATIONS = [0]`, about 20 min) | done: 11 of 11 pass |
+| 1b | Verification from the ground-truth data (no simulation) | user runs notebook 5.1 after notebook 5 (about a minute) | — |
+| 2 | Ground truth, 100 replications (90 level-1 scenarios × 139 suppliers × 100 seeds) | user runs notebook 5 (`REPLICATIONS = None`, about 1.5–2 h), pushes | — |
+| 3 | Review the ground truth: all checks, which level-1 scenarios change the ranking | together | — |
+| 4 | Choose the level-1 scenarios of the experiment | user | — |
+| 5 | Restore the surrogate procedure (`surrogate.py`, from the git history) and write notebook 6: plan table of every run before simulating, ids and seeds from `experiments.py`, `SAMPLE_IDS` to run in two parts | Claude, tested before pushing | — |
+| 6 | Part 1: samples j = 0 … 29; check the mapping and the results | user runs, together review | — |
+| 7 | Part 2: samples j = 30 … 49; final results | user runs | — |
+| 8 | Paper: results for RQ1 and RQ2 | together | — |
+
+## 6. Checks of every run (notebook 6)
+
+- every planned run exists exactly once (no missing, extra or duplicate rows);
+- every seed equals the seed computed from its ids;
+- the same level-1 ids, model label and settings as the ground truth; every observed supplier is in the ground truth;
+- the generated networks are those of the stage-1 data (notebook 3.1);
+- random runs simulated again from their ids alone are identical.
+
+## 7. Open decisions
+
+1. Level-1 scenarios of the experiment: all 90 (mapped to replications) or a subset (after step 3).
+2. Ground truth for newly visible suppliers (step 4 of the design): their impact in the full network (to confirm).
