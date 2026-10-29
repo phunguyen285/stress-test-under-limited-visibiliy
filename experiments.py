@@ -436,3 +436,220 @@ def trace_replication(job):
         df["model"] = SIM_MODEL
         _write_gz(df, paths[key])
     return nid, q
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# the experiment (notebook 6): for each sample, the benchmark and the proposed approach, scored against the ground truth
+#   networks     k20_s07_obs (observed subnetwork: the benchmark), k20_s07_r00 .. r19 (generated networks, stage 1),
+#                full (the full network, ground truth)
+#   replication  q of a network: seed run_seed(network_id, q) and level-1 scenario scenario_of(network_id, q), the same
+#                for the undisrupted run and every supplier of the network (common random numbers)
+#   scenario     each network has a fixed random order of the level-1 scenarios in blocks: q = 0 .. S-1 covers every
+#                scenario once, q = S .. 2S-1 again, ...; an item simulated a few times draws its scenarios at random
+#                from the set; the benchmark (S x EXP_PER_SCENARIO runs per supplier) covers each exactly that often
+# Every simulated run is written with these ids (EXP_DIR/<sample_id>.runs.csv.gz) and can be simulated again from them
+# alone (rerun_experiment), for the verification.
+# ----------------------------------------------------------------------------------------------------------------
+EXP_SCENARIOS = tuple(SCENARIOS_L1.scenario_l1)   # level-1 scenarios of the experiment (to be chosen after notebook 5)
+EXP_PER_SCENARIO = 2                    # benchmark: runs per supplier and level-1 scenario
+EXP_TOP_SHARE = 0.2                     # the procedure focuses on the top 20% of the observed suppliers
+EXP_DIR = "data/generated/experiment"   # <sample_id>.{runs,scores,items,new}.csv.gz per sample (not pushed)
+EXP_OUT = "report/experiment"           # results of notebook 6 (pushed)
+
+
+def observed_network_id(sid):
+    return f"{sid}_obs"
+
+
+def parse_network_id(nid):
+    """'full' -> (None, None, None); 'k20_s07_obs' -> (20, 7, 'obs'); 'k20_s07_r13' -> (20, 7, 13)."""
+    if nid == GT_NETWORK:
+        return None, None, None
+    k, j, part = nid.split("_")
+    return int(k[1:]), int(j[1:]), part if part == "obs" else int(part[1:])
+
+
+def scenario_of(nid, q, scenarios=EXP_SCENARIOS):
+    """Level-1 scenario of replication q of network nid: block q // S is a random order of the S scenarios, seeded by
+    (network, block), so every block of S replications covers each scenario once."""
+    S = len(scenarios)
+    b, r = divmod(int(q), S)
+    perm = np.random.default_rng(_seed(5, int.from_bytes(nid.encode(), "big"), b)).permutation(S)
+    return scenarios[perm[r]]
+
+
+def experiment_networks(slots, links, k, j, P_star):
+    """The netgen networks of a sample by network id: the observed subnetwork and the R generated networks (read from
+    the stage-1 data, or rebuilt from their seeds when the files are missing)."""
+    import os
+    import netgen as ng
+    sid = sample_id(k, j)
+    obs, _ = ng.build_network(slots, links, sample_products(slots, k, j))
+    if os.path.exists(f"{stage1_prefix(sid)}.slots.csv.gz"):
+        gen = load_stage1(sid)
+    else:
+        gen = rebuild_networks(slots, links, k, j, P_star)
+    return obs, gen
+
+
+class ExpOracle:
+    """Impact of disrupting supplier s of network g in replication j = q (surrogate.Budget calls it), with the seed and
+    the level-1 scenario of (network, q). Every run is recorded with its ids in rows."""
+
+    def __init__(self, sid, nids, nets, scenarios=EXP_SCENARIOS):
+        self.sid, self.nids, self.nets, self.scenarios = sid, list(nids), list(nets), tuple(scenarios)
+        self.dem = [ms.Demand.equal(n.shape[0]) for n in self.nets]
+        self.st = [scenario_settings(n) for n in self.nets]
+        self.sc = SCENARIOS_L1.set_index("scenario_l1")
+        self._base = {}
+        self.rows = []
+
+    def __call__(self, g, s, j):
+        nid, net, dem, st = self.nids[g], self.nets[g], self.dem[g], self.st[g]
+        q = int(j)
+        seed = run_seed(nid, q)
+        l1 = scenario_of(nid, q, self.scenarios)
+        t0, td = int(self.sc.loc[l1, "t0"]), int(self.sc.loc[l1, "duration"])
+        draws = ms._draws(net, dem, st, seed)
+        if (g, q) not in self._base:
+            self._base[(g, q)] = ms.simulate(net, dem, st, None, seed, draws=draws)["LS"]
+        LS = ms.simulate(net, dem, st, ms.Disruption(int(s), t0, td, SEVERITY), seed, draws=draws)["LS"]
+        y = LS - self._base[(g, q)]
+        self.rows.append(dict(sample_id=self.sid, network_id=nid, supplier=net.suppliers[int(s)], scenario_l1=l1, t0=t0,
+                              duration=td, q=q, seed=seed, LS0=self._base[(g, q)], LS=LS, y=y))
+        return y
+
+
+def procedure_items(nets_ng, observed):
+    """Items of the procedure: every active supplier of every generated network, with its percentile features within
+    its network. Returns (mrp networks, items table: g, s, name, observed, network_id; feature matrix X)."""
+    import netgen as ng
+    import surrogate as sg
+    mnets, rows, Xs = [], [], []
+    obs = set(observed)
+    for g, (nid, gn) in enumerate(nets_ng.items()):
+        mnet = ng.to_mrp(gn)[0]
+        sup = active_suppliers(mnet)
+        F = sg.supplier_features(mnet, ms.Demand.equal(mnet.shape[0]), scenario_settings(mnet), sup)
+        mnets.append(mnet)
+        Xs.append(sg.percentiles(F))
+        rows.append(pd.DataFrame(dict(g=g, s=sup, name=F.supplier.to_numpy(), network_id=nid,
+                                      observed=[n in obs for n in F.supplier])))
+    return mnets, pd.concat(rows, ignore_index=True), np.vstack(Xs)
+
+
+def _benchmark_runs(sid, nid, net, names, scenarios, per_scenario):
+    """Benchmark: every named supplier of the observed subnetwork, replications q = 0 .. S x per_scenario - 1."""
+    st, dem = scenario_settings(net), ms.Demand.equal(net.shape[0])
+    sc = SCENARIOS_L1.set_index("scenario_l1")
+    idx = {s: i for i, s in enumerate(net.suppliers)}
+    rows = []
+    for q in range(len(scenarios) * per_scenario):
+        seed = run_seed(nid, q)
+        l1 = scenario_of(nid, q, scenarios)
+        t0, td = int(sc.loc[l1, "t0"]), int(sc.loc[l1, "duration"])
+        draws = ms._draws(net, dem, st, seed)
+        LS0 = ms.simulate(net, dem, st, None, seed, draws=draws)["LS"]
+        for name in names:
+            LS = ms.simulate(net, dem, st, ms.Disruption(idx[name], t0, td, SEVERITY), seed, draws=draws)["LS"]
+            rows.append(dict(sample_id=sid, network_id=nid, supplier=name, scenario_l1=l1, t0=t0, duration=td, q=q,
+                             seed=seed, LS0=LS0, LS=LS, y=LS - LS0, phase="benchmark"))
+    return rows
+
+
+def exp_paths(sid):
+    return {k: f"{EXP_DIR}/{sid}.{k}.csv.gz" for k in ("runs", "scores", "items", "new")}
+
+
+def experiment_sample(job):
+    """The experiment for one sample (picklable), unless its files exist. job: dict(slots, links, k, j, P_star,
+    samples: samples.csv as a DataFrame (for the larger samples of the same draw), scenarios, per_scenario).
+      1. benchmark: every observed active supplier of the observed subnetwork, S x per_scenario replications;
+      2. the procedure (surrogate.run_procedure) on the R generated networks, with the same number of replications as
+         the benchmark (budget B); M = the top EXP_TOP_SHARE of the observed suppliers;
+      3. newly visible suppliers: for every larger sample k' of the same draw j and for the full network, the frozen
+         surrogate predicts the suppliers observed there but not here, from their features (generated networks of
+         (k', j); the full network itself), without simulation.
+    Writes EXP_DIR/<sample_id>.{runs,scores,items,new}.csv.gz. Returns (sample_id, seconds)."""
+    import os
+    import netgen as ng
+    import surrogate as sg
+    k, j = job["k"], job["j"]
+    scen, per = tuple(job.get("scenarios", EXP_SCENARIOS)), job.get("per_scenario", EXP_PER_SCENARIO)
+    sid = sample_id(k, j)
+    paths = exp_paths(sid)
+    if all(os.path.exists(p) for p in paths.values()):
+        return sid, 0.0
+    t_ = time.time()
+    slots, links = job["slots"], job["links"]
+    obs_ng, gen_ng = experiment_networks(slots, links, k, j, job["P_star"])
+    observed = sorted(obs_ng.active_all)
+    obs_mrp = ng.to_mrp(obs_ng)[0]
+    # 1. benchmark
+    rows = _benchmark_runs(sid, observed_network_id(sid), obs_mrp, observed, scen, per)
+    bench = pd.DataFrame(rows).groupby("supplier").y.agg(["mean", "size"])
+    # 2. the procedure
+    mnets, items, X = procedure_items(gen_ng, observed)
+    B = len(observed) * len(scen) * per
+    oracle = ExpOracle(sid, list(gen_ng), mnets, scen)
+    cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))))
+    res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j))
+    budget_phase = {(oracle.nids[g], mnets[g].suppliers[s], q): ph
+                    for (g, s, q), ph in res.get("phase_of", {}).items()}
+    proc_rows = pd.DataFrame(oracle.rows)
+    proc_rows["phase"] = [budget_phase.get((r.network_id, r.supplier, r.q), "") for r in proc_rows.itertuples()]
+    runs = pd.concat([pd.DataFrame(rows), proc_rows], ignore_index=True)
+    runs.insert(0, "model", SIM_MODEL)
+    scores = pd.DataFrame(dict(supplier=observed)).assign(
+        benchmark=bench["mean"].reindex(observed).to_numpy(), benchmark_runs=bench["size"].reindex(observed).to_numpy(),
+        procedure=res["scores"].reindex(observed).to_numpy())
+    scores.insert(0, "sample_id", sid)
+    scores.insert(1, "k", k)
+    scores.insert(2, "j", j)
+    scores["procedure_runs_total"] = res["used"]
+    scores["full_simulation_runs"] = len(items) * len(scen) * per
+    it = res["items"].drop(columns=["g", "s"]).assign(sample_id=sid)
+    # 3. newly visible suppliers
+    S_ = job["samples"]
+    new_rows = []
+    targets = [(int(r_.k), r_.sample_id) for r_ in S_[(S_.j == j) & (S_.k > k)].itertuples()] + [(None, GT_NETWORK)]
+    for k2, sid2 in targets:
+        if sid2 == GT_NETWORK:
+            full_ng, _ = ng.build_network(slots, links, sorted(slots["product"].unique()))
+            vis = sorted(full_ng.active_all)
+            nets2 = {GT_NETWORK: full_ng}
+        else:
+            obs2, nets2 = experiment_networks(slots, links, k2, j, int(S_.set_index("sample_id").loc[sid2, "P_star"]))
+            vis = sorted(obs2.active_all)
+        new = sorted(set(vis) - set(observed))
+        if not new:
+            continue
+        _, it2, X2 = procedure_items(nets2, new)
+        pr = sg.predict_frozen(res["frozen"], X2, cfg).assign(name=it2.name.to_numpy(), observed=it2.observed.to_numpy())
+        pr = pr[pr.observed].groupby("name").agg(pred=("pred", "mean"), accepted=("accepted", "mean"))
+        new_rows.append(pr.reset_index().rename(columns={"name": "supplier"}).assign(
+            sample_id=sid, k=k, j=j, k_prime=k2 if k2 is not None else len(slots["product"].unique()), target=sid2))
+    new_df = pd.concat(new_rows, ignore_index=True) if new_rows else pd.DataFrame(
+        columns=["supplier", "pred", "accepted", "sample_id", "k", "j", "k_prime", "target"])
+    os.makedirs(EXP_DIR, exist_ok=True)
+    for key, df in (("runs", runs), ("scores", scores), ("items", it), ("new", new_df)):
+        _write_gz(df, paths[key])
+    return sid, time.time() - t_
+
+
+def rerun_experiment(slots, links, samples, row, scenarios=EXP_SCENARIOS):
+    """One run of the experiment again from its ids alone (network_id, supplier, q): its impact y. The scenario and the
+    seed are derived from the ids, not read from the row (for the verification)."""
+    import netgen as ng
+    nid = row["network_id"]
+    k, j, part = parse_network_id(nid)
+    P_star = int(samples.set_index("sample_id").loc[sample_id(k, j), "P_star"])
+    obs, gen = experiment_networks(slots, links, k, j, P_star)
+    net = ng.to_mrp(obs if part == "obs" else gen[nid])[0]
+    q = int(row["q"])
+    l1 = scenario_of(nid, q, scenarios)
+    sc = SCENARIOS_L1.set_index("scenario_l1").loc[l1]
+    st, dem = scenario_settings(net), ms.Demand.equal(net.shape[0])
+    m, _, _ = ms.paired(net, dem, st, ms.Disruption(net.suppliers.index(row["supplier"]), int(sc.t0), int(sc.duration),
+                                                    SEVERITY), run_seed(nid, q))
+    return m["y"]
