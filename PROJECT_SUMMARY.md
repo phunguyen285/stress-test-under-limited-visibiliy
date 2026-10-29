@@ -18,7 +18,7 @@ Research questions of the paper:
 
 - **RQ1** How reliably can critical suppliers be identified under limited visibility, and when does stochastic network
   generation improve this identification?
-- **RQ2** How much can adaptive simulation and surrogate prediction reduce the computational effort at a given accuracy?
+- ~~RQ2~~ (adaptive simulation and surrogate prediction) **dropped**: the paper focuses on limited visibility (RQ1).
 
 ## 2. What was built
 
@@ -28,8 +28,7 @@ Research questions of the paper:
 | MRP simulation | `mrp_sim.py`, notebook 4 | weekly MRP with demand, safety stock, capacity allocation, backups; paired disrupted/undisrupted runs (common random numbers); 0.08 s per run |
 | Network generator | `netgen.py`, notebook 3.1 | grows the observed subnetwork product by product (material reuse, supplier choice, backups, lead times, quantities); $R$ networks per sample; stopping rule (Δ(P) ≤ U(P)); drift diagnostic |
 | Stage-1 data | notebook 3.1 Q4 → `data/generated/stage1/` | 400 samples (50 per k = 5, 10, 15, 20, 25, 30, 35, 40), the generator fitted on each, 8,000 networks at P*; ids and seeds per sample/network; regenerated and checked identical |
-| Simulation–surrogate procedure | `surrogate.py` | clustering, initial sample, training rounds, replication allocation (eq. allocation), acceptance (width + novelty), conformal calibration, audit |
-| Experiments | `experiments.py`, notebooks 5–7 | reference impacts (100 replications per supplier); Experiment 1 (visibility); Experiment 2 (budget) |
+| Ground truth and Experiment 1 | `experiments.py`, notebooks 5–6 | ground truth: 90 level-1 scenarios × 139 suppliers × 100 replications, validated (notebook 5); Experiment 1 (visibility, notebook 6, to be written) |
 
 ## 3. What was explored, what failed, what was fixed
 
@@ -220,11 +219,9 @@ proceedings as a first step).
 | 1, 2 | data | collect the bills of materials, suppliers, backups, lead times and prices (GitHub and Mouser APIs) → `data/` |
 | 3.0 | data | data appendix: every table and number about the collected network |
 | **3.1** | **stage 1** | network generation (simple random samples only): §1 stopping rule and **the stage-1 data**, §2 evaluation of the stopping rule (`tab_gen_stage1`, `fig_gen_match`), §3 validation of the generator (`tab_gen_validation`) |
-| 4 | stage 2 | tests of the MRP simulation, baseline calibration |
-| 5 | stage 2 | reference impacts of every supplier (100 replications) |
-| 6 (`6_experiment1_visibility`) | stage 2 | Experiment 1: ranking the visible suppliers (still grows to the true size; to be moved onto the stage-1 data) |
-| 7 (`7_experiment2_budget`) | stage 2 | Experiment 2: simulation budget, uniform / adaptive / surrogate |
-| `6_experiment1`, `7_experiment2` | stage 2 | a second version of Experiments 1 and 2 from another session; one pair is to be kept |
+| 4 | stage 2 | tests of the MRP simulation (small networks, results known by hand) |
+| 5 | stage 2 | the ground truth: scenarios, simulation of the full network, validation |
+| 6 | stage 2 | Experiment 1 on the stage-1 data (to be written) |
 
 ### Stage-1 data: generated once, then everything is computed from it
 
@@ -245,9 +242,9 @@ the networks from these files (`ex.load_stage1`) and records every run with `sam
 
 ### Running
 
-Run order 1 → 2 → 3.0 → 3.1 → 4 → 5 → 6 → 7 (see `README.md`). Settings shared by the experiments live in
+Run order 1 → 2 → 3.0 → 3.1 → 4 → 5 → 6 (see `README.md`). Settings shared by the experiments live in
 `experiments.py` (`REUSE_FIT`, `STOP_*`, `GEN_*`, `TOP_SHARES`, the bookkeeping ids and seeds); every notebook uses
 fixed seeds and writes its tables, figures and `\…` number macros to `report/`. Runtimes on 4 cores: notebook 3.1
 ≈ 1 h on 20 CPUs with `RUN_GENERATION = True` (including the regeneration check and the validation), about a
-minute with `RUN_GENERATION = False` (analysis only, from the saved files), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20
-min.
+minute with `RUN_GENERATION = False` (analysis only, from the saved files), notebook 5 ≈ 1.5 h on 20 CPUs
+(100 replications × 12,510 level-2 scenarios).
