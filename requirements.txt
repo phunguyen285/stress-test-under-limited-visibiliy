@@ -1,4 +1,4 @@
-# Notebooks, run in this order: 1, 2, 3, 3.1, 4, 5, 6, 7 (see README.md)
+# Notebooks, run in this order: 1, 2, 3.0, 3.1, 4, 5, 5.1, 6.0, 6, 6.1 (see README.md)
 # Python >= 3.9. Tested with Python 3.13 and the versions in brackets.
 # Also needed outside pip: git (notebook 1 clones the Antmicro repositories).
 

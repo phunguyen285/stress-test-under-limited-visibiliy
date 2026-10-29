@@ -33,17 +33,35 @@
 
 ## 4. Design (one experiment for RQ1 and RQ2)
 
+Two references, both scored against the same ground truth:
+
+- **Ground truth**: the answer key, the stress test of the full network (notebook 5).
+- **Benchmark**: what a firm would do without the proposed approach: stress-test only the k observed products
+  (the observed subnetwork), ignore the hidden part, rank its suppliers. The proposed approach must beat it.
+
 For each sample (k, j):
 
-1. **Stage 1.** Generate R = 20 networks from the observed subnetwork (done: notebook 3.1).
-2. **Stage 2.** Run the adaptive simulation–surrogate procedure on the 20 generated networks; it ends with an
-   accepted surrogate.
-3. **RQ1 (a), observed suppliers.** Rank the observed suppliers; compare with the ground truth.
-   Benchmark: the observed subnetwork alone.
+1. **Benchmark.** Simulate every observed supplier in the observed subnetwork; rank them.
+2. **Proposed approach.** Stage 1: the 20 generated networks (done, notebook 3.1). Stage 2: the adaptive
+   simulation–surrogate procedure on them, applied in full (restored from `surrogate.py`):
+   1. items: every active supplier in every generated network (observed suppliers are ranked; the others are
+      training data); 9 structural features per item, no simulation; groups of similar items;
+   2. initial set: a random sample of each group, simulated with a few seeds;
+   3. training rounds: fit the surrogate (mean and interval of the impact from the features); add the items with a
+      wide interval, near the top-set boundary or unlike those simulated; add seeds where the noise matters;
+   4. acceptance: an item with a narrow interval is predicted, not simulated;
+   5. calibration: a random sample of accepted items is simulated; the intervals are calibrated (conformal);
+   6. rejected observed items are simulated;
+   7. ranking: an observed supplier's score is its mean over the 20 networks (simulated mean or prediction);
+   8. audit: a random sample of predicted items is simulated after the ranking is frozen.
+
+   Output: the ranking of the observed suppliers and the accepted surrogate, used in RQ1 (a), RQ1 (b) and RQ2.
+3. **RQ1 (a), observed suppliers.** Compare both rankings (1 and 2) with the ground truth.
 4. **RQ1 (b), more visibility.** When more products become visible (larger k′ of the same draw j, up to the full
    network), the surrogate predicts the impacts of the newly visible suppliers from their features, without
    simulation; compare with the ground truth (their impacts in the full network).
-5. **RQ2.** Number of simulations the procedure used, against simulating every supplier, at that ranking quality.
+5. **RQ2.** Number of runs the procedure used in step 2, against the number needed to simulate every supplier in the
+   20 generated networks.
 
 Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), never on row order.
 
@@ -57,6 +75,7 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 | 3 | Review the ground truth: all checks, which level-1 scenarios change the ranking | together | — |
 | 4 | Choose the level-1 scenarios of the experiment | user | — |
 | 5 | Restore the surrogate procedure (`surrogate.py`, from the git history) and write notebook 6: plan table of every run before simulating, ids and seeds from `experiments.py`, `SAMPLE_IDS` to run in two parts | Claude, tested before pushing | — |
+| 5b | Choose τ on development samples (j = 50–54, all k; never reported): largest τ with audit coverage ≥ 90% and top-20% precision not significantly lower than the strictest τ; set `EXP_TAU` | user runs notebook 6.0 (after step 4); Claude sets `EXP_TAU` | — |
 | 6 | Part 1: samples j = 0 … 29; check the mapping and the results | user runs, together review | — |
 | 7 | Part 2: samples j = 30 … 49; final results | user runs | — |
 | 8 | Paper: results for RQ1 and RQ2 | together | — |
@@ -69,7 +88,13 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 - the generated networks are those of the stage-1 data (notebook 3.1);
 - random runs simulated again from their ids alone are identical.
 
-## 7. Open decisions
+## 7. Decisions
+
+- Sample sizes in stage 2: all 8 (k = 5, 10, …, 40), 50 samples each, run in two parts (j = 0–29, j = 30–49).
+  Reason (stage 1): the generated networks help at every k, but the generator is valid from k = 20 (nodes) and
+  k = 30 (nodes and edges); all k show whether the ranking follows the same thresholds.
+
+## 8. Open decisions
 
 1. Level-1 scenarios of the experiment: all 90 (mapped to replications) or a subset (after step 3).
 2. Ground truth for newly visible suppliers (step 4 of the design): their impact in the full network (to confirm).
