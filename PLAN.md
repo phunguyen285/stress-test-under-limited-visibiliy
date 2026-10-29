@@ -87,7 +87,13 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 - the generated networks are those of the stage-1 data (notebook 3.1);
 - random runs simulated again from their ids alone are identical.
 
-## 7. Open decisions
+## 7. Decisions
+
+- Sample sizes in stage 2: all 8 (k = 5, 10, …, 40), 50 samples each, run in two parts (j = 0–29, j = 30–49).
+  Reason (stage 1): the generated networks help at every k, but the generator is valid from k = 20 (nodes) and
+  k = 30 (nodes and edges); all k show whether the ranking follows the same thresholds.
+
+## 8. Open decisions
 
 1. Level-1 scenarios of the experiment: all 90 (mapped to replications) or a subset (after step 3).
 2. Ground truth for newly visible suppliers (step 4 of the design): their impact in the full network (to confirm).
