@@ -67,7 +67,9 @@ pip install -r requirements.txt
 nproc                                          # 56
 ```
 
-Bucket with versioning (once; the name must be unique worldwide):
+Bucket with versioning (once; the name must be unique worldwide). The VM's default service account has no storage
+rights in a new project, so first log the VM in as yourself (the project owner): `gcloud auth login
+--no-launch-browser`, open the link, sign in, paste the code back.
 
 ```bash
 BUCKET=gs://stress-test-phu-data
