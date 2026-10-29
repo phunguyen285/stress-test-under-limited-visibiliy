@@ -40,12 +40,18 @@ samples, fits the generator on each, applies the stopping rule and writes `data/
 
 | file | one row per | content |
 |---|---|---|
-| `samples.csv` | sample (100) | `sample_id`, k, j, seed, visible products, visible suppliers, stopping size `P_star` |
+| `samples.csv` | sample (400) | `sample_id`, k, j, seed, visible products, visible suppliers, stopping size `P_star` |
 | `params.csv` | (sample, category) | the generator's fitted parameters |
-| `networks.csv` | generated network (2,000) | `network_id`, `sample_id`, r, seed and the network's statistics |
+| `networks.csv` | generated network (8,000) | `network_id`, `sample_id`, r, seed and the network's statistics |
 | `<sample_id>.slots.csv.gz` | (network, product, material) | products in order, observed or generated, their materials and quantities |
 | `<sample_id>.links.csv.gz` | (network, material, supplier) | materials in order with their category, admissible suppliers (rank 0 active), lead times, prices |
 | `<sample_id>.suppliers.csv.gz` | (network, supplier) | suppliers in order, observed or generated, their categories |
+
+**Generation or analysis only.** `RUN_GENERATION` in the first code cell of notebook 3.1: `True` generates the
+stage-1 networks, checks every one and grows them to the full size (about 1 h on 20 CPUs); `False` (default) runs the
+analysis only, from the saved files of the last generation run (`samples.csv`; `report/generation/stop_curves.csv`,
+`stage1_verify.csv`, `stage1_match.csv`, `validation_stats.csv`), in about a minute and without the network files.
+Set it to `True` after any change to the generator, the stopping rule or the samples.
 
 `ex.load_stage1(sample_id)` reads a sample's networks back exactly (after a local run of notebook 3.1) (`netgen.read_network_tables`; floats are written
 with 17 digits and read back bit for bit). The notebook checks reproducibility twice: every network read back from

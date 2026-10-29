@@ -36,10 +36,10 @@
     \quad Generated networks & 4.3 & 2.7 & 2.1 & 1.5 & 1.4 & 1.6 & 1.5 & 1.5 \\
     \addlinespace
     Samples with smaller mean error, generated networks & 50/50 & 50/50 & 50/50 & 50/50 & 50/50 & 49/50 & 50/50 & 39/50 \\
-    Sign test, $p$ & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ \\
+    Mean gain [95\% CI], percentile points & \makecell[r]{5.8\\[5.2, 6.4]} & \makecell[r]{4.7\\[4.2, 5.2]} & \makecell[r]{4.2\\[3.8, 4.6]} & \makecell[r]{3.3\\[2.9, 3.6]} & \makecell[r]{2.7\\[2.4, 3.1]} & \makecell[r]{2.1\\[1.8, 2.4]} & \makecell[r]{1.5\\[1.2, 1.7]} & \makecell[r]{0.9\\[0.6, 1.2]} \\
     \bottomrule
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} 50 samples per $k$ by simple random sampling, $R=20$ generated networks per sample. Observed suppliers: all suppliers of the observed products, active or backup. $e_s$: largest absolute difference over the six features between an estimate and the ground truth. Mean over the samples unless stated.
+  \textit{Notes.} 50 samples per $k$ by simple random sampling, $R=20$ generated networks per sample. Observed suppliers: all suppliers of the observed products, active or backup. $e_s$: largest absolute difference over the six features between an estimate and the ground truth. Mean gain: mean over the samples of the observed-subnetwork error minus the generated-networks error, with its 95\% confidence interval. Mean over the samples unless stated.
 \end{table}
