@@ -715,3 +715,33 @@ def dev_sample(job):
     _write_gz(pd.DataFrame(oracle.rows).assign(model=SIM_MODEL), paths["runs"])
     _write_gz(pd.DataFrame(rows), paths["tau"])
     return sid, time.time() - t_
+
+
+def network_of_run(slots, links, samples, nid):
+    """The netgen network of a run's network id: 'full', 'k20_s07_obs' or 'k20_s07_r13' (stage-1 files, or rebuilt
+    from the ids when they are missing). samples: samples.csv (or samples_dev.csv) as a DataFrame."""
+    import netgen as ng
+    if nid == GT_NETWORK:
+        return ng.build_network(slots, links, sorted(slots["product"].unique()))[0]
+    k, j, part = parse_network_id(nid)
+    P_star = int(samples.set_index("sample_id").loc[sample_id(k, j), "P_star"])
+    obs, gen = experiment_networks(slots, links, k, j, P_star)
+    return obs if part == "obs" else gen[nid]
+
+
+def trace_run(slots, links, samples, row, scenarios=EXP_SCENARIOS):
+    """One stored run simulated again from its ids, week by week (notebook 6.1). row: network_id, supplier, q and, for
+    the full network, scenario_l1 (the ground truth runs every level-1 scenario for every q). For any other network
+    the scenario and the seed are derived from (network, q). Returns dict(net: mrp_sim network, settings, disruption,
+    scenario_l1, seed, measures, base and disrupted traces)."""
+    import netgen as ng
+    nid, q = row["network_id"], int(row["q"])
+    net = ng.to_mrp(network_of_run(slots, links, samples, nid))[0]
+    l1 = row["scenario_l1"] if nid == GT_NETWORK else scenario_of(nid, q, scenarios)
+    sc = SCENARIOS_L1.set_index("scenario_l1").loc[l1]
+    st, dem = scenario_settings(net), ms.Demand.equal(net.shape[0])
+    seed = run_seed(nid, q)
+    dis = ms.Disruption(net.suppliers.index(row["supplier"]), int(sc.t0), int(sc.duration), SEVERITY)
+    m, base, d = ms.paired(net, dem, st, dis, seed, trace=True)
+    return dict(net=net, settings=st, demand=dem, disruption=dis, scenario_l1=l1, seed=seed, measures=m, base=base,
+                disrupted=d)
