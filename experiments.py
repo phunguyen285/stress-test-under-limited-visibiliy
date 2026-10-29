@@ -300,3 +300,71 @@ def mser(series, batch=5):
     b = np.asarray(series[:n * batch]).reshape(n, batch).mean(1)
     crit = np.array([((b[k:] - b[k:].mean()) ** 2).sum() / (n - k) ** 2 for k in range(n // 2 + 1)])
     return int(np.argmin(crit)) * batch
+
+
+def baseline_detail(job):
+    """The undisrupted run of replication q in detail (picklable), after the warm-up, for the validation of the model.
+    job: dict(net, nid, q). Returns dict of DataFrames:
+      materials  per material: mean requirement d, safety stock SS, lead time L, mean on-hand / SS, smallest on-hand,
+                 share of weeks the material is short (stock before production < requirement), orders / consumption,
+                 bullwhip (CV of orders / CV of requirements), mean backlog at the supplier (weeks of d)
+      suppliers  per supplier (active capacity pool): capacity, mean shipped, utilisation = shipped / capacity, share of
+                 weeks at capacity, mean backlog (weeks of load)
+      products   per product: fill rate (sold / due)
+      flow       per run: conservation of material: the receipts implied by the stock against the shipments
+                 arriving after their drawn transit times (largest gap, in units)."""
+    net, nid, q = job["net"], job["nid"], job["q"]
+    st = scenario_settings(net)
+    demand = ms.Demand.equal(net.shape[0])
+    seed = run_seed(nid, q)
+    r = ms.simulate(net, demand, st, None, seed, trace=True)
+    P, M, S, K = net.shape
+    W, T = st.warmup, st.T
+    d = net.qT @ demand.mean()
+    SS = ms.safety_stock(net, demand, st, d)
+    L = net.link_L[net.active_link]
+    cons = np.asarray(net.qT @ r["Y"]).T                          # T x M: consumed in production
+    need = np.asarray(net.qT @ r["due"]).T                        # T x M: required by the demand due
+    oh = r["oh"]                                                  # T x M: on hand at the end of the week
+    before = oh + cons                                            # on hand before production (after receipts)
+    received = np.diff(np.vstack([SS, oh]), axis=0) + cons        # receipts: stock change + consumption
+    backlog_m = np.zeros((T, M))
+    np.add.at(backlog_m.T, net.link_m, r["backlog"].T)
+    sl = slice(W, T)
+    cv = lambda x: x.std(0) / np.maximum(x.mean(0), 1e-12)        # noqa: E731
+    mat = pd.DataFrame(dict(
+        material=net.materials, supplier=[net.suppliers[s] for s in net.link_s[net.active_link]], d=d, SS=SS, L=L,
+        oh_over_SS=oh[sl].mean(0) / np.maximum(SS, 1e-12), oh_min=oh[sl].min(0),
+        short_weeks=(before[sl] < need[sl] - 1e-9).mean(0),
+        orders_over_consumption=r["order"][sl].sum(0) / np.maximum(cons[sl].sum(0), 1e-12),
+        bullwhip=cv(r["order"][sl]) / np.maximum(cv(need[sl]), 1e-12),
+        backlog_weeks=backlog_m[sl].mean(0) / np.maximum(d, 1e-12)))
+    cap = ms.capacities(net, d, st.cap_factor)[:S]
+    ship_s = np.zeros((T, S))
+    act = net.link_pool < S
+    np.add.at(ship_s.T, net.link_pool[act], r["ship"][:, act].T)
+    back_s = np.zeros((T, S))
+    np.add.at(back_s.T, net.link_pool[act], r["backlog"][:, act].T)
+    load = cap / st.cap_factor
+    sup = pd.DataFrame(dict(supplier=net.suppliers, capacity=cap, load=load, shipped=ship_s[sl].mean(0),
+                            utilisation=ship_s[sl].mean(0) / np.maximum(cap, 1e-12),
+                            at_capacity=(ship_s[sl] >= cap - 1e-6).mean(0),
+                            backlog_weeks=back_s[sl].mean(0) / np.maximum(load, 1e-12)))
+    sup = sup[sup.capacity > 0]
+    prod = pd.DataFrame(dict(product=net.products, FR=r["Y"][:, sl].sum(1) / np.maximum(r["due"][:, sl].sum(1), 1e-12)))
+    # conservation: the receipts implied by the stock (change + consumption) must equal the shipments arriving, each
+    # after its own drawn transit time, plus the initial pipeline (one mean shipment in each of the first L weeks)
+    z = ms._draws(net, demand, st, seed)[1]
+    arrive = np.zeros((T + 2 * int(net.link_L.max()) + 2, M))
+    arrive[:int(L.max())] += np.where(np.arange(int(L.max()))[:, None] < L[None, :], d[None, :], 0.0)
+    for t in range(T):
+        go = r["ship"][t] > 0
+        tt = t + np.maximum(1, np.rint(net.link_L[go] + st.lt_cv * net.link_L[go] * z[t, go])).astype(int)
+        np.add.at(arrive, (tt, net.link_m[go]), r["ship"][t, go])
+    gap = np.abs(arrive[:T] - received)
+    flow = pd.DataFrame([dict(shipped=float(r["ship"].sum()), received=float(received.sum()),
+                              arrival_gap=float(gap.max()), arrival_gap_rel=float(gap.sum() / received.sum()),
+                              received_min=float(received.min()), oh_min=float(oh.min()))])
+    for df in (mat, sup, prod, flow):
+        df.insert(0, "q", q)
+    return dict(materials=mat, suppliers=sup, products=prod, flow=flow)
