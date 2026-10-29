@@ -56,13 +56,13 @@ run 6_experiment.ipynb
 push "Run notebook 6 on the VM: part 1 (j = 0-29)"
 upload || fail "upload of part 1"
 
-step "experiment: part 2 (j = 30-49)"
-sed -i 's/DRAWS = range(0, 30)/DRAWS = range(30, 50)/' 6_experiment.ipynb
+step "experiment: part 2 (j = 30-49 simulated; results over all j = 0-49)"
+sed -i 's/DRAWS = range(0, 30)/DRAWS = range(0, 50)/' 6_experiment.ipynb   # simulates j = 30-49 only (the rest is on disk); tables over all 400 samples
 grep -o '"DRAWS = range([^)]*)' 6_experiment.ipynb
 run 6_experiment.ipynb
 run 6_1_check_run.ipynb
 cat report/experiment/check_run_checks.csv
-push "Run notebook 6 on the VM: part 2 (j = 30-49); notebook 6.1"
+push "Run notebook 6 on the VM: part 2 (j = 30-49), results over all 400 samples; notebook 6.1"
 upload || fail "upload of part 2"
 
 step "all done; the VM switches off"
