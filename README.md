@@ -12,17 +12,12 @@ public, so the full supply network is known and can serve as ground truth when p
 | `2_mapping_others` | data | settles supplier names (checked against Mouser), backups from form-fit-function classes, lead times and prices from the Mouser API | `data/slots.csv`, `data/qualified.csv`, `data/products.csv` |
 | `3_0_network_report` | data | every table and number of the data appendix (Appendix C) and the 5-product network figure | `report/tables/`, `report/numbers.tex`, `report/figures/` |
 | `3_1_network_generation` | **stage 1** | network generation under limited visibility, simple random samples of k = 5, 10, 15, 20, 25, 30, 35, 40 observed products (50 each). §1: the stopping rule, which **writes the stage-1 data** (`data/generated/stage1/`) and regenerates every network from its seed to check it; §2: evaluation of the stopping rule against the ground truth (`tab_gen_stage1`, `fig_gen_match`; appendix `tab_gen_stopeval`, `fig_stop_eval`); §3: validation of the generator grown to the size of the full network (`tab_gen_validation`) | `data/generated/stage1/`, `report/generation/` |
-| `6_1_stress_test` | **stage 2** | Experiment 1 on the stage-1 data: every observed active supplier of each sample disrupted in the observed subnetwork alone (100 replications) and in the sample's 20 generated networks at P* (5 each); rankings compared with the ground truth (notebook 5) by top-set precision. `RUN_SIMULATION`: simulate (restartable, one runs file per sample in `data/generated/runs/exp1/`, not pushed) or analysis only from `scores.csv.gz` | `report/experiment1_stage2/` |
-| `4_test_simulation` | stage 2 | unit tests of the MRP simulation on small networks, and calibration of the undisrupted baseline | — |
-| `5_base_case` | stage 2 | disrupts every supplier of the collected network; reference impacts | `report/reference_impacts.csv` |
-| `6_experiment1_visibility` | stage 2 | **Experiment 1**: ranks the observed suppliers of a sample by load, by simulating the observed subnetwork, with generated context, and with full visibility (still grows to the true size; to be moved to the stage-1 data) | `report/experiment1/` |
-| `7_experiment2_budget` | stage 2 | **Experiment 2**: ranks all suppliers at equal simulation budgets with load, uniform allocation, adaptive allocation and the full simulation–surrogate procedure | `report/experiment2/` |
-| `6_experiment1`, `7_experiment2` | stage 2 | a second version of Experiments 1 and 2 written in another session (merged from `main`); not reconciled with the two above yet — one pair is to be kept | `report/exp1*/` |
+| `4_test_simulation` | stage 2 | unit tests of the MRP simulation on small networks, each against a result known by hand | — |
+| `5_ground_truth` | **stage 2** | the ground truth: scenarios level 1 (start week 53–62 × duration 4–12 weeks) and level 2 (+ network + disrupted supplier), 100 replications each; validation of the undisrupted baseline (warm-up, fill rate, trend, replications) and of the disruption runs; every supplier's impact under every scenario. `RUN_SIMULATION`, `REPLICATIONS` (`[0]` checks one replication first) | `report/ground_truth/` |
+| `6_experiment1` | **stage 2** | Experiment 1 on the stage-1 data, against the ground truth (to be written after notebook 5 is validated) | — |
 
 Notebooks 1 and 2 call the GitHub and Mouser APIs (a `GITHUB_TOKEN` raises the GitHub rate limit; the Mouser key is
-read from `.env`); every later notebook works offline from `data/`. Notebook 6 writes the reference impacts if
-notebook 5 has not, and reuses its saved simulation scores (`report/experiment1/scores.csv`) unless `RERUN = True`.
-Every notebook uses fixed seeds; the same inputs give the same outputs. Never edit the files in `report/` by hand:
+read from `.env`); every later notebook works offline from `data/`. Every notebook uses fixed seeds; the same inputs give the same outputs. Never edit the files in `report/` by hand:
 re-run the notebook that writes them.
 
 ## Modules
@@ -31,8 +26,7 @@ re-run the notebook that writes them.
 |---|---|---|
 | `mrp_sim.py` | MRP simulation of a supply network: demand, planning, capacity allocation, backups, paired disrupted and undisrupted runs, performance measures | Appendix B |
 | `netgen.py` | network generator: masks, the observed subnetwork, parameter estimation (marginal-rate fit of new materials and new suppliers, simulated moments for the preferences), growth of $R$ networks, the stopping rule (`stop_rule`) and the drift diagnostic, conversion to `mrp_sim` | §3.3, Appendix A |
-| `surrogate.py` | supplier features, the adaptive simulation–surrogate procedure (training rounds, replication allocation, acceptance, conformal calibration, audit) and the ranking methods it is compared with | §3.4 |
-| `experiments.py` | the scenario and settings shared by the experiments (disruption, horizon, seeds, top shares, generator settings), reference impacts, and one job per mask (Experiment 1) or repetition (Experiment 2) | §4.2 |
+| `experiments.py` | settings shared by the notebooks: the simulation settings, the stage-1 settings and bookkeeping (ids and seeds), the scenarios and the ground-truth replications | §4 |
 
 ## Stage-1 data and bookkeeping
 
@@ -74,7 +68,7 @@ Q2 (grown to the full size for validation only) are not saved; `run_mask` regene
 ## Data policy: what is pushed and what is rebuilt
 
 **Pushed:** everything the paper reports and everything the next step reads: the collected data (`data/*.csv`), the
-ground-truth impacts (`report/reference_impacts.csv`), the stage-1 metadata (`data/generated/stage1/samples.csv`,
+ground truth (`report/ground_truth/`), the stage-1 metadata (`data/generated/stage1/samples.csv`,
 `params.csv`, `networks.csv`), every table, figure and macro in `report/`, the per-sample and per-supplier results
 of the experiments (with `sample_id`, `network_id`, supplier and number of runs), and the executed notebooks.
 
@@ -83,7 +77,7 @@ of the experiments (with `sample_id`, `network_id`, supplier and number of runs)
 | data | rebuilt by | guarantee |
 |---|---|---|
 | stage-1 networks, `data/generated/stage1/<sample_id>.{slots,links,suppliers}.csv.gz` | `ex.rebuild_networks(slots, links, k, j, P_star)` with `k`, `j`, `P_star` from `samples.csv` | notebook 3.1 regenerates every network from its seed and checks it is identical to the saved one |
-| single simulation runs of the experiments, `data/generated/runs/` | the simulation with `ex.replication_seed(k, j, r, q)` | the experiment notebooks recompute a random subset of runs and compare them |
+| single simulation runs of the ground truth, `data/generated/ground_truth/` | the simulation with `ex.run_seed(network_id, q)` and the scenario ids | notebook 5 simulates 20 random runs again from their ids and checks they are identical |
 
 Running notebook 3.1 writes the stage-1 networks locally; a later stage reads them from there or rebuilds the
 samples it needs.
@@ -96,7 +90,7 @@ samples it needs.
 materials, 4,539 product–material slots and 139 active suppliers.
 
 `data/generated/stage1/` holds the stage-1 data written by notebook 3.1 Q4 (see above): the samples, the generator
-fitted on each, and the 2,000 generated networks at their stopping sizes.
+fitted on each, and the 8,000 generated networks at their stopping sizes.
 
 ## Setup
 
