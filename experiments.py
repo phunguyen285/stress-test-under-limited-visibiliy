@@ -367,3 +367,72 @@ def baseline_detail(job):
     for df in (mat, sup, prod, flow):
         df.insert(0, "q", q)
     return dict(materials=mat, suppliers=sup, products=prod, flow=flow)
+
+
+GT_TRACE = (("Murata", "T53_D08"), ("Bourns", "T53_D08"), ("Texas Instruments", "T53_D08"))   # traced disruptions
+GT_TRACE_DIR = f"{GT_DIR}/traces"       # <network_id>_q007.{materials,suppliers,products,measures}.csv.gz (not pushed)
+
+
+def trace_paths(nid, q):
+    return {k: f"{GT_TRACE_DIR}/{nid}_q{q:03d}.{k}.csv.gz" for k in ("materials", "suppliers", "products", "measures")}
+
+
+def trace_replication(job):
+    """Week-by-week traces of replication q (picklable), for the verification (notebook 5.1), unless they exist: the
+    undisrupted run (run 'base') and the disruptions of GT_TRACE (run '<scenario_l1>|<supplier>'), same seed as the
+    ground truth. Writes:
+      materials  per run, week and material (base: every material; a disruption: the disrupted supplier's materials):
+                 on hand at the end of the week, order, orders to the active supplier and to the backup, consumption
+      suppliers  per run, week and supplier: shipped, backlog
+      products   per run, week and product: demand due, made
+      measures   per disrupted run: the measures of mrp_sim.measures (y, TTS, FRT, backup units, ...)
+    job: dict(net, nid, q). Returns (nid, q)."""
+    import os
+    net, nid, q = job["net"], job["nid"], job["q"]
+    paths = trace_paths(nid, q)
+    if all(os.path.exists(p) for p in paths.values()):
+        return nid, q
+    st = scenario_settings(net)
+    demand = ms.Demand.equal(net.shape[0])
+    seed = run_seed(nid, q)
+    draws = ms._draws(net, demand, st, seed)
+    P, M, S, K = net.shape
+    weeks = np.arange(st.T)
+    act_s = net.link_s[net.active_link]
+    bk = np.where(net.fast_backup >= 0, net.fast_backup, 0)
+    sc1 = SCENARIOS_L1.set_index("scenario_l1")
+    runs = [("base", None, np.arange(M))]
+    for supplier, l1 in GT_TRACE:
+        s = net.suppliers.index(supplier)
+        runs.append((f"{l1}|{supplier}", ms.Disruption(s, int(sc1.loc[l1, "t0"]), int(sc1.loc[l1, "duration"]), SEVERITY),
+                     np.flatnonzero(act_s == s)))
+    mats, sups, prods, meas = [], [], [], []
+    base = None
+    for run, dis, mi in runs:
+        r = ms.simulate(net, demand, st, dis, seed, trace=True, draws=draws)
+        if dis is None:
+            base = r
+        else:
+            meas.append(dict(run=run, seed=seed, **ms.measures(net, st, dis, base, r)))
+        cons = np.asarray(net.qT @ r["Y"]).T
+        mats.append(pd.DataFrame(dict(
+            run=run, week=np.repeat(weeks, len(mi)), material=np.tile(np.array(net.materials)[mi], st.T),
+            on_hand=r["oh"][:, mi].ravel(), order=r["order"][:, mi].ravel(),
+            to_active=r["new"][:, net.active_link[mi]].ravel(),
+            to_backup=np.where(net.fast_backup[mi] >= 0, r["new"][:, bk[mi]], 0.0).ravel(),
+            consumption=cons[:, mi].ravel())))
+        ship_s, back_s = np.zeros((st.T, S)), np.zeros((st.T, S))
+        np.add.at(ship_s.T, net.link_pool, r["ship"].T)
+        np.add.at(back_s.T, net.link_pool, r["backlog"].T)
+        sups.append(pd.DataFrame(dict(run=run, week=np.repeat(weeks, S), supplier=np.tile(net.suppliers, st.T),
+                                      shipped=ship_s.ravel(), backlog=back_s.ravel())))
+        prods.append(pd.DataFrame(dict(run=run, week=np.repeat(weeks, P), product=np.tile(net.products, st.T),
+                                       due=r["due"].T.ravel(), made=r["Y"].T.ravel())))
+    os.makedirs(GT_TRACE_DIR, exist_ok=True)
+    for key, parts in (("materials", mats), ("suppliers", sups), ("products", prods), ("measures", [pd.DataFrame(meas)])):
+        df = pd.concat(parts, ignore_index=True)
+        df.insert(1, "q", q)
+        df.insert(1, "network_id", nid)
+        df["model"] = SIM_MODEL
+        _write_gz(df, paths[key])
+    return nid, q
