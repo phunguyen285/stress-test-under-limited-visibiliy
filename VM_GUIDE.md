@@ -96,7 +96,7 @@ to come back, Ctrl+B then D to leave it running. In every new shell: `cd stress-
 ```bash
 git pull
 sed -i 's/RUN_GENERATION = False /RUN_GENERATION = True  /' 3_1_network_generation.ipynb
-grep -o 'RUN_GENERATION = [A-Za-z]*' 3_1_network_generation.ipynb | head -1   # RUN_GENERATION = True
+grep -o '"RUN_GENERATION = [A-Za-z]*' 3_1_network_generation.ipynb      # "RUN_GENERATION = True
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 3_1_network_generation.ipynb
 git status -sb                                 # only the notebook and the figures (fonts) may have changed
 git checkout -- 3_1_network_generation.ipynb report/generation     # keep the pushed versions
@@ -111,7 +111,7 @@ The notebook stops with an error if any of the 8,000 networks differs from its s
 ```bash
 git pull
 sed -i 's/REPLICATIONS = \[0\] /REPLICATIONS = None/' 5_ground_truth.ipynb
-grep -o 'REPLICATIONS = [^ ]*' 5_ground_truth.ipynb      # REPLICATIONS = None
+grep -o '"REPLICATIONS = [^ ]*' 5_ground_truth.ipynb                  # "REPLICATIONS = None
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 5_ground_truth.ipynb
 jupyter nbconvert --to notebook --execute --inplace 5_1_verification.ipynb
 git add 5_ground_truth.ipynb 5_1_verification.ipynb report/ground_truth
@@ -154,11 +154,11 @@ gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/g
 ```bash
 git pull
 sed -i 's/CHECK = \[\\"k20_s00\\"\]/CHECK = None/' 6_experiment.ipynb
-grep -o 'CHECK = [^ ]*' 6_experiment.ipynb | head -1                   # CHECK = None
+grep -o '"CHECK = [^ ]*' 6_experiment.ipynb                            # "CHECK = None
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 6_experiment.ipynb   # part 1: j = 0-29
 git add -A && git commit -m "Run notebook 6: part 1 (j = 0-29)" && git push origin claude/gracious-goodall-bsm5ze
 sed -i 's/DRAWS = range(0, 30)/DRAWS = range(30, 50)/' 6_experiment.ipynb
-grep -o 'DRAWS = range([^)]*)' 6_experiment.ipynb                      # DRAWS = range(30, 50)
+grep -o '"DRAWS = range([^)]*)' 6_experiment.ipynb                    # "DRAWS = range(30, 50)
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 6_experiment.ipynb   # part 2: j = 30-49
 jupyter nbconvert --to notebook --execute --inplace 6_1_check_run.ipynb
 git add -A && git commit -m "Run notebook 6: part 2 (j = 30-49)" && git push origin claude/gracious-goodall-bsm5ze
