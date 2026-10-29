@@ -201,6 +201,7 @@ GT_REPS = 100                           # replications (seeds) per level-2 scena
 GT_NETWORK = "full"                     # network id of the full network (the ground truth)
 GT_DIR = "data/generated/ground_truth"  # <network_id>_q007.{runs,base}.csv.gz, one pair per replication (not pushed)
 GT_OUT = "report/ground_truth"          # validation tables, figures and the ground-truth impacts (pushed)
+GT_DETAIL_REPS = 5                      # replications whose undisrupted run is traced in detail (validation)
 
 
 def scenario_l1(t0, td):
@@ -306,10 +307,9 @@ def baseline_detail(job):
     """The undisrupted run of replication q in detail (picklable), after the warm-up, for the validation of the model.
     job: dict(net, nid, q). Returns dict of DataFrames:
       materials  per material: mean requirement d, safety stock SS, lead time L, mean on-hand / SS, smallest on-hand,
-                 share of weeks the material is short (stock before production < requirement), orders / consumption,
-                 bullwhip (CV of orders / CV of requirements), mean backlog at the supplier (weeks of d)
-      suppliers  per supplier (active capacity pool): capacity, mean shipped, utilisation = shipped / capacity, share of
-                 weeks at capacity, mean backlog (weeks of load)
+                 share of weeks the material is short (stock before production < requirement), orders / consumption
+      suppliers  per supplier (active capacity pool): capacity, utilisation = shipped / capacity, share of weeks at
+                 capacity
       products   per product: fill rate (sold / due)
       flow       per run: conservation of material: the receipts implied by the stock against the shipments
                  arriving after their drawn transit times (largest gap, in units)."""
@@ -328,28 +328,19 @@ def baseline_detail(job):
     oh = r["oh"]                                                  # T x M: on hand at the end of the week
     before = oh + cons                                            # on hand before production (after receipts)
     received = np.diff(np.vstack([SS, oh]), axis=0) + cons        # receipts: stock change + consumption
-    backlog_m = np.zeros((T, M))
-    np.add.at(backlog_m.T, net.link_m, r["backlog"].T)
     sl = slice(W, T)
-    cv = lambda x: x.std(0) / np.maximum(x.mean(0), 1e-12)        # noqa: E731
     mat = pd.DataFrame(dict(
         material=net.materials, supplier=[net.suppliers[s] for s in net.link_s[net.active_link]], d=d, SS=SS, L=L,
         oh_over_SS=oh[sl].mean(0) / np.maximum(SS, 1e-12), oh_min=oh[sl].min(0),
         short_weeks=(before[sl] < need[sl] - 1e-9).mean(0),
-        orders_over_consumption=r["order"][sl].sum(0) / np.maximum(cons[sl].sum(0), 1e-12),
-        bullwhip=cv(r["order"][sl]) / np.maximum(cv(need[sl]), 1e-12),
-        backlog_weeks=backlog_m[sl].mean(0) / np.maximum(d, 1e-12)))
+        orders_over_consumption=r["order"][sl].sum(0) / np.maximum(cons[sl].sum(0), 1e-12)))
     cap = ms.capacities(net, d, st.cap_factor)[:S]
     ship_s = np.zeros((T, S))
     act = net.link_pool < S
     np.add.at(ship_s.T, net.link_pool[act], r["ship"][:, act].T)
-    back_s = np.zeros((T, S))
-    np.add.at(back_s.T, net.link_pool[act], r["backlog"][:, act].T)
-    load = cap / st.cap_factor
-    sup = pd.DataFrame(dict(supplier=net.suppliers, capacity=cap, load=load, shipped=ship_s[sl].mean(0),
+    sup = pd.DataFrame(dict(supplier=net.suppliers, capacity=cap,
                             utilisation=ship_s[sl].mean(0) / np.maximum(cap, 1e-12),
-                            at_capacity=(ship_s[sl] >= cap - 1e-6).mean(0),
-                            backlog_weeks=back_s[sl].mean(0) / np.maximum(load, 1e-12)))
+                            at_capacity=(ship_s[sl] >= cap - 1e-6).mean(0)))
     sup = sup[sup.capacity > 0]
     prod = pd.DataFrame(dict(product=net.products, FR=r["Y"][:, sl].sum(1) / np.maximum(r["due"][:, sl].sum(1), 1e-12)))
     # conservation: the receipts implied by the stock (change + consumption) must equal the shipments arriving, each
