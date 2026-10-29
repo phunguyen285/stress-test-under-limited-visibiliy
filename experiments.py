@@ -203,6 +203,8 @@ GT_NETWORK = "full"                     # network id of the full network (the gr
 GT_DIR = "data/generated/ground_truth"  # <network_id>_q007.{runs,base}.csv.gz, one pair per replication (not pushed)
 GT_OUT = "report/ground_truth"          # validation tables, figures and the ground-truth impacts (pushed)
 GT_DETAIL_REPS = 5                      # replications whose undisrupted run is traced in detail (validation)
+SIM_MODEL = "backup capacity shared"    # model label written with every replication: change it when the simulator
+                                        # changes, so that replications of another model are refused
 
 
 def scenario_l1(t0, td):
@@ -265,7 +267,8 @@ def replication(job):
     if os.path.exists(runs_path) and os.path.exists(base_path):
         b = pd.read_csv(base_path, nrows=1)
         st = scenario_settings(net)
-        if "z" not in b or b.z.iloc[0] != st.z or b.cap_factor.iloc[0] != st.cap_factor:
+        same = "model" in b and b.model.iloc[0] == SIM_MODEL and b.z.iloc[0] == st.z and b.cap_factor.iloc[0] == st.cap_factor
+        if not same:
             raise RuntimeError(f"{base_path} was simulated with other settings: delete {GT_DIR} and run again")
         return nid, q, 0.0
     t_ = time.time()
@@ -274,8 +277,8 @@ def replication(job):
     seed = run_seed(nid, q)
     draws = ms._draws(net, demand, st, seed)
     base = ms.simulate(net, demand, st, None, seed, draws=draws)
-    weekly = pd.DataFrame(dict(network_id=nid, q=q, seed=seed, z=st.z, cap_factor=st.cap_factor, week=np.arange(st.T),
-                               demand=draws[0][:, :st.T].sum(0), lost=base["LS_t"], FR=base["FR"]))
+    weekly = pd.DataFrame(dict(network_id=nid, q=q, seed=seed, model=SIM_MODEL, z=st.z, cap_factor=st.cap_factor,
+                               week=np.arange(st.T), demand=draws[0][:, :st.T].sum(0), lost=base["LS_t"], FR=base["FR"]))
     rows = []
     for s in active_suppliers(net):
         for sc in SCENARIOS_L1.itertuples():
@@ -313,7 +316,7 @@ def baseline_detail(job):
     job: dict(net, nid, q). Returns dict of DataFrames:
       materials  per material: mean requirement d, safety stock SS, lead time L, mean on-hand / SS, smallest on-hand,
                  share of weeks the material is short (stock before production < requirement), orders / consumption
-      suppliers  per supplier (active capacity pool): capacity, utilisation = shipped / capacity, share of weeks at
+      suppliers  per supplier: capacity (shared by active and backup orders), utilisation = shipped / capacity, share of weeks at
                  capacity
       products   per product: fill rate (sold / due)
       flow       per run: conservation of material: the receipts implied by the stock against the shipments
@@ -339,11 +342,11 @@ def baseline_detail(job):
         oh_over_SS=oh[sl].mean(0) / np.maximum(SS, 1e-12), oh_min=oh[sl].min(0),
         short_weeks=(before[sl] < need[sl] - 1e-9).mean(0),
         orders_over_consumption=r["order"][sl].sum(0) / np.maximum(cons[sl].sum(0), 1e-12)))
-    cap = ms.capacities(net, d, st.cap_factor)[:S]
+    cap = ms.capacities(net, d, st.cap_factor)
     ship_s = np.zeros((T, S))
-    act = net.link_pool < S
-    np.add.at(ship_s.T, net.link_pool[act], r["ship"][:, act].T)
-    sup = pd.DataFrame(dict(supplier=net.suppliers, capacity=cap,
+    np.add.at(ship_s.T, net.link_pool, r["ship"].T)
+    own = np.bincount(net.link_s[net.active_link], weights=d, minlength=S) > 0
+    sup = pd.DataFrame(dict(supplier=net.suppliers, capacity=cap, active=own,
                             utilisation=ship_s[sl].mean(0) / np.maximum(cap, 1e-12),
                             at_capacity=(ship_s[sl] >= cap - 1e-6).mean(0)))
     sup = sup[sup.capacity > 0]
