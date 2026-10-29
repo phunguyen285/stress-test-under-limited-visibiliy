@@ -238,7 +238,7 @@ Stage 1 is a data-producing step. Notebook 3.1 Q4 writes `data/generated/stage1/
   order, lead times, prices; observed or generated).
 
 The stage-1 tables and figures are computed from these files, and the notebook verifies reproducibility twice:
-every network read back from disk has the statistics it had when generated, and every one of the 2,000 networks
+every network read back from disk has the statistics it had when generated, and every one of the 8,000 networks
 generated again from its ids and seed alone is identical to the saved one (`ex.verify_stage1_sample`). Stage 2 reads
 the networks from these files (`ex.load_stage1`) and records every run with `sample_id`, `network_id` and
 `replication_id` (seed `ex.replication_seed`).
@@ -248,5 +248,6 @@ the networks from these files (`ex.load_stage1`) and records every run with `sam
 Run order 1 → 2 → 3.0 → 3.1 → 4 → 5 → 6 → 7 (see `README.md`). Settings shared by the experiments live in
 `experiments.py` (`REUSE_FIT`, `STOP_*`, `GEN_*`, `TOP_SHARES`, the bookkeeping ids and seeds); every notebook uses
 fixed seeds and writes its tables, figures and `\…` number macros to `report/`. Runtimes on 4 cores: notebook 3.1
-≈ 2-2.5 h on 20 CPUs (including the regeneration check and the validation), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20
+≈ 1 h on 20 CPUs with `RUN_GENERATION = True` (including the regeneration check and the validation), about a
+minute with `RUN_GENERATION = False` (analysis only, from the saved files), notebook 6 ≈ 45 min (5 min when reusing `scores.csv`), notebook 7 ≈ 20
 min.

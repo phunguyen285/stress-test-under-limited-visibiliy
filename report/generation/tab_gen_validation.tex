@@ -4,26 +4,28 @@
   \caption{Validation of the generator: relative error of eight structural statistics of the generated networks, grown to the size of the full network, by sample size $k$.}
   \label{tab:gen_validation}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lrrrrrr}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrrrrrr}
     \toprule
-     & & \multicolumn{5}{c}{Median relative error, sample size $k$} \\
-    \cmidrule(lr){3-7}
-    Statistic & Ground truth & 5 & 10 & 20 & 30 & 40 \\
+     & & \multicolumn{8}{c}{Median relative error, sample size $k$} \\
+    \cmidrule(lr){3-10}
+    Statistic & Ground truth & 5 & 10 & 15 & 20 & 25 & 30 & 35 & 40 \\
     \midrule
-    Active suppliers & 139 & 35.8\% & 33.3\% & 7.6\% & 6.3\% & 5.9\% \\
-    Materials & 1,671 & 31.3\% & 22.8\% & 8.3\% & 4.7\% & 5.5\% \\
-    Repetition rate & 0.644 & 15.0\% & 13.9\% & 6.2\% & 2.2\% & 1.9\% \\
-    Suppliers per product & 20.8 & 16.5\% & 8.2\% & 4.0\% & 3.9\% & 2.8\% \\
-    Share of suppliers in 2+ products & 0.669 & 11.8\% & 9.0\% & 7.1\% & 7.6\% & 7.6\% \\
-    Gini of supplier breadth & 0.676 & 3.2\% & 2.1\% & 2.2\% & 1.3\% & 1.2\% \\
-    Continuation probability & 0.922 & 3.0\% & 3.0\% & 1.0\% & 0.8\% & 0.6\% \\
-    Share of materials with a backup & 0.119 & 84.1\% & 17.0\% & 10.4\% & 8.9\% & 9.3\% \\
+    Active suppliers & 139 & 37.1\% & 19.6\% & 12.9\% & 7.7\% & 7.0\% & 6.1\% & 4.3\% & 4.7\% \\
+    Materials & 1,671 & 30.2\% & 19.0\% & 14.8\% & 10.0\% & 6.6\% & 5.8\% & 5.7\% & 5.3\% \\
+    Repetition rate & 0.644 & 18.8\% & 12.0\% & 7.8\% & 6.6\% & 4.8\% & 4.1\% & 2.7\% & 2.1\% \\
+    Suppliers per product & 20.8 & 15.2\% & 9.0\% & 5.8\% & 6.4\% & 5.3\% & 4.8\% & 4.1\% & 3.5\% \\
+    Share of suppliers in 2+ products & 0.669 & 10.7\% & 9.6\% & 8.0\% & 8.0\% & 7.0\% & 7.7\% & 8.4\% & 8.2\% \\
+    Gini of supplier breadth & 0.676 & 3.4\% & 2.5\% & 1.8\% & 1.7\% & 1.5\% & 1.2\% & 1.5\% & 1.5\% \\
+    Continuation probability & 0.922 & 2.6\% & 2.1\% & 1.1\% & 1.0\% & 0.9\% & 0.5\% & 0.4\% & 0.3\% \\
+    Share of materials with a backup & 0.119 & 91.0\% & 23.6\% & 16.9\% & 15.5\% & 12.4\% & 9.3\% & 10.4\% & 8.4\% \\
     \addlinespace
-    Statistics within 10\% &  & 39\% & 53\% & 75\% & 81\% & 84\% \\
+    Largest of the five in the paper &  & 91.0\% & 23.6\% & 16.9\% & 15.5\% & 12.4\% & 9.3\% & 10.4\% & 8.4\% \\
+    Statistics within 10\% &  & 40\% & 53\% & 64\% & 70\% & 76\% & 81\% & 84\% & 86\% \\
     \bottomrule
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} 20 samples per $k$ by simple random sampling, $R=20$ generated networks per sample, grown to the 86 products of the full network. Relative error of a sample: $|$median over the networks $-$ ground truth$|$/ground truth; median over the samples. Statistics within 10\%: share of the eight statistics with a relative error of at most 10\%, mean over the samples.
+  \textit{Notes.} 50 samples per $k$ by simple random sampling, $R=20$ generated networks per sample, grown to the 86 products of the full network. Relative error of a sample: $|$median over the networks $-$ ground truth$|$/ground truth; median over the samples. Largest of the five in the paper: active suppliers, materials, repetition rate, suppliers per product and share of materials with a backup. Statistics within 10\%: share of the eight statistics with a relative error of at most 10\%, mean over the samples.
 \end{table}

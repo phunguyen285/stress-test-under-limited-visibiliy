@@ -4,40 +4,42 @@
   \caption{Feature percentiles of the observed suppliers: estimates from the observed subnetwork alone and from the generated networks at $P^*$, compared with the ground truth, by sample size $k$.}
   \label{tab:gen_stage1}
   \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lrrrrr}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrrrrr}
     \toprule
-     & \multicolumn{5}{c}{Sample size $k$} \\
-    \cmidrule(lr){2-6}
-     & 5 & 10 & 20 & 30 & 40 \\
+     & \multicolumn{8}{c}{Sample size $k$} \\
+    \cmidrule(lr){2-9}
+     & 5 & 10 & 15 & 20 & 25 & 30 & 35 & 40 \\
     \midrule
-    Observed suppliers & 52 & 71 & 91 & 105 & 118 \\
+    Observed suppliers & 52 & 70 & 81 & 91 & 99 & 105 & 111 & 117 \\
     \addlinespace
-    \multicolumn{6}{l}{\textit{Stopping size}} \\
-    \quad $P^*$, median [range] & 8 [7--10] & 16 [14--19] & 31 [29--37] & 46 [41--55] & 62 [58--71] \\
-    \quad Generated products, $1-k/P^*$ & 35\% & 37\% & 36\% & 36\% & 35\% \\
+    \multicolumn{9}{l}{\textit{Stopping size}} \\
+    \quad $P^*$, median & 8 & 16 & 24 & 31 & 39 & 46 & 53 & 60 \\
+    \quad $P^*$, range & 6--11 & 13--19 & 21--29 & 27--38 & 33--48 & 41--55 & 48--61 & 55--71 \\
+    \quad Generated products, $1-k/P^*$ & 35\% & 37\% & 37\% & 36\% & 36\% & 35\% & 34\% & 34\% \\
     \addlinespace
-    \multicolumn{6}{l}{\textit{Mean error (percentile points)}} \\
-    \quad Observed subnetwork & 37.7 & 28.6 & 21.5 & 17.1 & 12.9 \\
-    \quad Generated networks & 32.0 & 24.2 & 18.2 & 15.1 & 12.2 \\
+    \multicolumn{9}{l}{\textit{Mean error (percentile points)}} \\
+    \quad Observed subnetwork & 38.1 & 29.2 & 25.0 & 21.6 & 19.1 & 17.0 & 14.9 & 13.0 \\
+    \quad Generated networks & 32.3 & 24.5 & 20.7 & 18.3 & 16.3 & 14.9 & 13.4 & 12.1 \\
     \addlinespace
-    \multicolumn{6}{l}{\textit{Observed suppliers with $e_s\le 10$ percentile points}} \\
-    \quad Observed subnetwork & 10\% & 18\% & 31\% & 45\% & 60\% \\
-    \quad Generated networks & 11\% & 19\% & 33\% & 44\% & 55\% \\
+    \multicolumn{9}{l}{\textit{Observed suppliers with $e_s\le 10$ percentile points}} \\
+    \quad Observed subnetwork & 10\% & 18\% & 23\% & 30\% & 37\% & 45\% & 52\% & 59\% \\
+    \quad Generated networks & 11\% & 19\% & 26\% & 33\% & 39\% & 45\% & 51\% & 55\% \\
     \addlinespace
-    \multicolumn{6}{l}{\textit{Observed suppliers with $e_s\le 20$ percentile points}} \\
-    \quad Observed subnetwork & 22\% & 38\% & 56\% & 66\% & 76\% \\
-    \quad Generated networks & 30\% & 48\% & 66\% & 75\% & 83\% \\
+    \multicolumn{9}{l}{\textit{Observed suppliers with $e_s\le 20$ percentile points}} \\
+    \quad Observed subnetwork & 23\% & 36\% & 47\% & 56\% & 63\% & 67\% & 71\% & 76\% \\
+    \quad Generated networks & 31\% & 46\% & 59\% & 66\% & 72\% & 75\% & 80\% & 83\% \\
     \addlinespace
-    \multicolumn{6}{l}{\textit{Standard deviation of the mean error across samples}} \\
-    \quad Observed subnetwork & 4.4 & 3.4 & 2.6 & 2.4 & 2.1 \\
-    \quad Generated networks & 3.6 & 2.5 & 1.5 & 1.7 & 1.3 \\
+    \multicolumn{9}{l}{\textit{Standard deviation of the mean error across samples}} \\
+    \quad Observed subnetwork & 4.9 & 3.6 & 3.0 & 2.4 & 2.3 & 2.3 & 2.1 & 2.2 \\
+    \quad Generated networks & 4.3 & 2.7 & 2.1 & 1.5 & 1.4 & 1.6 & 1.5 & 1.5 \\
     \addlinespace
-    Samples with smaller mean error, generated networks & 20/20 & 20/20 & 20/20 & 20/20 & 14/20 \\
-    Sign test, $p$ & $<0.001$ & $<0.001$ & $<0.001$ & $<0.001$ & 0.115 \\
+    Samples with smaller mean error, generated networks & 50/50 & 50/50 & 50/50 & 50/50 & 50/50 & 49/50 & 50/50 & 39/50 \\
+    Mean gain [95\% CI], percentile points & \makecell[r]{5.8\\[5.2, 6.4]} & \makecell[r]{4.7\\[4.2, 5.2]} & \makecell[r]{4.2\\[3.8, 4.6]} & \makecell[r]{3.3\\[2.9, 3.6]} & \makecell[r]{2.7\\[2.4, 3.1]} & \makecell[r]{2.1\\[1.8, 2.4]} & \makecell[r]{1.5\\[1.2, 1.7]} & \makecell[r]{0.9\\[0.6, 1.2]} \\
     \bottomrule
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} 20 samples per $k$ by simple random sampling, $R=20$ generated networks per sample. Observed suppliers: all suppliers of the observed products, active or backup. $e_s$: largest absolute difference over the six features between an estimate and the ground truth. Mean over the samples unless stated.
+  \textit{Notes.} 50 samples per $k$ by simple random sampling, $R=20$ generated networks per sample. Observed suppliers: all suppliers of the observed products, active or backup. $e_s$: largest absolute difference over the six features between an estimate and the ground truth. Mean gain: mean over the samples of the observed-subnetwork error minus the generated-networks error, with its 95\% confidence interval. Mean over the samples unless stated.
 \end{table}

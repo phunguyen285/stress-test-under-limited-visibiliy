@@ -12,6 +12,7 @@ public, so the full supply network is known and can serve as ground truth when p
 | `2_mapping_others` | data | settles supplier names (checked against Mouser), backups from form-fit-function classes, lead times and prices from the Mouser API | `data/slots.csv`, `data/qualified.csv`, `data/products.csv` |
 | `3_0_network_report` | data | every table and number of the data appendix (Appendix C) and the 5-product network figure | `report/tables/`, `report/numbers.tex`, `report/figures/` |
 | `3_1_network_generation` | **stage 1** | network generation under limited visibility, simple random samples of k = 5, 10, 15, 20, 25, 30, 35, 40 observed products (50 each). §1: the stopping rule, which **writes the stage-1 data** (`data/generated/stage1/`) and regenerates every network from its seed to check it; §2: evaluation of the stopping rule against the ground truth (`tab_gen_stage1`, `fig_gen_match`; appendix `tab_gen_stopeval`, `fig_stop_eval`); §3: validation of the generator grown to the size of the full network (`tab_gen_validation`) | `data/generated/stage1/`, `report/generation/` |
+| `6_1_stress_test` | **stage 2** | Experiment 1 on the stage-1 data: every observed active supplier of each sample disrupted in the observed subnetwork alone (100 replications) and in the sample's 20 generated networks at P* (5 each); rankings compared with the ground truth (notebook 5) by top-set precision. `RUN_SIMULATION`: simulate (restartable, one runs file per sample in `data/generated/runs/exp1/`, not pushed) or analysis only from `scores.csv.gz` | `report/experiment1_stage2/` |
 | `4_test_simulation` | stage 2 | unit tests of the MRP simulation on small networks, and calibration of the undisrupted baseline | — |
 | `5_base_case` | stage 2 | disrupts every supplier of the collected network; reference impacts | `report/reference_impacts.csv` |
 | `6_experiment1_visibility` | stage 2 | **Experiment 1**: ranks the observed suppliers of a sample by load, by simulating the observed subnetwork, with generated context, and with full visibility (still grows to the true size; to be moved to the stage-1 data) | `report/experiment1/` |
@@ -40,12 +41,18 @@ samples, fits the generator on each, applies the stopping rule and writes `data/
 
 | file | one row per | content |
 |---|---|---|
-| `samples.csv` | sample (100) | `sample_id`, k, j, seed, visible products, visible suppliers, stopping size `P_star` |
+| `samples.csv` | sample (400) | `sample_id`, k, j, seed, visible products, visible suppliers, stopping size `P_star` |
 | `params.csv` | (sample, category) | the generator's fitted parameters |
-| `networks.csv` | generated network (2,000) | `network_id`, `sample_id`, r, seed and the network's statistics |
+| `networks.csv` | generated network (8,000) | `network_id`, `sample_id`, r, seed and the network's statistics |
 | `<sample_id>.slots.csv.gz` | (network, product, material) | products in order, observed or generated, their materials and quantities |
 | `<sample_id>.links.csv.gz` | (network, material, supplier) | materials in order with their category, admissible suppliers (rank 0 active), lead times, prices |
 | `<sample_id>.suppliers.csv.gz` | (network, supplier) | suppliers in order, observed or generated, their categories |
+
+**Generation or analysis only.** `RUN_GENERATION` in the first code cell of notebook 3.1: `True` generates the
+stage-1 networks, checks every one and grows them to the full size (about 1 h on 20 CPUs); `False` (default) runs the
+analysis only, from the saved files of the last generation run (`samples.csv`; `report/generation/stop_curves.csv`,
+`stage1_verify.csv`, `stage1_match.csv`, `validation_stats.csv`), in about a minute and without the network files.
+Set it to `True` after any change to the generator, the stopping rule or the samples.
 
 `ex.load_stage1(sample_id)` reads a sample's networks back exactly (after a local run of notebook 3.1) (`netgen.read_network_tables`; floats are written
 with 17 digits and read back bit for bit). The notebook checks reproducibility twice: every network read back from

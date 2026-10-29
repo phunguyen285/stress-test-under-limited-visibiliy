@@ -636,3 +636,82 @@ def exp1_zeta(res, zetas, cfg=None, data_dir="data"):
         row.update(zeta=float(z), used=r["used"])
         rows.append(row)
     return rows
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Experiment 1 on the stage-1 data (notebook 6.1): every observed active supplier of a sample is disrupted in the
+# observed subnetwork alone and in each of the sample's generated networks at P*; the runs are written once per sample
+# and never repeated. The ground truth is the full network's reference impacts (notebook 5, REFERENCE_FILE).
+#   observed subnetwork  network id k20_s07_obs,  replications q = 0 .. EXP1_N_OBS - 1  (seed observed_seed)
+#   generated network    network id k20_s07_r13,  replications q = 0 .. EXP1_N_REP - 1  (seed replication_seed)
+# Every supplier of a network shares the replication's seed (common random numbers) and its start week (start_of).
+# ----------------------------------------------------------------------------------------------------------------
+EXP1_N_REP = 5                    # replications per generated network: R x EXP1_N_REP = 100 runs per supplier
+EXP1_N_OBS = GEN_R * EXP1_N_REP   # replications of the observed subnetwork: the same 100 runs per supplier
+EXP1_DIR = "data/generated/runs/exp1"   # <sample_id>.runs.csv.gz, one row per disrupted run (not pushed)
+EXP1_OUT = "report/experiment1_stage2"  # scores, rankings, tables and figures of notebook 6.1
+
+
+def observed_network_id(sid):
+    return f"{sid}_obs"
+
+
+def observed_seed(k, j, q, strategy="random"):
+    """Seed of replication q of a sample's observed subnetwork (shared by its suppliers: common random numbers)."""
+    return _seed(3, STRATEGIES.index(strategy), k, j, q)
+
+
+def _network_runs(net, names, seeds):
+    """Lost sales y of disrupting each named supplier of a netgen network, one row per (supplier, seed)."""
+    import netgen as ng
+    mnet, _ = ng.to_mrp(net)
+    idx = {s: i for i, s in enumerate(mnet.suppliers)}
+    runs = ms.impacts(mnet, ms.Demand.equal(len(mnet.products)), settings_for(mnet), [idx[s] for s in names], seeds,
+                      durations=[TD], starts=STARTS, start_mode="random", severity=SEVERITY)
+    return runs[["supplier", "seed", "t0", "y"]]
+
+
+def exp1_sample(job):
+    """Experiment 1 for one stage-1 sample (picklable), unless its runs file exists. job: dict(slots, links, k, j,
+    P_star). The observed active suppliers are disrupted in the observed subnetwork (EXP1_N_OBS replications) and in
+    each generated network at P* (EXP1_N_REP replications each; networks read from the stage-1 data, or rebuilt from
+    their seeds when the files are missing). Writes EXP1_DIR/<sample_id>.runs.csv.gz; returns (sample_id, seconds)."""
+    import os
+    import netgen as ng
+    k, j = job["k"], job["j"]
+    sid = sample_id(k, j)
+    path = f"{EXP1_DIR}/{sid}.runs.csv.gz"
+    if os.path.exists(path):
+        return sid, 0.0
+    t0 = time.time()
+    obs, _ = ng.build_network(job["slots"], job["links"], sample_products(job["slots"], k, j))
+    names = sorted(obs.active_all)
+    rows = []
+    seeds = {observed_seed(k, j, q): q for q in range(EXP1_N_OBS)}
+    rows.append(_network_runs(obs, names, list(seeds)).assign(network_id=observed_network_id(sid))
+                .assign(q=lambda d: d.seed.map(seeds)))
+    if os.path.exists(f"{stage1_prefix(sid)}.slots.csv.gz"):
+        nets = load_stage1(sid)
+    else:
+        nets = rebuild_networks(job["slots"], job["links"], k, j, job["P_star"])
+    for r, (nid, g) in enumerate(nets.items()):
+        assert nid == network_id(sid, r) and obs.active_all <= g.active_all, nid
+        seeds = {replication_seed(k, j, r, q): q for q in range(EXP1_N_REP)}
+        rows.append(_network_runs(g, names, list(seeds)).assign(network_id=nid, q=lambda d: d.seed.map(seeds)))
+    runs = pd.concat(rows, ignore_index=True)
+    runs.insert(0, "sample_id", sid)
+    runs["replication_id"] = [replication_id(n, q) for n, q in zip(runs.network_id, runs.q)]
+    runs = runs[["sample_id", "network_id", "replication_id", "supplier", "seed", "t0", "y"]]
+    os.makedirs(EXP1_DIR, exist_ok=True)
+    import gzip
+    with gzip.GzipFile(path + ".tmp", "wb", mtime=0) as fh:
+        fh.write(runs.to_csv(index=False).encode())
+    os.replace(path + ".tmp", path)
+    return sid, time.time() - t0
+
+
+def exp1_scores(sid):
+    """A sample's runs reduced to one row per (network, supplier): mean lost sales, standard deviation, replications."""
+    runs = pd.read_csv(f"{EXP1_DIR}/{sid}.runs.csv.gz")
+    return (runs.groupby(["sample_id", "network_id", "supplier"], sort=False).y
+            .agg(mean="mean", sd="std", n="size").reset_index())
