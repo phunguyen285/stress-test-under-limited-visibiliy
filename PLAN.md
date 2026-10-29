@@ -51,7 +51,8 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 
 | step | what | who | status |
 |---|---|---|---|
-| 1 | Ground truth, one replication: check | user runs notebook 5 (`REPLICATIONS = [0]`, about 20 min) | running |
+| 1 | Ground truth, one replication: check | user runs notebook 5 (`REPLICATIONS = [0]`, about 20 min) | done: 11 of 11 pass |
+| 1b | Verification: one replication read week by week | user runs notebook 5.0 (seconds) | — |
 | 2 | Ground truth, 100 replications (90 level-1 scenarios × 139 suppliers × 100 seeds) | user runs notebook 5 (`REPLICATIONS = None`, about 1.5–2 h), pushes | — |
 | 3 | Review the ground truth: all checks, which level-1 scenarios change the ranking | together | — |
 | 4 | Choose the level-1 scenarios of the experiment | user | — |
