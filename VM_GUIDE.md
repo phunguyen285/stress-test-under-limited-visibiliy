@@ -1,100 +1,178 @@
-# Running notebooks 6.0 and 6 on a Google Cloud VM
+# Running the simulations on a Google Cloud VM
 
-Every result depends only on ids and seeds, so the VM gives exactly the numbers your PC would. Results come back
-through git; large run files stay on the VM's disk.
+Everything from the stage-1 networks to the experiment runs on one VM. Every result depends only on ids and seeds,
+so the VM gives exactly the numbers your PC would.
 
-## 0. Before you start (on your PC)
+**Where results go**
 
-1. Notebook 5 (ground truth, 100 replications) and 5.1 are finished and pushed: `report/ground_truth/impacts.csv`
-   must be in git.
-2. The level-1 scenarios of the experiment are chosen (`EXP_SCENARIOS` in `experiments.py`).
+| what | where | size |
+|---|---|---|
+| tables, figures, checks, executed notebooks (`report/`, `*.ipynb`) | **git** (Claude reads them from there) | under 25 MB in total, every file well under GitHub's 50 MB warning |
+| stage-1 networks, ground-truth runs, experiment runs (`data/generated/`) | **Cloud Storage bucket** with versioning (not git: too large; `.gitignore`) | about 1.5 GB |
 
-## 1. Google Cloud (once)
+**Time and cost** (`c2d-highcpu-56`): about 6.5 hours of computing, about $13 on demand; storage about 3 cents per
+month. Stop the VM during the pauses (a stopped VM costs only its disk).
 
-1. Billing → **Budgets & alerts** → create a budget of $250 with alerts.
-2. **Activate full account** (the free trial allows only 8 vCPUs at once; the $300 credit stays).
-3. IAM & Admin → **Quotas** → "CPUs" in one region (e.g. `europe-west4` or `us-central1`) → request **64**.
-4. Compute Engine → **Create instance**:
-   - region: the one of the quota; machine type `c2d-highcpu-56` (or the largest the quota allows);
-   - boot disk: **Ubuntu 24.04 LTS** (Python 3.12, as on your PC), 100 GB;
-   - optional: provisioning model *Spot* (about a third of the price; it may be stopped, and the notebooks restart
-     where they stopped).
-5. Cost: about $2 per hour on demand, about $0.5 per hour spot; the whole of 6.0 and 6 takes about 5 hours.
+| step | notebook | time on the VM | then |
+|---|---|---|---|
+| 5 | 3.1: stage-1 networks | 25 min | upload to the bucket |
+| 6 | 5 + 5.1: ground truth, verification | 40 min | push, upload; **review with Claude, choose the level-1 scenarios** |
+| 7 | 6.0: τ on the development samples | 40 min | push, upload; **Claude sets τ** |
+| 8 | 6 + 6.1: one check sample | 30 min | push, upload; **review with Claude** |
+| 9 | 6: all samples, part 1 (j = 0–29) and part 2 (j = 30–49) | 4 h | push, upload |
 
-## 2. GitHub access from the VM (once)
+## 1. Budget alert (done)
 
-GitHub → Settings → Developer settings → **Fine-grained personal access token**: repository
-`phunguyen285/stress-test-under-limited-visibiliy`, permission *Contents: read and write*, expiry 30 days. Copy it;
-git asks for it as the password when the VM pushes.
+Billing → Budgets & caps → Create budget → **Alerts only (available to all services)**; projects: all; services:
+**all services**; savings: **untick "Free tier credits" and "Promotional credits"** (otherwise the free credit hides
+the cost and the alert never fires); amount €200; alerts at 50%, 90% and 100%. A budget only sends emails; stopping
+and deleting the VM is what limits the cost.
 
-## 3. Set up the VM (once; SSH button in the console)
+## 2. CPU quota (done)
+
+The free trial allows only 8 vCPUs; the approved request raised **CPUs (all regions)** to 64. Check: IAM & Admin →
+Quotas & system limits → filter `CPUs (all regions)` → value 64; filter `C2D CPUs` → region `europe-west4` → value
+100 (at least 56 is needed).
+
+## 3. GitHub token (done)
+
+GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate: owner
+`phunguyen285`, repository `stress-test-under-limited-visibiliy` only, permission **Contents: Read and write**,
+30 days. The repository is private: git asks for it at the first `git clone` (username `phunguyen285`, password: the
+token) and stores it.
+
+## 4. Create the VM
+
+Compute Engine → VM instances → **Create instance**:
+
+- name `stress-test`, region **europe-west4**, any zone;
+- machine configuration: series **C2D**, machine type **`c2d-highcpu-56`**;
+- provisioning model: **Standard** (Spot is about a third of the price but can be stopped; the notebooks restart where
+  they stopped);
+- OS and storage → Change: **Ubuntu 24.04 LTS (x86/64)**, **100 GB**, balanced persistent disk;
+- Security → **Access scopes: "Allow full access to all Cloud APIs"** (the default can only read Cloud Storage);
+- **Create**, then **SSH**.
+
+Set up (once):
 
 ```bash
 sudo apt update && sudo apt install -y python3-venv git tmux
-git clone https://github.com/phunguyen285/stress-test-under-limited-visibiliy.git
+git config --global credential.helper store
+git clone https://github.com/phunguyen285/stress-test-under-limited-visibiliy.git     # username + token
 cd stress-test-under-limited-visibiliy
 git checkout claude/gracious-goodall-bsm5ze
 git config user.name "Phu Nguyen" && git config user.email "phu.nguyen.gd@gmail.com"
-git config credential.helper store            # asks for the token once
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-nproc                                         # the number of CPUs the notebooks will use
+nproc                                          # 56
 ```
 
-## 4. Stage-1 networks on the VM (once, about 25 minutes)
-
-The networks are not in git; notebook 3.1 generates them from their seeds and checks every one:
+Bucket with versioning (once; the name must be unique worldwide):
 
 ```bash
-tmux new -s run                               # keeps running if the SSH window closes (reattach: tmux attach -t run)
-source .venv/bin/activate
+BUCKET=gs://stress-test-phu-data
+gcloud storage buckets create $BUCKET --location=europe-west4 --uniform-bucket-level-access
+gcloud storage buckets update $BUCKET --versioning
+echo '{"rule": [{"action": {"type": "Delete"}, "condition": {"daysSinceNoncurrentTime": 90}}]}' > lifecycle.json
+gcloud storage buckets update $BUCKET --lifecycle-file=lifecycle.json && rm lifecycle.json
+```
+
+Versioning keeps the previous version of every file automatically when it is overwritten or deleted; the rule
+deletes old versions after 90 days.
+
+**Upload after every step** (only changed files are sent; `COMMIT.txt` records the code that produced the data):
+
+```bash
+git rev-parse HEAD > data/generated/COMMIT.txt
+gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/generated
+```
+
+**Long runs in tmux** (they keep running when the SSH window closes): `tmux new -s run` to start, `tmux attach -t run`
+to come back, Ctrl+B then D to leave it running. In every new shell: `cd stress-test-under-limited-visibiliy && source
+.venv/bin/activate`.
+
+## 5. Stage-1 networks (about 25 minutes)
+
+```bash
+git pull
 sed -i 's/RUN_GENERATION = False /RUN_GENERATION = True  /' 3_1_network_generation.ipynb
+grep -o 'RUN_GENERATION = [A-Za-z]*' 3_1_network_generation.ipynb | head -1   # RUN_GENERATION = True
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 3_1_network_generation.ipynb
-git status -sb                                # only the notebook and the figures (fonts) may have changed
-git checkout -- 3_1_network_generation.ipynb report/generation    # keep the pushed versions
+git status -sb                                 # only the notebook and the figures (fonts) may have changed
+git checkout -- 3_1_network_generation.ipynb report/generation     # keep the pushed versions
+git rev-parse HEAD > data/generated/COMMIT.txt
+gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/generated
 ```
 
-The notebook stops with an error if any network differs from its seed.
+The notebook stops with an error if any of the 8,000 networks differs from its seed.
 
-## 5. Notebook 6.0: choose τ (about 40 minutes)
+## 6. Ground truth and its verification (about 40 minutes)
 
 ```bash
 git pull
+sed -i 's/REPLICATIONS = \[0\] /REPLICATIONS = None/' 5_ground_truth.ipynb
+grep -o 'REPLICATIONS = [^ ]*' 5_ground_truth.ipynb      # REPLICATIONS = None
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 5_ground_truth.ipynb
+jupyter nbconvert --to notebook --execute --inplace 5_1_verification.ipynb
+git add 5_ground_truth.ipynb 5_1_verification.ipynb report/ground_truth
+git commit -m "Run notebooks 5 and 5.1: ground truth, 100 replications" && git push origin claude/gracious-goodall-bsm5ze
+git rev-parse HEAD > data/generated/COMMIT.txt
+gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/generated
+```
+
+Progress in a second shell: `ls data/generated/ground_truth/full_q*.runs.csv.gz | wc -l` (100 when done).
+**Stop the VM**; review the ground truth with Claude and choose the level-1 scenarios of the experiment.
+
+## 7. τ on the development samples (about 40 minutes)
+
+```bash
+git pull                                        # EXP_SCENARIOS as chosen
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 6_0_tau.ipynb
-git add 6_0_tau.ipynb report/experiment/ data/generated/stage1/samples_dev.csv
-git commit -m "Run notebook 6.0: tau on the development samples"
-git push origin claude/gracious-goodall-bsm5ze
+git add 6_0_tau.ipynb report/experiment data/generated/stage1/samples_dev.csv
+git commit -m "Run notebook 6.0: tau on the development samples" && git push origin claude/gracious-goodall-bsm5ze
+git rev-parse HEAD > data/generated/COMMIT.txt
+gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/generated
 ```
 
-Tell Claude: τ is set in `experiments.py` (`EXP_TAU`) and pushed. Stop the VM while waiting (Compute Engine →
-Stop); a stopped VM costs only its disk.
+**Stop the VM**; Claude sets `EXP_TAU` in `experiments.py` from the result and pushes.
 
-## 6. Notebook 6: one check sample (about 30 minutes)
+## 8. One check sample (about 30 minutes)
 
 ```bash
-git pull
+git pull                                        # EXP_TAU set
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 6_experiment.ipynb
 jupyter nbconvert --to notebook --execute --inplace 6_1_check_run.ipynb      # one random run, checked
-git add -A
-git commit -m "Run notebook 6: check sample" && git push origin claude/gracious-goodall-bsm5ze
+git add -A && git commit -m "Run notebook 6: check sample" && git push origin claude/gracious-goodall-bsm5ze
+git rev-parse HEAD > data/generated/COMMIT.txt
+gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/generated
 ```
 
-Review the checks with Claude before the full run.
+**Stop the VM**; review the checks with Claude.
 
-## 7. Notebook 6: part 1 (j = 0–29), then part 2 (j = 30–49)
+## 9. All samples (about 4 hours)
 
 ```bash
-sed -i 's/CHECK = \["k20_s00"\]/CHECK = None/' 6_experiment.ipynb
-jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 6_experiment.ipynb
+git pull
+sed -i 's/CHECK = \[\\"k20_s00\\"\]/CHECK = None/' 6_experiment.ipynb
+grep -o 'CHECK = [^ ]*' 6_experiment.ipynb | head -1                   # CHECK = None
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 6_experiment.ipynb   # part 1: j = 0-29
 git add -A && git commit -m "Run notebook 6: part 1 (j = 0-29)" && git push origin claude/gracious-goodall-bsm5ze
+sed -i 's/DRAWS = range(0, 30)/DRAWS = range(30, 50)/' 6_experiment.ipynb
+grep -o 'DRAWS = range([^)]*)' 6_experiment.ipynb                      # DRAWS = range(30, 50)
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 6_experiment.ipynb   # part 2: j = 30-49
+jupyter nbconvert --to notebook --execute --inplace 6_1_check_run.ipynb
+git add -A && git commit -m "Run notebook 6: part 2 (j = 30-49)" && git push origin claude/gracious-goodall-bsm5ze
+git rev-parse HEAD > data/generated/COMMIT.txt
+gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/generated
 ```
 
-Part 2: `sed -i 's/DRAWS = range(0, 30)/DRAWS = range(30, 50)/' 6_experiment.ipynb`, run and push the same way.
-Notebook 6.1 can be run any time, on the VM or on your PC (`report/experiment/runs_sample.csv` is in git);
-each run checks another random run, or the one named in `PICK`.
+Progress: `ls data/generated/experiment/*.scores.csv.gz | wc -l` (240 after part 1, 400 after part 2). Notebook 6.1
+can also run on your PC (`report/experiment/runs_sample.csv` is in git); each run checks another random run.
 
-## 8. When finished
+## 10. When finished
 
-1. Optional: keep the full run files (`data/generated/experiment/`, about 0.5 GB) in a Cloud Storage bucket or
-   download them: `gcloud compute scp --recurse VM_NAME:~/stress-test-under-limited-visibiliy/data/generated/experiment .`
-2. **Delete the VM** (Compute Engine → Delete) so that the disk stops costing.
+1. Check the bucket has everything: `gcloud storage du --summarize gs://stress-test-phu-data` (about 1.5 GB).
+2. **Delete the VM** (Compute Engine → VM instances → Delete); the bucket stays.
+3. To use the data on any machine: `gcloud storage rsync --recursive gs://stress-test-phu-data/data/generated
+   data/generated` (download about $0.12 per GB); an older version: `gcloud storage ls --all-versions
+   gs://stress-test-phu-data/data/generated/...`.
