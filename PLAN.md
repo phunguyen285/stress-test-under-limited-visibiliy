@@ -75,6 +75,7 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 | 3 | Review the ground truth: all checks, which level-1 scenarios change the ranking | together | — |
 | 4 | Choose the level-1 scenarios of the experiment | user | — |
 | 5 | Restore the surrogate procedure (`surrogate.py`, from the git history) and write notebook 6: plan table of every run before simulating, ids and seeds from `experiments.py`, `SAMPLE_IDS` to run in two parts | Claude, tested before pushing | — |
+| 5b | Choose τ on development samples (j = 50–54, all k; never reported): largest τ with audit coverage ≥ 90% and top-20% precision not significantly lower than the strictest τ; set `EXP_TAU` | user runs notebook 6.0 (after step 4); Claude sets `EXP_TAU` | — |
 | 6 | Part 1: samples j = 0 … 29; check the mapping and the results | user runs, together review | — |
 | 7 | Part 2: samples j = 30 … 49; final results | user runs | — |
 | 8 | Paper: results for RQ1 and RQ2 | together | — |

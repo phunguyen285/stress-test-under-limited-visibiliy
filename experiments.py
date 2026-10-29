@@ -453,7 +453,13 @@ def trace_replication(job):
 EXP_SCENARIOS = tuple(SCENARIOS_L1.scenario_l1)   # level-1 scenarios of the experiment (to be chosen after notebook 5)
 EXP_PER_SCENARIO = 2                    # benchmark: runs per supplier and level-1 scenario
 EXP_TOP_SHARE = 0.2                     # the procedure focuses on the top 20% of the observed suppliers
+EXP_TAU = None                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
+                                        # samples) before the experiment is run; None refuses to run the experiment
+DEV_DRAWS = range(50, 55)               # development draws j = 50..54 (all k): used only to choose tau, never reported
+TAU_GRID = (1.0, 2.0, 3.0, 4.0, 5.0)    # tau values compared on the development samples
 EXP_DIR = "data/generated/experiment"   # <sample_id>.{runs,scores,items,new}.csv.gz per sample (not pushed)
+DEV_DIR = "data/generated/experiment_dev"   # <sample_id>.{runs,tau}.csv.gz per development sample (not pushed)
+DEV_SAMPLES = f"{STAGE1_DIR}/samples_dev.csv"   # stage-1 metadata of the development samples (pushed)
 EXP_OUT = "report/experiment"           # results of notebook 6 (pushed)
 
 
@@ -501,10 +507,12 @@ class ExpOracle:
         self.dem = [ms.Demand.equal(n.shape[0]) for n in self.nets]
         self.st = [scenario_settings(n) for n in self.nets]
         self.sc = SCENARIOS_L1.set_index("scenario_l1")
-        self._base = {}
+        self._base, self._y = {}, {}
         self.rows = []
 
     def __call__(self, g, s, j):
+        if (g, s, j) in self._y:                  # asked again (the copy of the budget of another tau): the same run
+            return self._y[(g, s, j)]
         nid, net, dem, st = self.nids[g], self.nets[g], self.dem[g], self.st[g]
         q = int(j)
         seed = run_seed(nid, q)
@@ -517,6 +525,7 @@ class ExpOracle:
         y = LS - self._base[(g, q)]
         self.rows.append(dict(sample_id=self.sid, network_id=nid, supplier=net.suppliers[int(s)], scenario_l1=l1, t0=t0,
                               duration=td, q=q, seed=seed, LS0=self._base[(g, q)], LS=LS, y=y))
+        self._y[(g, s, j)] = y
         return y
 
 
@@ -576,6 +585,9 @@ def experiment_sample(job):
     import surrogate as sg
     k, j = job["k"], job["j"]
     scen, per = tuple(job.get("scenarios", EXP_SCENARIOS)), job.get("per_scenario", EXP_PER_SCENARIO)
+    tau = job.get("tau", EXP_TAU)
+    if tau is None:
+        raise ValueError("EXP_TAU is not set: choose it on the development samples (notebook 6.0)")
     sid = sample_id(k, j)
     paths = exp_paths(sid)
     if all(os.path.exists(p) for p in paths.values()):
@@ -592,7 +604,7 @@ def experiment_sample(job):
     mnets, items, X = procedure_items(gen_ng, observed)
     B = len(observed) * len(scen) * per
     oracle = ExpOracle(sid, list(gen_ng), mnets, scen)
-    cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))))
+    cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))), tau=float(tau))
     res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j))
     budget_phase = {(oracle.nids[g], mnets[g].suppliers[s], q): ph
                     for (g, s, q), ph in res.get("phase_of", {}).items()}
@@ -653,3 +665,53 @@ def rerun_experiment(slots, links, samples, row, scenarios=EXP_SCENARIOS):
     m, _, _ = ms.paired(net, dem, st, ms.Disruption(net.suppliers.index(row["supplier"]), int(sc.t0), int(sc.duration),
                                                     SEVERITY), run_seed(nid, q))
     return m["y"]
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# development samples: choosing tau (notebook 6.0)
+# ----------------------------------------------------------------------------------------------------------------
+def dev_stage1_job(slots, links, k, j):
+    """The stage-1 job (netgen.run_stop, as notebook 3.1) of development sample (k, j): writes its networks."""
+    return dict(slots=slots, links=links, prods=sample_products(slots, k, j), R=GEN_R, seed=sample_seed(k, j),
+                n_rep=GEN_N_REP_EST, reuse_decline=REUSE_DECLINE, reuse=REUSE_FIT, lam=STOP_LAMBDA, p_max=STOP_P_MAX,
+                out_prefix=stage1_prefix(sample_id(k, j)))
+
+
+def dev_paths(sid):
+    return {k: f"{DEV_DIR}/{sid}.{k}.csv.gz" for k in ("runs", "tau")}
+
+
+def dev_sample(job):
+    """The procedure on one development sample for every tau of TAU_GRID (picklable), unless its files exist: training
+    once, then steps 4-8 for each tau from a copy of its state (surrogate.run_procedure, taus), same budget and seed as
+    in the experiment. job: dict(slots, links, k, j, P_star, scenarios, per_scenario). Writes DEV_DIR/<sample_id>.
+    {runs,tau}.csv.gz: every run with its ids; per tau and observed supplier: score, and per tau: audit coverage,
+    accepted items, runs used. Returns (sample_id, seconds)."""
+    import os
+    import netgen as ng
+    import surrogate as sg
+    k, j = job["k"], job["j"]
+    scen, per = tuple(job.get("scenarios", EXP_SCENARIOS)), job.get("per_scenario", EXP_PER_SCENARIO)
+    sid = sample_id(k, j)
+    paths = dev_paths(sid)
+    if all(os.path.exists(p) for p in paths.values()):
+        return sid, 0.0
+    t_ = time.time()
+    obs_ng, gen_ng = experiment_networks(job["slots"], job["links"], k, j, job["P_star"])
+    observed = sorted(obs_ng.active_all)
+    mnets, items, X = procedure_items(gen_ng, observed)
+    B = len(observed) * len(scen) * per
+    oracle = ExpOracle(sid, list(gen_ng), mnets, scen)
+    cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))))
+    res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j), taus=list(TAU_GRID))
+    rows = []
+    for tau, r in res.items():
+        a = r["audit"]
+        for name, score in r["scores"].items():
+            rows.append(dict(sample_id=sid, k=k, j=j, tau=tau, supplier=name, score=score, used=r["used"],
+                             accepted=r["n_accepted"], items=len(items), audited=len(a),
+                             audit_covered=float(a.covered.mean()) if len(a) else np.nan))
+    os.makedirs(DEV_DIR, exist_ok=True)
+    _write_gz(pd.DataFrame(oracle.rows).assign(model=SIM_MODEL), paths["runs"])
+    _write_gz(pd.DataFrame(rows), paths["tau"])
+    return sid, time.time() - t_
