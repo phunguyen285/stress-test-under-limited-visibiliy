@@ -509,11 +509,13 @@ class ExpOracle:
         self.sc = SCENARIOS_L1.set_index("scenario_l1")
         self._base, self._y = {}, {}
         self.rows = []
+        self.seconds = 0.0                        # time spent simulating (the rest of the procedure: the models)
 
     def __call__(self, g, s, j):
         if (g, s, j) in self._y:                  # asked again (the copy of the budget of another tau): the same run
             return self._y[(g, s, j)]
         nid, net, dem, st = self.nids[g], self.nets[g], self.dem[g], self.st[g]
+        t_ = time.time()
         q = int(j)
         seed = run_seed(nid, q)
         l1 = scenario_of(nid, q, self.scenarios)
@@ -526,6 +528,7 @@ class ExpOracle:
         self.rows.append(dict(sample_id=self.sid, network_id=nid, supplier=net.suppliers[int(s)], scenario_l1=l1, t0=t0,
                               duration=td, q=q, seed=seed, LS0=self._base[(g, q)], LS=LS, y=y))
         self._y[(g, s, j)] = y
+        self.seconds += time.time() - t_
         return y
 
 
@@ -566,6 +569,13 @@ def _benchmark_runs(sid, nid, net, names, scenarios, per_scenario):
     return rows
 
 
+def _host():
+    """The machine a run was timed on: name, processor, logical CPUs."""
+    import os
+    import platform
+    return f"{platform.node()} | {platform.processor() or platform.machine()} | {os.cpu_count()} CPUs"
+
+
 def exp_paths(sid):
     return {k: f"{EXP_DIR}/{sid}.{k}.csv.gz" for k in ("runs", "scores", "items", "new")}
 
@@ -598,14 +608,18 @@ def experiment_sample(job):
     observed = sorted(obs_ng.active_all)
     obs_mrp = ng.to_mrp(obs_ng)[0]
     # 1. benchmark
+    t1 = time.time()
     rows = _benchmark_runs(sid, observed_network_id(sid), obs_mrp, observed, scen, per)
+    sec_bench = time.time() - t1
     bench = pd.DataFrame(rows).groupby("supplier").y.agg(["mean", "size"])
     # 2. the procedure
+    t1 = time.time()
     mnets, items, X = procedure_items(gen_ng, observed)
     B = len(observed) * len(scen) * per
     oracle = ExpOracle(sid, list(gen_ng), mnets, scen)
     cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))), tau=float(tau))
     res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j))
+    sec_proc = time.time() - t1
     budget_phase = {(oracle.nids[g], mnets[g].suppliers[s], q): ph
                     for (g, s, q), ph in res.get("phase_of", {}).items()}
     proc_rows = pd.DataFrame(oracle.rows)
@@ -622,6 +636,7 @@ def experiment_sample(job):
     scores["full_simulation_runs"] = len(items) * len(scen) * per
     it = res["items"].drop(columns=["g", "s"]).assign(sample_id=sid)
     # 3. newly visible suppliers
+    t1 = time.time()
     S_ = job["samples"]
     new_rows = []
     targets = [(int(r_.k), r_.sample_id) for r_ in S_[(S_.j == j) & (S_.k > k)].itertuples()] + [(None, GT_NETWORK)]
@@ -643,6 +658,10 @@ def experiment_sample(job):
             sample_id=sid, k=k, j=j, k_prime=k2 if k2 is not None else len(slots["product"].unique()), target=sid2))
     new_df = pd.concat(new_rows, ignore_index=True) if new_rows else pd.DataFrame(
         columns=["supplier", "pred", "accepted", "sample_id", "k", "j", "k_prime", "target"])
+    scores = scores.assign(seconds_benchmark=sec_bench, seconds_procedure=sec_proc,
+                           seconds_procedure_simulation=oracle.seconds,
+                           seconds_procedure_models=sec_proc - oracle.seconds, seconds_new=time.time() - t1,
+                           host=_host())
     os.makedirs(EXP_DIR, exist_ok=True)
     for key, df in (("runs", runs), ("scores", scores), ("items", it), ("new", new_df)):
         _write_gz(df, paths[key])
