@@ -43,8 +43,19 @@ For each sample (k, j):
 
 1. **Benchmark.** Simulate every observed supplier in the observed subnetwork; rank them.
 2. **Proposed approach.** Stage 1: the 20 generated networks (done, notebook 3.1). Stage 2: the adaptive
-   simulation–surrogate procedure on them: it simulates part of the suppliers, predicts the rest, and ends with an
-   accepted surrogate. Rank the observed suppliers.
+   simulation–surrogate procedure on them, applied in full (restored from `surrogate.py`):
+   1. items: every active supplier in every generated network (observed suppliers are ranked; the others are
+      training data); 9 structural features per item, no simulation; groups of similar items;
+   2. initial set: a random sample of each group, simulated with a few seeds;
+   3. training rounds: fit the surrogate (mean and interval of the impact from the features); add the items with a
+      wide interval, near the top-set boundary or unlike those simulated; add seeds where the noise matters;
+   4. acceptance: an item with a narrow interval is predicted, not simulated;
+   5. calibration: a random sample of accepted items is simulated; the intervals are calibrated (conformal);
+   6. rejected observed items are simulated;
+   7. ranking: an observed supplier's score is its mean over the 20 networks (simulated mean or prediction);
+   8. audit: a random sample of predicted items is simulated after the ranking is frozen.
+
+   Output: the ranking of the observed suppliers and the accepted surrogate, used in RQ1 (a), RQ1 (b) and RQ2.
 3. **RQ1 (a), observed suppliers.** Compare both rankings (1 and 2) with the ground truth.
 4. **RQ1 (b), more visibility.** When more products become visible (larger k′ of the same draw j, up to the full
    network), the surrogate predicts the impacts of the newly visible suppliers from their features, without
