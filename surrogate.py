@@ -238,7 +238,7 @@ class ProcSettings:
     alpha: float = 0.1           # 1 - alpha: interval coverage
     tau: float = 4.0             # acceptance: raw interval width on log(1 + impact); set on development runs
     k_nn: int = 5
-    shares: tuple = (0.65, 0.15, 0.15, 0.05)       # training, calibration, rejected, audit (of the budget)
+    shares: tuple = (0.50, 0.10, 0.35, 0.05)       # training, calibration, rejected, audit (of the budget)
     gbt: dict = field(default_factory=lambda: dict(n_estimators=150, max_depth=2, learning_rate=0.05, subsample=0.8,
                                                    min_samples_leaf=3))
 
@@ -421,9 +421,14 @@ def _finish(st, cfg, tau, B, items_df):
         w = allocation_weights(mean, var, mu_b, cfg.sigma2_min, cfg.eps_mu)
         n_extra = min(max(10, len(simo) // 4), budget.left - audit_need)
         _spread(items, budget, simo, gs, ss, n_extra, w, cfg.uniform_frac, rng, "leftover")
-    # 7. ranking
+    # 7. ranking: a supplier's score is its mean over its trusted items (simulated, or accepted predictions); the
+    # predictions of items neither simulated nor accepted are used only for a supplier that has no trusted item
     simulated = items.n() > 0
-    sc, agg = scores_now(mu)
+    sc, agg_all = scores_now(mu)
+    trusted = simulated | accepted
+    agg = pd.Series(np.where(trusted, sc, np.nan)[obs]).groupby(names[obs]).mean()
+    agg = agg.fillna(agg_all.reindex(agg.index))
+    n_trusted = pd.Series(trusted[obs].astype(int)).groupby(names[obs]).sum()
     status = np.where(trained, "trained", np.where(simulated, np.where(rejected, "rejected_simulated", "calibration"),
                                                    np.where(accepted, "accepted", "unresolved")))
     top = agg.sort_values(ascending=False).index[:cfg.M]
@@ -448,7 +453,8 @@ def _finish(st, cfg, tau, B, items_df):
     tab = items_df.assign(group=grp, status=status, n_rep=[len(items.reps[i]) for i in range(n)],
                           score=sc, pred=np.expm1(mu), lo=np.expm1(lo - qplus[grp]), hi=np.expm1(hi + qplus[grp]),
                           width=hi - lo, novelty=nov, kappa=kappa[grp])
-    return dict(scores=agg.sort_values(ascending=False), top=list(top), f_s=f_s, W=W, items=tab, tau=tau,
+    return dict(scores=agg.sort_values(ascending=False), n_trusted=n_trusted, top=list(top), f_s=f_s, W=W, items=tab,
+                tau=tau,
                 audit=pd.DataFrame(audit), used=budget.used, by_phase=dict(budget.by_phase),
                 phase_of=dict(budget.phase_of), rounds=st["rnd"],
                 n_accepted=int(accepted.sum()), n_rejected=int(rejected.sum()),

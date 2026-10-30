@@ -59,7 +59,8 @@ depends on the start week, notebook 5.1). Ground truth of a supplier: its mean i
    4. acceptance: an item with a narrow interval is predicted, not simulated;
    5. calibration: a random sample of accepted items is simulated; the intervals are calibrated (conformal);
    6. rejected observed items are simulated;
-   7. ranking: an observed supplier's score is its mean over the 20 networks (simulated mean or prediction);
+   7. ranking: an observed supplier's score is its mean over its trusted items in the 20 networks (simulated, or an
+      accepted prediction); predictions neither simulated nor accepted count only for a supplier with no trusted item;
    8. audit: a random sample of predicted items is simulated after the ranking is frozen.
 
    Output: the ranking of the observed suppliers and the accepted surrogate, used in RQ1 (a), RQ1 (b) and RQ2.
@@ -106,6 +107,11 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
   in training, the surrogate never accepted an item, and each item's mean came from 3–4 random scenarios): 9
   durations at start week 53, 30 runs per scenario, the procedure in blocks of 9 runs, budget 10% of simulating
   every item; τ chosen again in notebook 6.0 (grid 0.5–4).
+- Known limitation of stage 1 (found on `k20_s00`): Panasonic (true rank 4) is ranked about 12th on average by the
+  proposed approach (benchmark about 8th). In the full network it has 11 materials with lead times of 33–48 weeks
+  and no backup, all in products hidden at k = 20; the generator gives Panasonic the 15–19-week lead times it
+  observed, so its generated networks understate it. Not a surrogate error: simulated directly in the generated
+  networks it ranks the same.
 - Sample sizes in stage 2: all 8 (k = 5, 10, …, 40), 50 samples each, run in two parts (j = 0–29, j = 30–49).
   Reason (stage 1): the generated networks help at every k, but the generator is valid from k = 20 (nodes) and
   k = 30 (nodes and edges); all k show whether the ranking follows the same thresholds.

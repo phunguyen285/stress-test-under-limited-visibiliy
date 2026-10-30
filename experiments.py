@@ -650,6 +650,7 @@ def experiment_sample(job):
     scores["procedure_budget_runs"] = B * len(scen)
     scores["items"] = len(items)
     scores["accepted"] = res["n_accepted"]
+    scores["procedure_trusted_items"] = res["n_trusted"].reindex(observed).to_numpy()
     scores["full_simulation_runs"] = len(items) * len(scen) * per
     it = res["items"].drop(columns=["g", "s"]).assign(sample_id=sid)
     # 3. newly visible suppliers
