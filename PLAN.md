@@ -49,7 +49,7 @@ depends on the start week, notebook 5.1). Ground truth of a supplier: its mean i
 2. **Proposed approach.** Stage 1: the 20 generated networks (done, notebook 3.1). Stage 2: the adaptive
    simulation–surrogate procedure on them, applied in full (restored from `surrogate.py`). Its unit is a **block**:
    the 9 runs of an item that cover every scenario once (their mean impact), so every item sees every scenario equally
-   often. **Budget**: 10% of simulating every item 30 blocks (`EXP_BUDGET_SHARE`), so most items must be predicted
+   often. **Budget**: 5% of simulating every item 30 blocks (`EXP_BUDGET_SHARE`), so most items must be predicted
    by the surrogate:
    1. items: every active supplier in every generated network (observed suppliers are ranked; the others are
       training data); 9 structural features per item, no simulation; groups of similar items;
@@ -105,8 +105,8 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 
 - Experiment design (after the first run with 2 runs per scenario and 90 random scenarios: every item was simulated
   in training, the surrogate never accepted an item, and each item's mean came from 3–4 random scenarios): 9
-  durations at start week 53, 30 runs per scenario, the procedure in blocks of 9 runs, budget 10% of simulating
-  every item; τ chosen again in notebook 6.0 (grid 0.5–4).
+  durations at start week 53, 30 runs per scenario, the procedure in blocks of 9 runs, budget 5% of simulating
+  every item (on `k20_s00`, 10% ranked no better than 5%); τ chosen again in notebook 6.0 (grid 0.5–4).
 - Known limitation of stage 1 (found on `k20_s00`): Panasonic (true rank 4) is ranked about 12th on average by the
   proposed approach (benchmark about 8th). In the full network it has 11 materials with lead times of 33–48 weeks
   and no backup, all in products hidden at k = 20; the generator gives Panasonic the 15–19-week lead times it

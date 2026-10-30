@@ -455,7 +455,7 @@ def trace_replication(job):
 EXP_SCENARIOS = tuple(scenario_l1(53, td) for td in GT_DURATIONS)   # level-1 scenarios of the experiment: start week
                                         # 53 (the ranking hardly depends on it: notebook 5.1), every duration 4-12
 EXP_PER_SCENARIO = 30                   # benchmark: runs per supplier and level-1 scenario
-EXP_BUDGET_SHARE = 0.10                 # procedure budget: this share of simulating every item EXP_PER_SCENARIO blocks
+EXP_BUDGET_SHARE = 0.05                 # procedure budget: this share of simulating every item EXP_PER_SCENARIO blocks
 EXP_TOP_SHARE = 0.2                     # the procedure focuses on the top 20% of the observed suppliers
 EXP_TAU = None                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
                                         # samples) before the experiment is run; None refuses to run the experiment
