@@ -445,18 +445,22 @@ def trace_replication(job):
 #   replication  q of a network: seed run_seed(network_id, q) and level-1 scenario scenario_of(network_id, q), the same
 #                for the undisrupted run and every supplier of the network (common random numbers)
 #   scenario     each network has a fixed random order of the level-1 scenarios in blocks: q = 0 .. S-1 covers every
-#                scenario once, q = S .. 2S-1 again, ...; an item simulated a few times draws its scenarios at random
-#                from the set; the benchmark (S x EXP_PER_SCENARIO runs per supplier) covers each exactly that often
+#                scenario once, q = S .. 2S-1 again, ...; the benchmark (S x EXP_PER_SCENARIO runs per supplier) covers
+#                each exactly EXP_PER_SCENARIO times
+#   block        the procedure's unit: block b of an item = its S runs q = bS .. (b+1)S - 1 (every scenario once); the
+#                item's value for block b is their mean impact, so every item sees every scenario equally often
 # Every simulated run is written with these ids (EXP_DIR/<sample_id>.runs.csv.gz) and can be simulated again from them
 # alone (rerun_experiment), for the verification.
 # ----------------------------------------------------------------------------------------------------------------
-EXP_SCENARIOS = tuple(SCENARIOS_L1.scenario_l1)   # level-1 scenarios of the experiment (to be chosen after notebook 5)
-EXP_PER_SCENARIO = 2                    # benchmark: runs per supplier and level-1 scenario
+EXP_SCENARIOS = tuple(scenario_l1(53, td) for td in GT_DURATIONS)   # level-1 scenarios of the experiment: start week
+                                        # 53 (the ranking hardly depends on it: notebook 5.1), every duration 4-12
+EXP_PER_SCENARIO = 30                   # benchmark: runs per supplier and level-1 scenario
+EXP_BUDGET_SHARE = 0.10                 # procedure budget: this share of simulating every item EXP_PER_SCENARIO blocks
 EXP_TOP_SHARE = 0.2                     # the procedure focuses on the top 20% of the observed suppliers
-EXP_TAU = 1.0                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
+EXP_TAU = None                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
                                         # samples) before the experiment is run; None refuses to run the experiment
 DEV_DRAWS = range(50, 55)               # development draws j = 50..54 (all k): used only to choose tau, never reported
-TAU_GRID = (1.0, 2.0, 3.0, 4.0, 5.0)    # tau values compared on the development samples
+TAU_GRID = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0)   # tau values compared on the development samples
 EXP_DIR = "data/generated/experiment"   # <sample_id>.{runs,scores,items,new}.csv.gz per sample (not pushed)
 DEV_DIR = "data/generated/experiment_dev"   # <sample_id>.{runs,tau}.csv.gz per development sample (not pushed)
 DEV_SAMPLES = f"{STAGE1_DIR}/samples_dev.csv"   # stage-1 metadata of the development samples (pushed)
@@ -499,8 +503,9 @@ def experiment_networks(slots, links, k, j, P_star):
 
 
 class ExpOracle:
-    """Impact of disrupting supplier s of network g in replication j = q (surrogate.Budget calls it), with the seed and
-    the level-1 scenario of (network, q). Every run is recorded with its ids in rows."""
+    """Impact of disrupting supplier s of network g in block b (surrogate.Budget calls it with j = b): the mean impact
+    of its S runs q = bS .. (b+1)S - 1, which cover every level-1 scenario once (scenario_of), each with the seed of
+    (network, q). Every run is recorded with its ids in rows."""
 
     def __init__(self, sid, nids, nets, scenarios=EXP_SCENARIOS):
         self.sid, self.nids, self.nets, self.scenarios = sid, list(nids), list(nets), tuple(scenarios)
@@ -511,23 +516,27 @@ class ExpOracle:
         self.rows = []
         self.seconds = 0.0                        # time spent simulating (the rest of the procedure: the models)
 
-    def __call__(self, g, s, j):
-        if (g, s, j) in self._y:                  # asked again (the copy of the budget of another tau): the same run
-            return self._y[(g, s, j)]
+    def __call__(self, g, s, b):
+        if (g, s, b) in self._y:                  # asked again (the copy of the budget of another tau): the same block
+            return self._y[(g, s, b)]
         nid, net, dem, st = self.nids[g], self.nets[g], self.dem[g], self.st[g]
         t_ = time.time()
-        q = int(j)
-        seed = run_seed(nid, q)
-        l1 = scenario_of(nid, q, self.scenarios)
-        t0, td = int(self.sc.loc[l1, "t0"]), int(self.sc.loc[l1, "duration"])
-        draws = ms._draws(net, dem, st, seed)
-        if (g, q) not in self._base:
-            self._base[(g, q)] = ms.simulate(net, dem, st, None, seed, draws=draws)["LS"]
-        LS = ms.simulate(net, dem, st, ms.Disruption(int(s), t0, td, SEVERITY), seed, draws=draws)["LS"]
-        y = LS - self._base[(g, q)]
-        self.rows.append(dict(sample_id=self.sid, network_id=nid, supplier=net.suppliers[int(s)], scenario_l1=l1, t0=t0,
-                              duration=td, q=q, seed=seed, LS0=self._base[(g, q)], LS=LS, y=y))
-        self._y[(g, s, j)] = y
+        S = len(self.scenarios)
+        ys = []
+        for q in range(int(b) * S, (int(b) + 1) * S):
+            seed = run_seed(nid, q)
+            l1 = scenario_of(nid, q, self.scenarios)
+            t0, td = int(self.sc.loc[l1, "t0"]), int(self.sc.loc[l1, "duration"])
+            draws = ms._draws(net, dem, st, seed)
+            if (g, q) not in self._base:
+                self._base[(g, q)] = ms.simulate(net, dem, st, None, seed, draws=draws)["LS"]
+            LS = ms.simulate(net, dem, st, ms.Disruption(int(s), t0, td, SEVERITY), seed, draws=draws)["LS"]
+            ys.append(LS - self._base[(g, q)])
+            self.rows.append(dict(sample_id=self.sid, network_id=nid, supplier=net.suppliers[int(s)], scenario_l1=l1,
+                                  t0=t0, duration=td, q=q, block=int(b), seed=seed, LS0=self._base[(g, q)], LS=LS,
+                                  y=ys[-1]))
+        y = float(np.mean(ys))
+        self._y[(g, s, b)] = y
         self.seconds += time.time() - t_
         return y
 
@@ -569,6 +578,11 @@ def _benchmark_runs(sid, nid, net, names, scenarios, per_scenario):
     return rows
 
 
+def procedure_budget(n_items, per_scenario=EXP_PER_SCENARIO, share=EXP_BUDGET_SHARE):
+    """Budget of the procedure in blocks (S runs each): share of simulating every item per_scenario blocks."""
+    return int(math.ceil(share * n_items * per_scenario))
+
+
 def _host():
     """The machine a run was timed on: name, processor, logical CPUs."""
     import os
@@ -584,8 +598,8 @@ def experiment_sample(job):
     """The experiment for one sample (picklable), unless its files exist. job: dict(slots, links, k, j, P_star,
     samples: samples.csv as a DataFrame (for the larger samples of the same draw), scenarios, per_scenario).
       1. benchmark: every observed active supplier of the observed subnetwork, S x per_scenario replications;
-      2. the procedure (surrogate.run_procedure) on the R generated networks, with the same number of replications as
-         the benchmark (budget B); M = the top EXP_TOP_SHARE of the observed suppliers;
+      2. the procedure (surrogate.run_procedure) on the R generated networks, budget B = procedure_budget blocks
+         (S runs each, every scenario once); M = the top EXP_TOP_SHARE of the observed suppliers;
       3. newly visible suppliers: for every larger sample k' of the same draw j and for the full network, the frozen
          surrogate predicts the suppliers observed there but not here, from their features (generated networks of
          (k', j); the full network itself), without simulation.
@@ -615,7 +629,7 @@ def experiment_sample(job):
     # 2. the procedure
     t1 = time.time()
     mnets, items, X = procedure_items(gen_ng, observed)
-    B = len(observed) * len(scen) * per
+    B = procedure_budget(len(items), per)
     oracle = ExpOracle(sid, list(gen_ng), mnets, scen)
     cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))), tau=float(tau))
     res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j))
@@ -623,7 +637,7 @@ def experiment_sample(job):
     budget_phase = {(oracle.nids[g], mnets[g].suppliers[s], q): ph
                     for (g, s, q), ph in res.get("phase_of", {}).items()}
     proc_rows = pd.DataFrame(oracle.rows)
-    proc_rows["phase"] = [budget_phase.get((r.network_id, r.supplier, r.q), "") for r in proc_rows.itertuples()]
+    proc_rows["phase"] = [budget_phase.get((r.network_id, r.supplier, r.block), "") for r in proc_rows.itertuples()]
     runs = pd.concat([pd.DataFrame(rows), proc_rows], ignore_index=True)
     runs.insert(0, "model", SIM_MODEL)
     scores = pd.DataFrame(dict(supplier=observed)).assign(
@@ -632,7 +646,10 @@ def experiment_sample(job):
     scores.insert(0, "sample_id", sid)
     scores.insert(1, "k", k)
     scores.insert(2, "j", j)
-    scores["procedure_runs_total"] = res["used"]
+    scores["procedure_runs_total"] = res["used"] * len(scen)
+    scores["procedure_budget_runs"] = B * len(scen)
+    scores["items"] = len(items)
+    scores["accepted"] = res["n_accepted"]
     scores["full_simulation_runs"] = len(items) * len(scen) * per
     it = res["items"].drop(columns=["g", "s"]).assign(sample_id=sid)
     # 3. newly visible suppliers
@@ -719,7 +736,7 @@ def dev_sample(job):
     obs_ng, gen_ng = experiment_networks(job["slots"], job["links"], k, j, job["P_star"])
     observed = sorted(obs_ng.active_all)
     mnets, items, X = procedure_items(gen_ng, observed)
-    B = len(observed) * len(scen) * per
+    B = procedure_budget(len(items), per)
     oracle = ExpOracle(sid, list(gen_ng), mnets, scen)
     cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))))
     res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j), taus=list(TAU_GRID))
