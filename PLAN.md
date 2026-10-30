@@ -27,8 +27,8 @@
 
 ## 3. Research questions
 
-- **RQ1.** How well does the proposed approach (stage 1 + stage 2) identify critical suppliers under limited
-  visibility k?
+- **RQ1.** How well does the proposed approach (stage 1 + stage 2) rank the suppliers under limited visibility k:
+  the observed ones, and those that become visible as visibility grows to k′ ≥ k (up to the full network)?
 - **RQ2.** How much simulation does the adaptive simulation–surrogate procedure save, at that ranking quality?
 
 ## 4. Design (one experiment for RQ1 and RQ2)
@@ -41,9 +41,16 @@ Two references, both scored against the same ground truth:
 
 For each sample (k, j):
 
-1. **Benchmark.** Simulate every observed supplier in the observed subnetwork; rank them.
+Scenarios of the experiment: start week 53, the 9 durations 4–12 weeks (`T53_D04` … `T53_D12`; the ranking hardly
+depends on the start week, notebook 5.1). Ground truth of a supplier: its mean impact over these 9 scenarios.
+
+1. **Benchmark.** Simulate every observed supplier in the observed subnetwork, 9 scenarios × 30 runs (270 runs per
+   supplier); rank them by mean impact.
 2. **Proposed approach.** Stage 1: the 20 generated networks (done, notebook 3.1). Stage 2: the adaptive
-   simulation–surrogate procedure on them, applied in full (restored from `surrogate.py`):
+   simulation–surrogate procedure on them, applied in full (restored from `surrogate.py`). Its unit is a **block**:
+   the 9 runs of an item that cover every scenario once (their mean impact), so every item sees every scenario equally
+   often. **Budget**: 10% of simulating every item 30 blocks (`EXP_BUDGET_SHARE`), so most items must be predicted
+   by the surrogate:
    1. items: every active supplier in every generated network (observed suppliers are ranked; the others are
       training data); 9 structural features per item, no simulation; groups of similar items;
    2. initial set: a random sample of each group, simulated with a few seeds;
@@ -60,7 +67,12 @@ For each sample (k, j):
 4. **RQ1 (b), more visibility.** When more products become visible (larger k′ of the same draw j, up to the full
    network), the surrogate predicts the impacts of the newly visible suppliers from their features, without
    simulation; compare with the ground truth (their impacts in the full network).
-5. **RQ2.** Number of runs the procedure used in step 2, against the number needed to simulate every supplier in the
+5. **RQ1, combined (main result, notebook 6 §5b).** One ranking of every supplier visible at k′ ≥ k (k′ = k is
+   (a); k′ = 86 is the full network, all 139 suppliers): observed suppliers by the procedure, newly visible ones by
+   the surrogate, 0 extra runs. Against the old benchmark (the benchmark at k, new suppliers ranked last, 0 extra
+   runs) and the re-simulated benchmark (the benchmark of sample (k′, j): the new suppliers simulated, extra runs).
+   Measures: Spearman, Kendall, NDCG (gain = true impact), top-20% precision.
+6. **RQ2.** Number of runs the procedure used in step 2, against the number needed to simulate every supplier in the
    20 generated networks.
 
 Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), never on row order.
@@ -90,6 +102,10 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 
 ## 7. Decisions
 
+- Experiment design (after the first run with 2 runs per scenario and 90 random scenarios: every item was simulated
+  in training, the surrogate never accepted an item, and each item's mean came from 3–4 random scenarios): 9
+  durations at start week 53, 30 runs per scenario, the procedure in blocks of 9 runs, budget 10% of simulating
+  every item; τ chosen again in notebook 6.0 (grid 0.5–4).
 - Sample sizes in stage 2: all 8 (k = 5, 10, …, 40), 50 samples each, run in two parts (j = 0–29, j = 30–49).
   Reason (stage 1): the generated networks help at every k, but the generator is valid from k = 20 (nodes) and
   k = 30 (nodes and edges); all k show whether the ranking follows the same thresholds.
