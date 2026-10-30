@@ -16,3 +16,5 @@ __pycache__/
 data/generated/stage1/*.csv.gz
 data/generated/runs/
 data/generated/ground_truth/
+data/generated/experiment/
+data/generated/experiment_dev/

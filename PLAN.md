@@ -27,8 +27,8 @@
 
 ## 3. Research questions
 
-- **RQ1.** How well does the proposed approach (stage 1 + stage 2) identify critical suppliers under limited
-  visibility k?
+- **RQ1.** How well does the proposed approach (stage 1 + stage 2) rank the suppliers under limited visibility k:
+  the observed ones, and those that become visible as visibility grows to k′ ≥ k (up to the full network)?
 - **RQ2.** How much simulation does the adaptive simulation–surrogate procedure save, at that ranking quality?
 
 ## 4. Design (one experiment for RQ1 and RQ2)
@@ -60,7 +60,12 @@ For each sample (k, j):
 4. **RQ1 (b), more visibility.** When more products become visible (larger k′ of the same draw j, up to the full
    network), the surrogate predicts the impacts of the newly visible suppliers from their features, without
    simulation; compare with the ground truth (their impacts in the full network).
-5. **RQ2.** Number of runs the procedure used in step 2, against the number needed to simulate every supplier in the
+5. **RQ1, combined (main result, notebook 6 §5b).** One ranking of every supplier visible at k′ ≥ k (k′ = k is
+   (a); k′ = 86 is the full network, all 139 suppliers): observed suppliers by the procedure, newly visible ones by
+   the surrogate, 0 extra runs. Against the old benchmark (the benchmark at k, new suppliers ranked last, 0 extra
+   runs) and the re-simulated benchmark (the benchmark of sample (k′, j): the new suppliers simulated, extra runs).
+   Measures: Spearman, Kendall, NDCG (gain = true impact), top-20% precision.
+6. **RQ2.** Number of runs the procedure used in step 2, against the number needed to simulate every supplier in the
    20 generated networks.
 
 Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), never on row order.
