@@ -121,3 +121,19 @@ the supplier is in the network,PASS,
 same impact,PASS,y = 11 (stored 11)
 the disrupted supplier ships nothing during the outage,PASS,0 units
 20 random runs simulated again: the same impact,PASS,20 of 20
+At file://data/generated/**, worker process 21691 thread 136390975067968 listed 1629...
+At gs://stress-test-phu-data/data/generated/**, worker process 21691 thread 136390975067968 listed 2585...
+Copying file://data/generated/COMMIT.txt to gs://stress-test-phu-data/data/generated/COMMIT.txt
+Copying file://data/generated/experiment/k20_s00.items.csv.gz to gs://stress-test-phu-data/data/generated/experiment/k20_s00.items.csv.gz
+  
+Copying file://data/generated/experiment/k20_s00.new.csv.gz to gs://stress-test-phu-data/data/generated/experiment/k20_s00.new.csv.gz
+Copying file://data/generated/experiment/k20_s00.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment/k20_s00.runs.csv.gz
+Copying file://data/generated/experiment/k20_s00.scores.csv.gz to gs://stress-test-phu-data/data/generated/experiment/k20_s00.scores.csv.gz
+.
+
+Average throughput: 22.2MiB/s
+=== 2026-10-31 01:36 UTC experiment: part 1 (j = 0-29)
+"CHECK = None
+[NbConvertApp] Converting notebook 6_experiment.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 214359 bytes to 6_experiment.ipynb

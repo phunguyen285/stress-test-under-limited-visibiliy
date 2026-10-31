@@ -1,0 +1,9 @@
+check,result,detail
+every sample: model,PASS,240 of 240
+every sample: benchmark,PASS,240 of 240
+every sample: networks,PASS,240 of 240
+every sample: ids,PASS,240 of 240
+every sample: budget,PASS,240 of 240
+every sample: blocks,PASS,240 of 240
+every sample: in_ground_truth,PASS,240 of 240
+20 runs simulated again from their ids are identical,PASS,20 of 20
