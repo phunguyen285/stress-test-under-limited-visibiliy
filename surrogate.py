@@ -238,6 +238,8 @@ class ProcSettings:
     alpha: float = 0.1           # 1 - alpha: interval coverage
     tau: float = 4.0             # acceptance: raw interval width on log(1 + impact); set on development runs
     k_nn: int = 5
+    accept_below_top: bool = False   # accept only items whose interval lies below the top-M boundary (items that may
+                                     # be in the top set are always simulated)
     shares: tuple = (0.50, 0.10, 0.35, 0.05)       # training, calibration, rejected, audit (of the budget)
     gbt: dict = field(default_factory=lambda: dict(n_estimators=150, max_depth=2, learning_rate=0.05, subsample=0.8,
                                                    min_samples_leaf=3))
@@ -376,6 +378,9 @@ def _finish(st, cfg, tau, B, items_df):
 
     unevaluated = ~trained
     accepted = unevaluated & (hi - lo <= tau) & (nov <= kappa[grp])
+    if cfg.accept_below_top:
+        _, agg0 = scores_now(mu)
+        accepted &= np.expm1(hi) < top_boundary(agg0.to_numpy(), cfg.M)
     rejected = unevaluated & ~accepted
     # 5. calibration: accepted observed items at random within groups
     pool = np.flatnonzero(accepted & obs)
