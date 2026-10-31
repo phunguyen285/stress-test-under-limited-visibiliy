@@ -1,0 +1,8 @@
+=== 2026-10-30 22:59 UTC files of the 2-per-scenario design moved to data/old_per2/
+=== 2026-10-30 22:59 UTC tau on the development samples (notebook 6.0)
+[NbConvertApp] Converting notebook 6_0_tau.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 27389 bytes to 6_0_tau.ipynb
+tau,coverage,precision,accepted,scenarios
+4.0,0.940080971659919,0.8434444907779138,0.6455887255470009,9
+460:EXP_TAU = 4.0                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
