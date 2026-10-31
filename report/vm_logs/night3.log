@@ -6,3 +6,118 @@
 tau,coverage,precision,accepted,scenarios
 4.0,0.940080971659919,0.8434444907779138,0.6455887255470009,9
 460:EXP_TAU = 4.0                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
+At file://data/generated/**, worker process 20502 thread 135202141624128 listed 1625...
+At gs://stress-test-phu-data/data/generated/**, worker process 20502 thread 135202141624128 listed 2585...
+Copying file://data/generated/COMMIT.txt to gs://stress-test-phu-data/data/generated/COMMIT.txt
+Copying file://data/generated/experiment_dev/k05_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s50.runs.csv.gz
+  
+Copying file://data/generated/experiment_dev/k05_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k05_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k05_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k05_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k05_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k05_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k05_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k05_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k05_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k05_s54.tau.csv.gz
+Copying file://data/generated/experiment_dev/k10_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s50.runs.csv.gz
+Copying file://data/generated/experiment_dev/k10_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k10_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k10_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k10_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k10_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k10_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k10_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k10_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k10_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k10_s54.tau.csv.gz
+Copying file://data/generated/experiment_dev/k15_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s50.runs.csv.gz
+Copying file://data/generated/experiment_dev/k15_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k15_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k15_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k15_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k15_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k15_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k15_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k15_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k15_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k15_s54.tau.csv.gz
+Copying file://data/generated/experiment_dev/k20_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s50.runs.csv.gz
+Copying file://data/generated/experiment_dev/k20_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k20_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k20_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k20_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k20_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k20_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k20_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k20_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k20_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k20_s54.tau.csv.gz
+Copying file://data/generated/experiment_dev/k25_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s50.runs.csv.gz
+Copying file://data/generated/experiment_dev/k25_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k25_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k25_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k25_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k25_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k25_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k25_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k25_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k25_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k25_s54.tau.csv.gz
+Copying file://data/generated/experiment_dev/k30_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s50.runs.csv.gz
+Copying file://data/generated/experiment_dev/k30_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k30_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k30_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k30_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k30_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k30_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k30_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k30_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k30_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k30_s54.tau.csv.gz
+Copying file://data/generated/experiment_dev/k35_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s50.runs.csv.gz
+Copying file://data/generated/experiment_dev/k35_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k35_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k35_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k35_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k35_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k35_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k35_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k35_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k35_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k35_s54.tau.csv.gz
+Copying file://data/generated/experiment_dev/k40_s50.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s50.runs.csv.gz
+Copying file://data/generated/experiment_dev/k40_s50.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s50.tau.csv.gz
+Copying file://data/generated/experiment_dev/k40_s51.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s51.runs.csv.gz
+Copying file://data/generated/experiment_dev/k40_s51.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s51.tau.csv.gz
+Copying file://data/generated/experiment_dev/k40_s52.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s52.runs.csv.gz
+Copying file://data/generated/experiment_dev/k40_s52.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s52.tau.csv.gz
+Copying file://data/generated/experiment_dev/k40_s53.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s53.runs.csv.gz
+Copying file://data/generated/experiment_dev/k40_s53.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s53.tau.csv.gz
+Copying file://data/generated/experiment_dev/k40_s54.runs.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s54.runs.csv.gz
+Copying file://data/generated/experiment_dev/k40_s54.tau.csv.gz to gs://stress-test-phu-data/data/generated/experiment_dev/k40_s54.tau.csv.gz
+.
+
+Average throughput: 219.5MiB/s
+=== 2026-10-31 00:36 UTC experiment: check sample (notebook 6, CHECK = k20_s00) and a random run check (6.1)
+"CHECK = [\"k20_s00\"]
+[NbConvertApp] Converting notebook 6_experiment.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 114795 bytes to 6_experiment.ipynb
+check,result,detail
+every sample: model,PASS,1 of 1
+every sample: benchmark,PASS,1 of 1
+every sample: networks,PASS,1 of 1
+every sample: ids,PASS,1 of 1
+every sample: budget,PASS,1 of 1
+every sample: blocks,PASS,1 of 1
+every sample: in_ground_truth,PASS,1 of 1
+20 runs simulated again from their ids are identical,PASS,20 of 20
+[NbConvertApp] Converting notebook 6_1_check_run.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 192250 bytes to 6_1_check_run.ipynb
+check,result,detail
+the network belongs to the sample,PASS,k20_s00_obs in k20_s00
+"the seed is the one derived from (network, q)",PASS,1971415555
+"the level-1 scenario is the one derived from (network, q)",PASS,T53_D09
+start week and duration as in the scenario id,PASS,"t0 = 53, duration 9"
+simulated with the current model,PASS,backup capacity shared
+the supplier is in the network,PASS,
+"same lost sales, undisrupted and disrupted",PASS,1982 / 1993 (stored 1982 / 1993)
+same impact,PASS,y = 11 (stored 11)
+the disrupted supplier ships nothing during the outage,PASS,0 units
+20 random runs simulated again: the same impact,PASS,20 of 20
