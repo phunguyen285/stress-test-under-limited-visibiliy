@@ -804,6 +804,9 @@ def trace_run(slots, links, samples, row, scenarios=EXP_SCENARIOS):
 #   budget2.5, budget10   budget share 2.5% and 10% (main run: 5%)
 #   R10       the first 10 of the 20 generated networks
 #   start58   the 9 durations starting in week 58 (main run: week 53); the benchmark is simulated again
+#   rerun     no change: must reproduce the main run exactly on the same machine (the procedure's path depends on the
+#             floating-point results of the machine and library versions; every simulation run does not)
+#   seed2     another seed of the procedure (its own random choices): how much the results depend on them
 # Every other setting as in the main run (notebook 6), whose results are the reference (variant "main").
 # ----------------------------------------------------------------------------------------------------------------
 VAR_DRAWS = range(0, 10)
@@ -814,6 +817,8 @@ VARIANTS = {
     "budget10": dict(budget_share=0.10),
     "R10": dict(R=10),
     "start58": dict(scenarios=tuple(scenario_l1(58, td) for td in GT_DURATIONS)),
+    "rerun": dict(),
+    "seed2": dict(seed_key=9),
 }
 VAR_DIR = "data/generated/variants"     # <variant>/<sample_id>.{runs,scores,new}.csv.gz (not pushed)
 
@@ -867,7 +872,7 @@ def variant_sample(job):
     else:
         cfg = replace(sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))), tau=float(EXP_TAU)),
                       **v.get("cfg", {}))
-        res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j))
+        res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(v.get("seed_key", 6), k, j))
         score, used, n_acc = res["scores"], res["used"], res["n_accepted"]
         new_df = _new_suppliers(slots, links, job["samples"], k, j, observed, res["frozen"], cfg,
                                 R=R if R != GEN_R else None)
