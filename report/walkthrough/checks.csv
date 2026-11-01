@@ -3,6 +3,10 @@ check,result,detail
 "toy: production every week, simulator = hand",PASS,
 "toy: lost sales every week (both runs), simulator = hand",PASS,
 toy: impact y = LS disrupted - LS undisrupted,PASS,"simulator 58, hand 58 - 0"
+"30 random networks: oh every week, mrp_sim = loop_sim",PASS,30 of 30
+"30 random networks: Y every week, mrp_sim = loop_sim",PASS,30 of 30
+"30 random networks: ship every week, mrp_sim = loop_sim",PASS,30 of 30
+"30 random networks: LS every week, mrp_sim = loop_sim",PASS,30 of 30
 seed derived from the ids,PASS,721348855
 scenario derived from the ids,PASS,T53_D12
 simulated again: the same lost sales and impact,PASS,"LS0 2126, LS 4287, y 2161 (stored 2126, 4287, 2161)"
