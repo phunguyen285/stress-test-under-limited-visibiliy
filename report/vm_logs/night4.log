@@ -1,0 +1,14 @@
+=== 2026-10-31 21:03 UTC variants (notebook 7)
+400
+[NbConvertApp] Converting notebook 7_variants.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[NbConvertApp] Writing 200550 bytes to 7_variants.ipynb
+check,result,detail
+"every (variant, sample): model",PASS,640 of 640
+"every (variant, sample): ids",PASS,640 of 640
+"every (variant, sample): networks",PASS,640 of 640
+"every (variant, sample): blocks",PASS,640 of 640
+"every (variant, sample): budget",PASS,640 of 640
+"every (variant, sample): benchmark",PASS,640 of 640
+20 runs simulated again from their ids are identical,PASS,20 of 20
+variant rerun reproduces the main run's scores exactly,PASS,6688 of 6688 supplier scores

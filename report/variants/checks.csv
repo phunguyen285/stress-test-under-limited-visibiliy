@@ -1,0 +1,9 @@
+check,result,detail
+"every (variant, sample): model",PASS,640 of 640
+"every (variant, sample): ids",PASS,640 of 640
+"every (variant, sample): networks",PASS,640 of 640
+"every (variant, sample): blocks",PASS,640 of 640
+"every (variant, sample): budget",PASS,640 of 640
+"every (variant, sample): benchmark",PASS,640 of 640
+20 runs simulated again from their ids are identical,PASS,20 of 20
+variant rerun reproduces the main run's scores exactly,PASS,6688 of 6688 supplier scores
