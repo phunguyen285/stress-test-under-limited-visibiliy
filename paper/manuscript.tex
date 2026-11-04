@@ -65,6 +65,8 @@
     \usepackage{enumitem}   % compact itemize
     \usepackage{tabularx} % for tabularx environment
     \usepackage{makecell}
+    \usepackage{algorithm}
+    \usepackage{algpseudocode}
     \usepackage[normalem]{ulem}
 
 	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -753,23 +755,41 @@ The generated networks of one sample share the parameters fitted on that sample,
 \section*{Appendix A: Network generation and parameter estimation}
 \refstepcounter{section}\label{app:generator}
 
-\paragraph{Algorithm.} One generated network; the $R$ networks run it with independent random numbers.
-\begin{enumerate}[leftmargin=*,itemsep=1pt]
-  \item $G\leftarrow G^{\mathrm{obs}}$; $u_m\leftarrow$ number of observed products using $m$.
-  \item \textbf{repeat} until the stopping rule (eq.~\ref{eq:stop}) holds:
-  \begin{enumerate}[itemsep=0pt]
-    \item New product $p$; draw its composition $(n_{pc})_{c\in\mathcal C}$ from the observed products, equal weights.
-    \item For each category-$c$ slot: with probability $1-\nu_c(P)$ and $\mathcal M^{\mathrm{elig}}_{c,p}\neq\emptyset$, reuse $m$ by eq.~(\ref{eq:reusechoice}); otherwise create $m$, draw $K_m\sim F_{K,c}$, and for $j=1,\dots,K_m$ create a supplier with probability $\pi_c(n_c)$ (or if $\mathcal S^{\mathrm{elig}}_{mp}=\emptyset$), else choose one by eq.~(\ref{eq:select}); draw $L_{sm}$; the first supplier is active.
-    \item Draw $q_{pm}=1+Y$, $Y\sim\mathrm{NB}(r_{q,c},p_{q,c})$; add the slot; $u_m\leftarrow u_m+1$.
-  \end{enumerate}
-\end{enumerate}
+Algorithm~\ref{alg:generator} grows one network from the observed subnetwork; the $R$ networks run it together, each with its own random numbers, until the stopping rule of eq.~(\ref{eq:stop}) holds.
 
-\paragraph{Estimation.} The new-supplier probability declines with the number $n$ of category-$c$ suppliers,
+\begin{algorithm}[htbp]
+\caption{Growth of one generated network.}
+\label{alg:generator}
+\small
+\begin{algorithmic}[1]
+\Require observed subnetwork $G^{\mathrm{obs}}$, parameters of Table~\ref{tab:estimation}
+\State $G\gets G^{\mathrm{obs}}$; $u_m\gets$ number of observed products that use $m$
+\Repeat
+  \State add a product $p$ with a composition $(n_{pc})_{c\in\mathcal C}$ drawn from the observed products, equal weights
+  \ForAll{category-$c$ slots of $p$}
+    \If{a draw with probability $1-\nu_c(P)$ succeeds and $\mathcal M^{\mathrm{elig}}_{c,p}\neq\emptyset$}
+      \State reuse a material $m$ drawn by eq.~(\ref{eq:reusechoice}); it keeps $\mathcal A_m$ and its lead times
+    \Else
+      \State create a material $m$ and draw $K_m\sim F_{K,c}$
+      \For{$j=1,\dots,K_m$}
+        \State with probability $\pi_c(n_c)$, or if $\mathcal S^{\mathrm{elig}}_{mp}=\emptyset$, create a supplier; otherwise choose one by eq.~(\ref{eq:select})
+        \State add it to $\mathcal A_m$ and draw $L_{sm}$; the first supplier assigned is active
+      \EndFor
+    \EndIf
+    \State draw $q_{pm}=1+Y$, $Y\sim\mathrm{NB}(r_{q,c},p_{q,c})$, and set $u_m\gets u_m+1$
+  \EndFor
+\Until{the stopping rule of eq.~(\ref{eq:stop}) holds}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection*{Parameter estimation}
+
+Table~\ref{tab:estimation} lists the parameters. The new-supplier probability declines with the number $n$ of category-$c$ suppliers already in the network:
 \begin{equation}
   \pi_c(n)=\pi^0_c\,(1+n)^{-\theta_c},\qquad \theta_c\geq0.
   \label{eq:pidecline}
 \end{equation}
-With $I_c$ the category-$c$ slots and $D_c$ their distinct materials, the observed repetition rate is $r_c^{\mathrm{obs}}=1-D_c/I_c$. Because $r_c^{\mathrm{obs}}$ averages over all positions, including the first products, it understates the reuse the next product sees; $\nu_c$ and $\pi_c$ are therefore fitted by weighted log-log least squares on the marginal new-material and new-supplier shares of the observed products over random orders ($\nu_c$ on the later half of the positions). Table~\ref{tab:estimation} lists every parameter.
+With $I_c$ the category-$c$ slots and $D_c$ the distinct materials in them, the observed repetition rate is $r_c^{\mathrm{obs}}=1-D_c/I_c$. It averages over all positions in an order of the products, including the first products, which find an almost empty network, so it understates the reuse that the next product sees. We therefore fit $\nu_c$ and $\pi_c$ on the marginal rates: over random orders of the observed products, the share of new materials and new suppliers that each product brings, by weighted least squares on the log-log scale ($\nu_c$ on the later half of the positions).
 
 \begin{table}[htbp]
   \centering
@@ -789,90 +809,110 @@ With $I_c$ the category-$c$ slots and $D_c$ their distinct materials, the observ
     $\zeta$ & Lead-time preference & 0 \\
     Category span & Categories of a new supplier & Empirical, observed suppliers active in $c$ \\
     $F_{K,c}$ & Admissible suppliers of a new material & Manufacturers per form-fit-function class (Appendix~\ref{app:data}); $K_m=1$ otherwise \\
-    $\mu_{L,c},\sigma_{L,c}$ & Lead time & Log-normal ML, right-censored at the placeholder $c^{\max}$; truncated at the longest observed value \\
+    $\mu_{L,c},\sigma_{L,c}$ & Lead time & Log-normal maximum likelihood, right-censored at the placeholder $c^{\max}$; draws truncated at the longest observed value \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\paragraph{Validation statistics} (not fitted). Supplier-per-slot rate and continuation probability:
+\subsection*{Statistics used for validation}
+
+Two statistics describe how suppliers spread over products; they are not fitted. With $\mathcal S_c$ the suppliers of category-$c$ materials and $b_s$ counted over $P$ products, the supplier-per-slot rate and the continuation probability are
 \begin{equation}
   \hat s_c=\frac{|\mathcal S_c|}{I_c},
   \label{eq:newsup}
 \end{equation}
 \begin{equation}
-  \rho_c=\frac{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i+1\}}{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i\}}.
+  \rho_c=\frac{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i+1\}}{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i\}},
   \label{eq:hazard}
 \end{equation}
+the pooled probability that a category-$c$ supplier serving $i$ products also serves an $(i+1)$-th.
 
 \clearpage
 \section*{Appendix B: Simulation model}
 \refstepcounter{section}\label{app:simulation}
 
-Weeks $t=0,\dots,T^{\mathrm{sim}}-1$; the first $t_w=52$ are a warm-up, excluded from all measures. Each disrupted run is paired with an undisrupted run that uses the same random numbers.
+The model runs in weeks $t=0,\dots,T^{\mathrm{sim}}-1$. The first $t_w=52$ weeks are a warm-up and are excluded from every measure. Each disrupted run is paired with an undisrupted run that uses the same random numbers.
 
-\paragraph{Inputs.} Product $p$ receives orders in a week with probability $\hat\varrho_p$; their number is $1+\mathrm{Poisson}(\hat\mu_p-1)$ and each has size $\lceil\mathrm{Gamma}(\hat\alpha_p,\hat\beta_p)\rceil$. An order received in week $t$ is due in week $t+T^{\mathrm{dl}}$. With $L_m=L_{s^*_m m}$ and $\mathrm{Var}(D_p)$ the variance of weekly demand, the safety stock and the capacity of supplier $s$ are
+\subsection*{Demand, safety stock and capacity}
+
+Product $p$ receives orders in a week with probability $\hat\varrho_p$; their number is $1+\mathrm{Poisson}(\hat\mu_p-1)$, and each has size $\lceil\mathrm{Gamma}(\hat\alpha_p,\hat\beta_p)\rceil$. An order received in week $t$ is due in week $t+T^{\mathrm{dl}}$. With $L_m=L_{s^*_m m}$ the lead time of the active link and $\mathrm{Var}(D_p)$ the variance of the weekly demand of $p$, the safety stock of material $m$ and the capacity of supplier $s$ are
 \begin{equation}
   SS_m=z\sqrt{\max\{1,L_m-T^{\mathrm{dl}}\}\textstyle\sum_p q_{pm}^2\mathrm{Var}(D_p)+(c_L L_m d_m)^2},\qquad
   C^0_s=c_C\,w_s,
   \label{eq:sim-ss}
 \end{equation}
-where a supplier that is only a backup takes for $w_s$ the load it backs up. The backup $b_m$ of material $m$ is its fastest admissible supplier other than $s^*_m$ whose lead time is at most $L_m$, if any.
+where a supplier that is only a backup takes for $w_s$ the load it backs up. The backup $b_m$ of material $m$ is its fastest admissible supplier other than $s^*_m$ whose lead time is at most $L_m$, if one exists. A run starts with $\mathrm{OH}_m=SS_m$ and one mean shipment $d_m$ arriving in each of the first $L_m$ weeks. Algorithm~\ref{alg:week} gives one week.
 
-\paragraph{One week $t$.}
-\begin{enumerate}[leftmargin=*,itemsep=1pt]
-  \item \emph{Receipts:} $\mathrm{OH}_m\leftarrow\mathrm{OH}_m+\mathrm{RC}_m(t)$.
-  \item \emph{Production:} with $D_p(t)$ due, $f_m=\min\{1,\mathrm{OH}_m/\sum_p q_{pm}D_p(t)\}$ and $Y_p(t)=\lfloor D_p(t)\min_{m:q_{pm}>0}f_m\rfloor$; $\mathrm{OH}_m\leftarrow\mathrm{OH}_m-\sum_p q_{pm}Y_p(t)$; unmet demand is lost.
-  \item \emph{Ordering:} $X_m(t)=\max\{0,\lceil SS_m+G_m(t)-\mathrm{IP}_m(t)\rceil\}$, where $G_m(t)$ is the requirement of weeks $t+1,\dots,t+L_m$ (orders already received for the first $T^{\mathrm{dl}}$ weeks, mean demand $d_m$ beyond) and $\mathrm{IP}_m$ is stock on hand plus in transit plus backlog.
-  \item \emph{Routing:} $X_m(t)$ goes to $s^*_m$; while $s^*_m$ is disrupted and $t\geq t_0+2$, it goes to $b_m$ if $m$ has one.
-  \item \emph{Supply:} $C_s(t)=(1-\psi)C^0_s$ for $t_0\leq t<t_0+T^{\mathrm d}$, $C^0_s$ otherwise; requests (new orders plus backlog, active and backup alike) share it in proportion to their size, the rest stays in backlog.
-  \item \emph{Transit:} a shipment on link $(s,m)$ arrives after $\max\{1,\mathrm{round}(L_{sm}(1+c_L\varepsilon))\}$ weeks, $\varepsilon\sim\mathcal N(0,1)$ truncated at $\pm3$.
-\end{enumerate}
-The run starts with $\mathrm{OH}_m=SS_m$ and one mean shipment $d_m$ arriving in each of the first $L_m$ weeks.
+\begin{algorithm}[htbp]
+\caption{One simulated week $t$.}
+\label{alg:week}
+\small
+\begin{algorithmic}[1]
+\State add the shipments that arrive: $\mathrm{OH}_m\gets\mathrm{OH}_m+\mathrm{RC}_m(t)$
+\State produce the demand due as far as stock allows, and lose the rest: $f_m\gets\min\{1,\mathrm{OH}_m/\sum_p q_{pm}D_p(t)\}$; $Y_p(t)\gets\lfloor D_p(t)\min_{m:q_{pm}>0}f_m\rfloor$; $\mathrm{OH}_m\gets\mathrm{OH}_m-\sum_p q_{pm}Y_p(t)$
+\State order up to the safety stock plus the requirement over the lead time: $X_m(t)\gets\max\{0,\lceil SS_m+G_m(t)-\mathrm{IP}_m(t)\rceil\}$, with $G_m(t)$ the requirement of weeks $t+1,\dots,t+L_m$ (orders received for the first $T^{\mathrm{dl}}$ weeks, $d_m$ per week beyond) and $\mathrm{IP}_m$ the stock on hand, in transit and in backlog
+\State send $X_m(t)$ to $s^*_m$, or to $b_m$ if $s^*_m$ is disrupted, $t\geq t_0+2$ and $b_m$ exists
+\State ship within capacity, $C_s(t)\gets(1-\psi)C^0_s$ if $t_0\leq t<t_0+T^{\mathrm d}$, else $C^0_s$; new orders and backlog share $C_s(t)$ in proportion to their size, and the rest stays in backlog
+\State a shipment on link $(s,m)$ arrives after $\max\{1,\mathrm{round}(L_{sm}(1+c_L\varepsilon))\}$ weeks, $\varepsilon\sim\mathcal N(0,1)$ truncated at $\pm3$
+\end{algorithmic}
+\end{algorithm}
 
-\paragraph{Impact.} With $\mathrm{LS}=\sum_{t\geq t_w}\sum_p(D_p(t)-Y_p(t))$, the impact of disrupting $s$ in replication $r$ is
+\subsection*{Impact}
+
+With $\mathrm{LS}=\sum_{t\geq t_w}\sum_p(D_p(t)-Y_p(t))$ the lost sales of a run, the impact of disrupting supplier $s$ in replication $r$ is
 \begin{equation}
   y^{(r)}_s=\mathrm{LS}^{(r)}_s-\mathrm{LS}^{(r)}_0 .
   \label{eq:sim-impact}
 \end{equation}
-Values: $T^{\mathrm{dl}}=4$, $z=2.33$, $c_L=0.1$, $c_C=1.5$, $\psi=1$; $T^{\mathrm{sim}}$ covers the latest disruption end, the longest lead time and 104 further weeks.
+We use $T^{\mathrm{dl}}=4$, $z=2.33$, $c_L=0.1$, $c_C=1.5$ and $\psi=1$; $T^{\mathrm{sim}}$ covers the latest disruption end, the longest lead time and 104 further weeks.
 
 \clearpage
 \section*{Appendix C: Procedure settings}
 \refstepcounter{section}\label{app:procedure}
 
-A replication of a supplier is a block of runs, one per disruption scenario; its value is their mean impact.
+Algorithm~\ref{alg:procedure} gives the procedure of Section~\ref{sec:approach} and Table~\ref{tab:procsettings} its settings. A replication of a supplier is a set of paired runs, one per disruption scenario; its value is their mean impact.
 
-\begin{enumerate}[leftmargin=*,itemsep=1pt]
-  \item Features $\mathbf x^{+}_s$ (percentiles within each network); $k$-means groups.
-  \item Initial set $\mathcal T$: a random sample of each group, $n_{\min}$ replications each.
-  \item \textbf{repeat} until the training budget is spent: fit $\widehat f,\widehat q_{\alpha/2},\widehat q_{1-\alpha/2}$ on $\log(1+y)$; add a batch of suppliers (a share at random, the rest by width, eq.~(\ref{eq:boundary}) and $\eta_s(\mathcal T)$); spread extra replications by eq.~(\ref{eq:allocation}).
-  \item Freeze; accept by eq.~(\ref{eq:acceptance}).
-  \item Calibrate on accepted observed suppliers, $n_{\mathrm{eval}}$ replications each (eqs.~\ref{eq:conformity}--\ref{eq:cqr}).
-  \item Simulate rejected observed suppliers, closest to $\mu^\dagger$ first; any budget left goes to extra replications by eq.~(\ref{eq:allocation}).
-  \item Rank by eq.~(\ref{eq:rankscore}), averaging simulated and accepted values.
-  \item Audit: simulate a random sample of accepted suppliers; report the coverage of eq.~(\ref{eq:cqr}).
-\end{enumerate}
+\begin{algorithm}[htbp]
+\caption{Adaptive simulation--surrogate procedure.}
+\label{alg:procedure}
+\small
+\begin{algorithmic}[1]
+\Require suppliers of the $R$ networks with features $\mathbf x^{+}_s$; budget; $\tau$
+\State group the suppliers by $k$-means; $\mathcal T\gets$ a random sample of each group, $n_{\min}$ replications each
+\Repeat
+  \State fit $\widehat f$, $\widehat q_{\alpha/2}$, $\widehat q_{1-\alpha/2}$ on $\log(1+y)$ of the suppliers in $\mathcal T$
+  \State add a batch to $\mathcal T$: a share at random, the rest by interval width, closeness to $\mu^\dagger$ and $\eta_s(\mathcal T)$
+  \State spread further replications over $\mathcal T$ by eq.~(\ref{eq:allocation})
+\Until{the training budget is spent}
+\State freeze the models; accept predictions by eq.~(\ref{eq:acceptance})
+\State calibrate: simulate a random sample of accepted observed suppliers per group, $n_{\mathrm{eval}}$ replications each; compute $q^+_h$ (eqs.~\ref{eq:conformity}--\ref{eq:cqr})
+\State simulate rejected observed suppliers, closest to $\mu^\dagger$ first, $n_{\mathrm{eval}}$ replications each; any budget left goes to eq.~(\ref{eq:allocation})
+\State rank the observed suppliers by eq.~(\ref{eq:rankscore})
+\State audit: simulate a random sample of accepted observed suppliers, $n_{\mathrm{eval}}$ replications each; report the coverage of eq.~(\ref{eq:cqr})
+\Ensure ranking of the observed suppliers; frozen surrogate for suppliers that become visible later
+\end{algorithmic}
+\end{algorithm}
 
 \begin{table}[htbp]
   \centering
   \caption{Settings of the procedure.}
   \label{tab:procsettings}
   \small
-  \begin{tabular}{@{}ll@{}}
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
     \toprule
     Setting & Value \\
     \midrule
-    Groups ($k$-means), initial sample per group & 6; 3 \\
-    $n_{\min}$, $n_{\mathrm{eval}}$ (replications) & 2; 4 \\
-    Batch per round; share at random; score weights & 8; 0.25; equal \\
-    Share of extra replications spread uniformly; $\sigma^2_{\min}$; $\epsilon_\mu$ & 0.25; 1; 1 \\
+    Groups ($k$-means); initial sample per group & 6; 3 \\
+    $n_{\min}$; $n_{\mathrm{eval}}$ (replications) & 2; 4 \\
+    Batch per round; share at random; weights of the three scores & 8; 0.25; equal \\
+    Share of further replications spread uniformly; $\sigma^2_{\min}$; $\epsilon_\mu$ & 0.25; 1; 1 \\
     Budget & 5\% of simulating every supplier of the $R$ networks 30 times \\
     Budget split: training, calibration, rejected, audit & 50\%, 10\%, 35\%, 5\% \\
     Regressors & Gradient-boosted trees: 150 trees, depth 2, learning rate 0.05 \\
     $\alpha$; $k_{\mathrm{nn}}$; $M$ & 0.1; 5; $\lceil0.2N\rceil$ \\
     $\tau$ & Largest of $\{0.5,1,1.5,2,3,4\}$ with audit coverage $\geq1-\alpha$ on development samples: 4 \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
 \clearpage
