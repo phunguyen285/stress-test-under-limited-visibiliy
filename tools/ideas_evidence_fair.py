@@ -42,6 +42,22 @@ if __name__ == "__main__":
     print("p (paired, most hidden-dependent):", {k: round(stats.wilcoxon(g.err_ours - g.err_bench).pvalue, 4) for k, g in P.groupby("k")})
     print("\n### when the two rankings disagree most (top 20% disagreement): whose rank is closer to the truth")
     print(pd.DataFrame(rows2).groupby("k").mean().round(3).to_string())
+    # T8: the two supplier groups of the Results (tab:gain), paired Wilcoxon per k, Holm-adjusted over the 8 k
+    D2 = pd.DataFrame(rows2)
+    def holm(ps):
+        ps = np.asarray(ps, float); o = np.argsort(ps); adj = np.empty(len(ps)); run = 0.0
+        for i, j_ in enumerate(o):
+            run = max(run, (len(ps) - i) * ps[j_]); adj[j_] = min(1.0, run)
+        return adj
+    out = []
+    for lab, G, b, o in (("concentrated in the mapped products", H[H.group == "least hidden-dependent 20%"], "err_bench", "err_ours"),
+                         ("most disputed", D2, "err_bench_dis", "err_ours_dis")):
+        g = G.groupby("k"); ps = [stats.wilcoxon(x[o] - x[b]).pvalue for _, x in g]
+        for (k, x), p_, ph in zip(g, ps, holm(ps)):
+            out.append(dict(group=lab, k=k, benchmark=x[b].mean(), proposed=x[o].mean(), p=p_, p_holm=ph,
+                            ours_closer=x["ours_closer"].mean() if "ours_closer" in x else np.nan))
+    T8 = pd.DataFrame(out); T8.to_csv("report/paper/T8_gain.csv", index=False)
+    print("\n### T8 (report/paper/T8_gain.csv)"); print(T8.round(4).to_string(index=False))
     L = H[H.group == "least hidden-dependent 20%"]
     print("\np (paired, least hidden-dependent = concentrated in the mapped products):", {k: round(stats.wilcoxon(g.err_ours - g.err_bench).pvalue, 4) for k, g in L.groupby("k")})
     print("relative reduction of rank error:", {k: f"{100*(1-g.err_ours.mean()/g.err_bench.mean()):.0f}%" for k, g in L.groupby("k")})
