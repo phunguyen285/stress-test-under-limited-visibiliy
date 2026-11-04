@@ -24,8 +24,9 @@ The procedure (run_procedure):
      budget; the rest stay unresolved with a provisional (predicted) score. Budget a phase leaves unused (nothing to
      calibrate, reject or audit) is spent on replications by eq. (allocation) over the simulated observed items, so
      every method uses its whole budget;
-  7. ranking: simulated items score their mean, the others their prediction; an observed supplier's score is the
-     mean over networks (eq. rankscore); selection frequency f_s and Kendall's W over networks;
+  7. ranking: simulated items score their mean, accepted items their prediction; an observed supplier's score is the
+     mean over its trusted (simulated or accepted) items in the networks (eq. rankscore), its predictions only if it
+     has no trusted item; selection frequency f_s and Kendall's W over networks;
   8. audit: a random sample of accepted predicted observed items is simulated after the ranking is frozen (prediction
      error and interval coverage; it does not change the ranking).
 """
@@ -238,7 +239,9 @@ class ProcSettings:
     alpha: float = 0.1           # 1 - alpha: interval coverage
     tau: float = 4.0             # acceptance: raw interval width on log(1 + impact); set on development runs
     k_nn: int = 5
-    shares: tuple = (0.65, 0.15, 0.15, 0.05)       # training, calibration, rejected, audit (of the budget)
+    accept_below_top: bool = False   # accept only items whose interval lies below the top-M boundary (items that may
+                                     # be in the top set are always simulated)
+    shares: tuple = (0.50, 0.10, 0.35, 0.05)       # training, calibration, rejected, audit (of the budget)
     gbt: dict = field(default_factory=lambda: dict(n_estimators=150, max_depth=2, learning_rate=0.05, subsample=0.8,
                                                    min_samples_leaf=3))
 
@@ -299,8 +302,9 @@ def run_procedure(oracle, items_df, X, B, cfg=None, seed=0, taus=None):
             if budget.used + cfg.n_min > b_train:
                 break
             _simulate(items, budget, i, gs[i], ss[i], cfg.n_min, "training")
-    # 3. rounds
+    # 3. rounds (each recorded in rounds_log: the items added and why, the replications spent)
     rnd = 0
+    rounds_log = []
     while budget.used < b_train:
         rnd += 1
         sim = np.flatnonzero(items.n() > 0)
@@ -327,6 +331,10 @@ def run_procedure(oracle, items_df, X, B, cfg=None, seed=0, taus=None):
                 chosen += list(rest[np.argsort(-score)[:n_new - n_rand]])
             for i in chosen:
                 _simulate(items, budget, i, gs[i], ss[i], cfg.n_min, "training")
+            for i in chosen:
+                rounds_log.append(dict(round=rnd, item=int(i), reason="random" if i in chosen[:n_rand] else "score",
+                                       pred=float(np.expm1(mu[i])), width=float(hi[i] - lo[i]),
+                                       boundary=float(mu_b)))
         # extra replications on the simulated items
         sim = np.flatnonzero(items.n() > 0)
         n_extra = max(n_new, cfg.batch // 2) * cfg.n_min if len(cand) else max(10, len(sim) // 4)
@@ -337,6 +345,8 @@ def run_procedure(oracle, items_df, X, B, cfg=None, seed=0, taus=None):
         w = allocation_weights(mean, var, mu_b, cfg.sigma2_min, cfg.eps_mu)
         before = budget.used
         _spread(items, budget, sim, gs, ss, n_extra, w, cfg.uniform_frac, rng, "training")
+        rounds_log.append(dict(round=rnd, item=-1, reason="extra replications", n=int(budget.used - before),
+                               boundary=float(mu_b)))
         if budget.used == before and n_new == 0:
             break
     # 4. freeze
@@ -353,7 +363,8 @@ def run_procedure(oracle, items_df, X, B, cfg=None, seed=0, taus=None):
             kappa[h] = loo[in_h].max()
     frozen = dict(models=models, km=km, X_train=X[sim], kappa=kappa)
     st = dict(items=items, budget=budget, rng=rng, trained=trained, mu=mu, lo=lo, hi=hi, nov=nov, kappa=kappa,
-              grp=grp, gs=gs, ss=ss, names=names, obs=obs, n=n, b_cal=b_cal, rnd=rnd, frozen=frozen)
+              grp=grp, gs=gs, ss=ss, names=names, obs=obs, n=n, b_cal=b_cal, rnd=rnd, frozen=frozen,
+              rounds_log=pd.DataFrame(rounds_log))
     if taus is None:
         return _finish(st, cfg, cfg.tau, B, items_df)
     out = {}
@@ -376,6 +387,9 @@ def _finish(st, cfg, tau, B, items_df):
 
     unevaluated = ~trained
     accepted = unevaluated & (hi - lo <= tau) & (nov <= kappa[grp])
+    if cfg.accept_below_top:
+        _, agg0 = scores_now(mu)
+        accepted &= np.expm1(hi) < top_boundary(agg0.to_numpy(), cfg.M)
     rejected = unevaluated & ~accepted
     # 5. calibration: accepted observed items at random within groups
     pool = np.flatnonzero(accepted & obs)
@@ -391,10 +405,12 @@ def _finish(st, cfg, tau, B, items_df):
     for i in cal:
         _simulate(items, budget, i, gs[i], ss[i], cfg.n_eval, "calibration")
     qplus = np.full(grp.max() + 1, np.inf)
+    cal_tab = pd.DataFrame(columns=["item", "group", "Z", "lo", "hi", "chi"])
     if cal:
         cal = np.array(cal)
         Zc = zt(items.mean()[cal])
         chi = np.maximum(lo[cal] - Zc, Zc - hi[cal])
+        cal_tab = pd.DataFrame(dict(item=cal, group=grp[cal], Z=Zc, lo=lo[cal], hi=hi[cal], chi=chi))
         for h in range(grp.max() + 1):
             ch = np.sort(chi[grp[cal] == h])
             r = math.ceil((len(ch) + 1) * (1 - cfg.alpha))
@@ -421,9 +437,14 @@ def _finish(st, cfg, tau, B, items_df):
         w = allocation_weights(mean, var, mu_b, cfg.sigma2_min, cfg.eps_mu)
         n_extra = min(max(10, len(simo) // 4), budget.left - audit_need)
         _spread(items, budget, simo, gs, ss, n_extra, w, cfg.uniform_frac, rng, "leftover")
-    # 7. ranking
+    # 7. ranking: a supplier's score is its mean over its trusted items (simulated, or accepted predictions); the
+    # predictions of items neither simulated nor accepted are used only for a supplier that has no trusted item
     simulated = items.n() > 0
-    sc, agg = scores_now(mu)
+    sc, agg_all = scores_now(mu)
+    trusted = simulated | accepted
+    agg = pd.Series(np.where(trusted, sc, np.nan)[obs]).groupby(names[obs]).mean()
+    agg = agg.fillna(agg_all.reindex(agg.index))
+    n_trusted = pd.Series(trusted[obs].astype(int)).groupby(names[obs]).sum()
     status = np.where(trained, "trained", np.where(simulated, np.where(rejected, "rejected_simulated", "calibration"),
                                                    np.where(accepted, "accepted", "unresolved")))
     top = agg.sort_values(ascending=False).index[:cfg.M]
@@ -447,9 +468,12 @@ def _finish(st, cfg, tau, B, items_df):
                           covered=lo[i] - qplus[grp[i]] <= zt(Z) <= hi[i] + qplus[grp[i]]))
     tab = items_df.assign(group=grp, status=status, n_rep=[len(items.reps[i]) for i in range(n)],
                           score=sc, pred=np.expm1(mu), lo=np.expm1(lo - qplus[grp]), hi=np.expm1(hi + qplus[grp]),
-                          width=hi - lo, novelty=nov, kappa=kappa[grp])
-    return dict(scores=agg.sort_values(ascending=False), top=list(top), f_s=f_s, W=W, items=tab, tau=tau,
+                          width=hi - lo, novelty=nov, kappa=kappa[grp], mu=mu, lo_raw=lo, hi_raw=hi,
+                          trusted=trusted)
+    return dict(scores=agg.sort_values(ascending=False), n_trusted=n_trusted, top=list(top), f_s=f_s, W=W, items=tab,
+                tau=tau,
                 audit=pd.DataFrame(audit), used=budget.used, by_phase=dict(budget.by_phase),
+                rounds_log=st["rounds_log"], calibration=cal_tab, accepted=accepted, unevaluated=unevaluated,
                 phase_of=dict(budget.phase_of), rounds=st["rnd"],
                 n_accepted=int(accepted.sum()), n_rejected=int(rejected.sum()),
                 n_unresolved=int((status == "unresolved").sum()), qplus=qplus, frozen=dict(st["frozen"], qplus=qplus,

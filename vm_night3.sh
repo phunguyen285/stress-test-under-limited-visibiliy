@@ -13,10 +13,14 @@ BR=claude/gracious-goodall-bsm5ze
 step() { echo "=== $(date -u '+%Y-%m-%d %H:%M UTC') $1"; }
 upload() { git rev-parse HEAD > data/generated/COMMIT.txt
            gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/generated; }
-push() { git add -A && git commit -q -m "$1"; git push -q origin $BR || fail "push: $1"; }
-fail() { step "FAILED: $1"; git add -A; git commit -q -m "VM run: failed at $1"; git push -q origin $BR
+# push: merge what is on GitHub first (a fix pushed during the run), then push; 3 tries
+push() { git add -A && git commit -q -m "$1"
+         for i in 1 2 3; do git pull -q --no-rebase --no-edit -X ours origin $BR && git push -q origin $BR && return 0
+                            sleep 30; done; fail "push: $1"; }
+fail() { step "FAILED: $1"; git add -A; git commit -q -m "VM run: failed at $1"
+         git pull -q --no-rebase --no-edit -X ours origin $BR; git push -q origin $BR
          sudo shutdown -h now; exit 1; }
-pull() { git pull -q --no-edit origin $BR || fail "git pull"; }   # picks up fixes pushed during the run
+pull() { git pull -q --no-rebase --no-edit -X ours origin $BR || fail "git pull"; }   # picks up fixes pushed during the run
 run() { jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 "$1" || fail "notebook $1"; }
 
 step "files of the 2-per-scenario design moved to data/old_per2/"
@@ -69,5 +73,5 @@ push "Run notebook 6 on the VM (block design): part 2 (j = 30-49), results over 
 upload || fail "upload of part 2"
 
 step "all done; the VM switches off"
-git add -A && git commit -q -m "VM run: log" && git push -q origin $BR
+git add -A && git commit -q -m "VM run: log"; git pull -q --no-rebase --no-edit -X ours origin $BR; git push -q origin $BR
 sudo shutdown -h now

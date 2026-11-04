@@ -171,6 +171,21 @@ gcloud storage rsync --recursive data/generated gs://stress-test-phu-data/data/g
 Progress: `ls data/generated/experiment/*.scores.csv.gz | wc -l` (240 after part 1, 400 after part 2). Notebook 6.1
 can also run on your PC (`report/experiment/runs_sample.csv` is in git); each run checks another random run.
 
+## 9b. Rerun with the block design (`vm_night3.sh`, about 13–14 hours)
+
+The first run (2 runs per scenario, 90 random scenarios) is replaced by the block design: 9 durations at start week
+53, 30 runs per scenario, procedure budget 5% of simulating every item. The stage-1 networks and the ground truth stay;
+only notebooks 6.0 and 6 run again (τ, check sample, part 1, part 2). First raise or remove the VM's time limit
+(Edit → Management → VM provisioning model advanced settings → time limit), then start the VM and:
+
+```bash
+cd ~/stress-test-under-limited-visibiliy && source .venv/bin/activate
+git checkout -- . && git pull origin claude/gracious-goodall-bsm5ze
+git log --oneline -1                           # the latest commit on GitHub
+tmux new -d -s night3 "bash vm_night3.sh"
+tail -f report/vm_logs/night3.log              # Ctrl+C leaves it running; the VM switches off at the end
+```
+
 ## 10. When finished
 
 1. Check the bucket has everything: `gcloud storage du --summarize gs://stress-test-phu-data` (about 1.5 GB).

@@ -19,3 +19,5 @@ data/generated/ground_truth/
 data/generated/experiment/
 data/generated/experiment_dev/
 data/old_per2/
+data/generated/variants/
+data/generated/walkthrough/

@@ -455,9 +455,9 @@ def trace_replication(job):
 EXP_SCENARIOS = tuple(scenario_l1(53, td) for td in GT_DURATIONS)   # level-1 scenarios of the experiment: start week
                                         # 53 (the ranking hardly depends on it: notebook 5.1), every duration 4-12
 EXP_PER_SCENARIO = 30                   # benchmark: runs per supplier and level-1 scenario
-EXP_BUDGET_SHARE = 0.10                 # procedure budget: this share of simulating every item EXP_PER_SCENARIO blocks
+EXP_BUDGET_SHARE = 0.05                 # procedure budget: this share of simulating every item EXP_PER_SCENARIO blocks
 EXP_TOP_SHARE = 0.2                     # the procedure focuses on the top 20% of the observed suppliers
-EXP_TAU = None                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
+EXP_TAU = 4.0                          # acceptance threshold tau of the procedure: set from notebook 6.0 (development
                                         # samples) before the experiment is run; None refuses to run the experiment
 DEV_DRAWS = range(50, 55)               # development draws j = 50..54 (all k): used only to choose tau, never reported
 TAU_GRID = (0.5, 1.0, 1.5, 2.0, 3.0, 4.0)   # tau values compared on the development samples
@@ -650,31 +650,12 @@ def experiment_sample(job):
     scores["procedure_budget_runs"] = B * len(scen)
     scores["items"] = len(items)
     scores["accepted"] = res["n_accepted"]
+    scores["procedure_trusted_items"] = res["n_trusted"].reindex(observed).to_numpy()
     scores["full_simulation_runs"] = len(items) * len(scen) * per
     it = res["items"].drop(columns=["g", "s"]).assign(sample_id=sid)
     # 3. newly visible suppliers
     t1 = time.time()
-    S_ = job["samples"]
-    new_rows = []
-    targets = [(int(r_.k), r_.sample_id) for r_ in S_[(S_.j == j) & (S_.k > k)].itertuples()] + [(None, GT_NETWORK)]
-    for k2, sid2 in targets:
-        if sid2 == GT_NETWORK:
-            full_ng, _ = ng.build_network(slots, links, sorted(slots["product"].unique()))
-            vis = sorted(full_ng.active_all)
-            nets2 = {GT_NETWORK: full_ng}
-        else:
-            obs2, nets2 = experiment_networks(slots, links, k2, j, int(S_.set_index("sample_id").loc[sid2, "P_star"]))
-            vis = sorted(obs2.active_all)
-        new = sorted(set(vis) - set(observed))
-        if not new:
-            continue
-        _, it2, X2 = procedure_items(nets2, new)
-        pr = sg.predict_frozen(res["frozen"], X2, cfg).assign(name=it2.name.to_numpy(), observed=it2.observed.to_numpy())
-        pr = pr[pr.observed].groupby("name").agg(pred=("pred", "mean"), accepted=("accepted", "mean"))
-        new_rows.append(pr.reset_index().rename(columns={"name": "supplier"}).assign(
-            sample_id=sid, k=k, j=j, k_prime=k2 if k2 is not None else len(slots["product"].unique()), target=sid2))
-    new_df = pd.concat(new_rows, ignore_index=True) if new_rows else pd.DataFrame(
-        columns=["supplier", "pred", "accepted", "sample_id", "k", "j", "k_prime", "target"])
+    new_df = _new_suppliers(slots, links, job["samples"], k, j, observed, res["frozen"], cfg)
     scores = scores.assign(seconds_benchmark=sec_bench, seconds_procedure=sec_proc,
                            seconds_procedure_simulation=oracle.seconds,
                            seconds_procedure_models=sec_proc - oracle.seconds, seconds_new=time.time() - t1,
@@ -683,6 +664,38 @@ def experiment_sample(job):
     for key, df in (("runs", runs), ("scores", scores), ("items", it), ("new", new_df)):
         _write_gz(df, paths[key])
     return sid, time.time() - t_
+
+
+def _new_suppliers(slots, links, samples, k, j, observed, frozen, cfg, R=None):
+    """Step 3 of a sample: for every larger sample k' of draw j and for the full network, the frozen surrogate
+    predicts the suppliers visible there but not among observed, from their features in the generated networks of
+    (k', j) (the first R of them if R is set) or in the full network itself, without simulation."""
+    import netgen as ng
+    import surrogate as sg
+    sid = sample_id(k, j)
+    new_rows = []
+    targets = [(int(r_.k), r_.sample_id) for r_ in samples[(samples.j == j) & (samples.k > k)].itertuples()]
+    for k2, sid2 in targets + [(None, GT_NETWORK)]:
+        if sid2 == GT_NETWORK:
+            full_ng, _ = ng.build_network(slots, links, sorted(slots["product"].unique()))
+            vis = sorted(full_ng.active_all)
+            nets2 = {GT_NETWORK: full_ng}
+        else:
+            obs2, nets2 = experiment_networks(slots, links, k2, j,
+                                              int(samples.set_index("sample_id").loc[sid2, "P_star"]))
+            vis = sorted(obs2.active_all)
+            if R is not None:
+                nets2 = dict(list(nets2.items())[:R])
+        new = sorted(set(vis) - set(observed))
+        if not new:
+            continue
+        _, it2, X2 = procedure_items(nets2, new)
+        pr = sg.predict_frozen(frozen, X2, cfg).assign(name=it2.name.to_numpy(), observed=it2.observed.to_numpy())
+        pr = pr[pr.observed].groupby("name").agg(pred=("pred", "mean"), accepted=("accepted", "mean"))
+        new_rows.append(pr.reset_index().rename(columns={"name": "supplier"}).assign(
+            sample_id=sid, k=k, j=j, k_prime=k2 if k2 is not None else len(slots["product"].unique()), target=sid2))
+    return pd.concat(new_rows, ignore_index=True) if new_rows else pd.DataFrame(
+        columns=["supplier", "pred", "accepted", "sample_id", "k", "j", "k_prime", "target"])
 
 
 def rerun_experiment(slots, links, samples, row, scenarios=EXP_SCENARIOS):
@@ -781,3 +794,99 @@ def trace_run(slots, links, samples, row, scenarios=EXP_SCENARIOS):
     m, base, d = ms.paired(net, dem, st, dis, seed, trace=True)
     return dict(net=net, settings=st, demand=dem, disruption=dis, scenario_l1=l1, seed=seed, measures=m, base=base,
                 disrupted=d)
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# variants (notebook 7): ablation and sensitivity on the draws VAR_DRAWS (all k), each against the same ground truth
+#   even      stage 1 without the surrogate: the same budget spread evenly over the observed items (no acceptance,
+#             no prediction of new suppliers)
+#   top       the procedure, accepting only items whose interval lies below the top-20% boundary
+#   budget2.5, budget10   budget share 2.5% and 10% (main run: 5%)
+#   R10       the first 10 of the 20 generated networks
+#   start58   the 9 durations starting in week 58 (main run: week 53); the benchmark is simulated again
+#   rerun     no change: must reproduce the main run exactly on the same machine (the procedure's path depends on the
+#             floating-point results of the machine and library versions; every simulation run does not)
+#   seed2     another seed of the procedure (its own random choices): how much the results depend on them
+# Every other setting as in the main run (notebook 6), whose results are the reference (variant "main").
+# ----------------------------------------------------------------------------------------------------------------
+VAR_DRAWS = range(0, 10)
+VARIANTS = {
+    "even": dict(mode="even"),
+    "top": dict(cfg=dict(accept_below_top=True)),
+    "budget2.5": dict(budget_share=0.025),
+    "budget10": dict(budget_share=0.10),
+    "R10": dict(R=10),
+    "start58": dict(scenarios=tuple(scenario_l1(58, td) for td in GT_DURATIONS)),
+    "rerun": dict(),
+    "seed2": dict(seed_key=9),
+}
+VAR_DIR = "data/generated/variants"     # <variant>/<sample_id>.{runs,scores,new}.csv.gz (not pushed)
+
+
+def var_paths(variant, sid):
+    return {k: f"{VAR_DIR}/{variant}/{sid}.{k}.csv.gz" for k in ("runs", "scores", "new")}
+
+
+def variant_sample(job):
+    """One sample under one variant (picklable), unless its files exist. job: dict(slots, links, k, j, P_star,
+    samples, variant). The benchmark is simulated only when the scenarios differ from the main run's (otherwise it is
+    the main run's, read in notebook 7). Writes VAR_DIR/<variant>/<sample_id>.{runs,scores,new}.csv.gz; returns
+    (variant, sample_id, seconds)."""
+    import os
+    import netgen as ng
+    import surrogate as sg
+    k, j, name = job["k"], job["j"], job["variant"]
+    v = VARIANTS[name]
+    scen = tuple(v.get("scenarios", EXP_SCENARIOS))
+    per, share, R = EXP_PER_SCENARIO, v.get("budget_share", EXP_BUDGET_SHARE), v.get("R", GEN_R)
+    sid = sample_id(k, j)
+    paths = var_paths(name, sid)
+    if all(os.path.exists(p) for p in paths.values()):
+        return name, sid, 0.0
+    t_ = time.time()
+    slots, links = job["slots"], job["links"]
+    obs_ng, gen_ng = experiment_networks(slots, links, k, j, job["P_star"])
+    gen_ng = dict(list(gen_ng.items())[:R])
+    observed = sorted(obs_ng.active_all)
+    rows = []
+    if scen != tuple(EXP_SCENARIOS):
+        rows = _benchmark_runs(sid, observed_network_id(sid), ng.to_mrp(obs_ng)[0], observed, scen, per)
+    bench = pd.DataFrame(rows).groupby("supplier").y.mean() if rows else pd.Series(dtype=float)
+    mnets, items, X = procedure_items(gen_ng, observed)
+    B = procedure_budget(len(items), per, share)
+    oracle = ExpOracle(sid, list(gen_ng), mnets, scen)
+    if v.get("mode") == "even":
+        # the same budget spread evenly over the observed items, in a random order of the items for the remainder
+        obs_idx = np.flatnonzero(items.observed.to_numpy(bool))
+        order = np.random.default_rng(_seed(8, k, j)).permutation(obs_idx)
+        n_b = np.full(len(order), B // len(order))
+        n_b[:B % len(order)] += 1
+        val = {}
+        for i, nb in zip(order, n_b):
+            g, s = int(items.g.iloc[i]), int(items.s.iloc[i])
+            val[i] = np.mean([oracle(g, s, b) for b in range(nb)]) if nb else np.nan
+        score = pd.Series([val[i] for i in obs_idx], index=items.name.to_numpy()[obs_idx]).groupby(level=0).mean()
+        used, n_acc, new_df = int(n_b.sum()), 0, pd.DataFrame(
+            columns=["supplier", "pred", "accepted", "sample_id", "k", "j", "k_prime", "target"])
+        phase = "even"
+    else:
+        cfg = replace(sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))), tau=float(EXP_TAU)),
+                      **v.get("cfg", {}))
+        res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(v.get("seed_key", 6), k, j))
+        score, used, n_acc = res["scores"], res["used"], res["n_accepted"]
+        new_df = _new_suppliers(slots, links, job["samples"], k, j, observed, res["frozen"], cfg,
+                                R=R if R != GEN_R else None)
+        phase = "procedure"
+    proc_rows = pd.DataFrame(oracle.rows).assign(phase=phase)
+    runs = pd.concat([pd.DataFrame(rows).assign(phase="benchmark") if rows else None, proc_rows], ignore_index=True)
+    runs.insert(0, "variant", name)
+    runs.insert(1, "model", SIM_MODEL)
+    scores = pd.DataFrame(dict(supplier=observed)).assign(
+        variant=name, sample_id=sid, k=k, j=j, benchmark=bench.reindex(observed).to_numpy(),
+        procedure=score.reindex(observed).to_numpy(), procedure_runs_total=used * len(scen),
+        procedure_budget_runs=B * len(scen), items=len(items), accepted=n_acc,
+        full_simulation_runs=len(items) * len(scen) * per, seconds=time.time() - t_, host=_host())
+    os.makedirs(os.path.dirname(paths["runs"]), exist_ok=True)
+    for key, df in (("runs", runs), ("scores", scores), ("new", new_df.assign(variant=name))):
+        _write_gz(df, paths[key])
+    return name, sid, time.time() - t_
