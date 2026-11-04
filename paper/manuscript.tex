@@ -584,13 +584,13 @@ Training proceeds in rounds. Each round scores the unevaluated suppliers on inte
 \subsubsection{Simulation replication allocation}
 \label{sec:allocation}
 
-Following the subset-selection idea of \citet{Chen2008}, more replications go to suppliers whose membership in the top-$M$ set is uncertain. The boundary is computed over the observed suppliers, whose ranking is the output. With $N$ observed suppliers, $1\leq M<N$, and \chg{$\widehat{\overline\mu}_{(M)}$ the $M$-th largest current score of eq.~(\ref{eq:rankscore})}, the boundary and a supplier's distance to it are
+Following the subset-selection idea of \citet{Chen2008}, more replications go to suppliers whose membership in the top-$M$ set is uncertain. The boundary is computed over the observed suppliers, whose ranking is the output. With $N$ observed suppliers, $1\leq M<N$, and \chg{$\widehat\mu_{(M)}$ the $M$-th largest current score of eq.~(\ref{eq:rankscore})}, the boundary and a supplier's distance to it are
 \begin{equation}
-  \mu^\dagger=\frac{\chg{\widehat{\overline\mu}_{(M)}+\widehat{\overline\mu}_{(M+1)}}}{2},
-  \qquad \delta_s=|\widehat\mu_s-\mu^\dagger|\chg{,}
+  \mu^\dagger=\frac{\chg{\widehat\mu_{(M)}+\widehat\mu_{(M+1)}}}{2},
+  \qquad \delta_s=|\chg{\bar y_s}-\mu^\dagger|\chg{,}
   \label{eq:boundary}
 \end{equation}
-\chg{where $\widehat\mu_s$ and $\widehat\sigma^2_s$ are the mean and variance of the supplier's simulated impacts.} Each simulated supplier receives the weight
+\chg{where $\bar y_s$ and $\widehat\sigma^2_s$ are the mean and variance of the supplier's simulated impacts.} Each simulated supplier receives the weight
 \begin{equation}
   \chg{\xi_s}=\frac{\max\{\widehat\sigma_s^2,\sigma_{\min}^2\}}{\max\{\delta_s,\epsilon_\mu\}^2},
   \label{eq:allocation}
@@ -627,7 +627,7 @@ Conformalized quantile regression covers $Z_s$ for a randomly chosen remaining s
 
 In network $g$, simulated suppliers receive their simulation mean and accepted suppliers their surrogate prediction; unresolved suppliers keep a provisional score, marked as such. An observed supplier's score averages over the $R$ networks:
 \begin{equation}
-  \widehat{\overline\mu}_s=\frac{1}{R}\sum_{g=1}^R\widehat y_s^{(g)},
+  \chg{\widehat\mu_s}=\frac{1}{R}\sum_{g=1}^R\widehat y_s^{(g)},
   \qquad s\in\mathcal S^{\mathrm{obs}}.
   \label{eq:rankscore}
 \end{equation}
