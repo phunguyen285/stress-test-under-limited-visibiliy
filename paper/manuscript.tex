@@ -138,13 +138,10 @@
         % raw data the author holds but this pass does not. Uses only already-loaded
         % xcolor and the pre-existing mainred color; introduces no new package.
         % Numbers of the data report (notebook 3): \data... macros used in Appendix D
-        \input{report/numbers.tex}                       % CHANGED: was commented out (Appendix D needs it)
-        \input{report/generation/numbers_generation.tex} % CHANGED: new (Discussion needs \genValCoverage...)
+        \input{report/numbers.tex}
+        \input{report/generation/numbers_generation.tex}
 
         \newcommand{\todo}[1]{\textcolor{mainred}{\textbf{[TODO: #1]}}}
-        % CHANGED: marks every change of this revision in magenta; to remove the highlighting, use
-        % \newcommand{\chg}[1]{#1} and delete the \color{magenta} lines in the appendices
-        \newcommand{\chg}[1]{{\color{magenta}#1}}
 
         \newcommand{\pone}{Product~1}   % XPF0004999
         \newcommand{\ptwo}{Product~2}   % 069-E49677AAA
@@ -326,7 +323,7 @@ The supply network is represented by a directed graph $G=(V,E)$ whose nodes are 
 
 For material $m$, the set $\mathcal A_m\subseteq\mathcal S$ holds its admissible suppliers. A supplier is admissible only if it can supply that specific material. The sourcing policy $\Pi$ assigns orders among admissible suppliers and states how the assignment changes during a disruption. We also do not assume that every material has a backup, or that a backup can replace lost supply at once.
 
-Collecting supply network data is costly, and maintaining a complete map requires continued effort as the network evolves. We therefore consider a setting in which the firm maps its network progressively, starting with selected products. The verified products, materials, suppliers and links constitute the observed subnetwork $G^{\mathrm{obs}}$, with observed products $\mathcal P^{\mathrm{obs}}$, $k=|\mathcal P^{\mathrm{obs}}|$, and observed suppliers $\mathcal S^{\mathrm{obs}}$. \chg{The unobserved part of the network remains unknown}, and additional mapping can expand the observed subnetwork. Stress-testing also requires operating inputs, including demand, lead times, capacities and prices, as specified in Appendix~\ref{app:simulation}.
+Collecting supply network data is costly, and maintaining a complete map requires continued effort as the network evolves. We therefore consider a setting in which the firm maps its network progressively, starting with selected products. The verified products, materials, suppliers and links constitute the observed subnetwork $G^{\mathrm{obs}}$, with observed products $\mathcal P^{\mathrm{obs}}$, $k=|\mathcal P^{\mathrm{obs}}|$, and observed suppliers $\mathcal S^{\mathrm{obs}}$. The unobserved part of the network remains unknown, and additional mapping can expand the observed subnetwork. Stress-testing also requires operating inputs, including demand, lead times, capacities and prices, as specified in Appendix~\ref{app:simulation}.
 
 \subsection{Scaling the observed subnetwork}
 \label{sec:scaling}
@@ -367,13 +364,13 @@ Because materials and suppliers are shared, a supplier that looks minor in the o
 \node[proc] (s1) {\textbf{Step 1}\; New product $p$:\\draw its composition $(n_{pc})_{c\in\mathcal C}$};
 \node[junc, below=0.35cm of s1] (j1) {};
 \node[dec, below=0.35cm of j1] (d1) {New material? ($\nu_c(P)$)};
-\node[proc, below=of d1] (s2b) {\textbf{Step 2b}\; New material $m$;\\draw \chg{$K_m$} from \chg{$F_{K,c}$}};
+\node[proc, below=of d1] (s2b) {\textbf{Step 2b}\; New material $m$;\\draw $K_m$ from $F_{K,c}$};
 \node[junc, below=0.35cm of s2b] (j2) {};
-\node[dec, below=0.35cm of j2] (d2) {New supplier? (\chg{$\pi_c(n_c)$})};
+\node[dec, below=0.35cm of j2] (d2) {New supplier? ($\pi_c(n_c)$)};
 \node[proc, below=of d2] (s3b) {\textbf{Step 3b}\; Create supplier;\\draw its categories};
 \node[junc, below=0.35cm of s3b] (j3) {};
 \node[proc, below=0.35cm of j3] (s4) {\textbf{Step 4}\; Draw $L_{sm}$; the first supplier assigned is active};
-\node[dec, below=of s4] (d3) {\chg{$K_m$} suppliers assigned?};
+\node[dec, below=of s4] (d3) {$K_m$ suppliers assigned?};
 \node[junc, below=0.35cm of d3] (j4) {};
 \node[proc, below=0.35cm of j4] (s5) {\textbf{Step 5}\; Draw $q_{pm}$:\\$q_{pm}-1\sim\mathrm{NB}(r_{q,c},p_{q,c})$};
 \node[dec, below=of s5] (d4) {More slots in $p$?};
@@ -390,7 +387,7 @@ Because materials and suppliers are shared, a supplier that looks minor in the o
 \coordinate (r4) at ($(s2a.east)+(1.7,0)$);
 %% parameters
 \node[param, left=0.8cm of d1] (p1) {Compositions;\\$a_c$, $t_c$, $\iota_c$};
-\node[param, left=0.8cm of d2] (p2) {\chg{$F_{K,c}$}; \chg{$\pi_c(n_c)$}; $\gamma$, $\iota_s$, $\zeta$;\\category span};
+\node[param, left=0.8cm of d2] (p2) {$F_{K,c}$; $\pi_c(n_c)$; $\gamma$, $\iota_s$, $\zeta$;\\category span};
 \node[param, left=0.8cm of s4] (p3) {$\mu_{L,c},\sigma_{L,c}$};
 \node[param, left=0.8cm of s5] (p4) {$r_{q,c}$, $p_{q,c}$};
 \node[param, left=0.8cm of d6] (p5) {$R$ networks;\\growth factor $\lambda$};
@@ -440,7 +437,7 @@ The level $a_c$ sets how often parts of category $c$ are new, and the rate $t_c\
 \end{equation}
 where $u_m$ is the number of products already using $m$, $\iota_c>0$ sets how strongly widely used materials are preferred, and $\mathcal M^{\mathrm{elig}}_{c,p}$ holds the category-$c$ materials already in the network, excluding those already assigned to another slot of $p$, so that a material appears at most once in the bill of materials of $p$; if $\mathcal M^{\mathrm{elig}}_{c,p}$ is empty, the slot introduces a new material. Appendix~\ref{app:generator} gives how $a_c$, $t_c$ and $\iota_c$ are estimated from the observed products.
 
-A reused material keeps its admissible suppliers and their attributes (e.g., lead times). A new material receives \chg{$K_m=|\mathcal A_m|$} admissible suppliers, with \chg{$K_m$} drawn from \chg{$F_{K,c}$}, the empirical distribution of the number of admissible suppliers of the observed category-$c$ materials. Each of the \chg{$K_m$} assignments introduces a new supplier with probability $\pi_c(n_c)$ (see eq.~(\ref{eq:pidecline})\chg{, Appendix~\ref{app:generator}}), where $n_c$ is the number of suppliers admissible for at least one category-$c$ material, and otherwise picks an existing supplier; if no existing supplier is eligible, a new one is introduced. An existing supplier $s$ receives the weight
+A reused material keeps its admissible suppliers and their attributes (e.g., lead times). A new material receives $K_m=|\mathcal A_m|$ admissible suppliers, with $K_m$ drawn from $F_{K,c}$, the empirical distribution of the number of admissible suppliers of the observed category-$c$ materials. Each of the $K_m$ assignments introduces a new supplier with probability $\pi_c(n_c)$ (see eq.~(\ref{eq:pidecline}), Appendix~\ref{app:generator}), where $n_c$ is the number of suppliers admissible for at least one category-$c$ material, and otherwise picks an existing supplier; if no existing supplier is eligible, a new one is introduced. An existing supplier $s$ receives the weight
 \begin{equation}
   \Pr(s\mid m,p)=\frac{(n_{sc}+\iota_s)\,e^{\gamma z_{sp}}}
   {\sum_{s'\in\mathcal S^{\mathrm{elig}}_{mp}}(n_{s'c}+\iota_s)\,e^{\gamma z_{s'p}}},
@@ -506,10 +503,9 @@ the first size at which growing the networks $\lambda$-fold would move the obser
 \subsection{Adaptive simulation--surrogate procedure}
 \label{sec:approach}
 
-The procedure runs on the suppliers of all $R$ networks. Because features are percentiles within each network (Section~\ref{sec:features}), one surrogate is trained on suppliers pooled across networks and applied to each network's observed suppliers. Generating the $R$ networks is inexpensive, simulating them is not; pooling keeps the simulation effort from growing in proportion to $R$. \chg{The surrogate's input $\mathbf x^{+}_s$ extends $\mathbf x_s$ with three operating features of the supplier's active materials, weighted by material demand: the share of its load that a backup can take over, their lead time and their safety-stock cover.} Suppliers are grouped by clustering \chg{$\mathbf x^{+}_s$}. % DELETED: "their feature vectors $\mathbf x_s$, with clustering settings fixed on development data"
-A random sample from each group forms the initial simulation set \chg{$\mathcal T$}, and each selected supplier receives at least $n_{\min}\geq2$ replications, each paired with an undisrupted run. A mean regressor $\widehat f$ predicts impact, and lower and upper quantile regressors $\widehat q_{\alpha/2}$ and $\widehat q_{1-\alpha/2}$ give a raw prediction interval. Candidate models are gradient-boosted trees and stochastic kriging, selected by cross-validation in which all replications of a supplier, and all suppliers of a network, stay in the same fold. \chg{Appendix~\ref{app:procedure} lists the settings and gives the procedure step by step.}
+The procedure runs on the suppliers of all $R$ networks. Because features are percentiles within each network (Section~\ref{sec:features}), one surrogate is trained on suppliers pooled across networks and applied to each network's observed suppliers. Generating the $R$ networks is inexpensive, simulating them is not; pooling keeps the simulation effort from growing in proportion to $R$. The surrogate's input $\mathbf x^{+}_s$ extends $\mathbf x_s$ with three operating features of the supplier's active materials, weighted by material demand: the share of its load that a backup can take over, their lead time and their safety-stock cover. A replication of a supplier is a set of paired runs, one per disruption scenario, and its value is their mean impact. Suppliers are grouped by $k$-means clustering of $\mathbf x^{+}_s$. A random sample from each group forms the initial simulation set $\mathcal T$, and each selected supplier receives at least $n_{\min}\geq2$ replications, each paired with an undisrupted run. A mean regressor $\widehat f$ predicts impact, and lower and upper quantile regressors $\widehat q_{\alpha/2}$ and $\widehat q_{1-\alpha/2}$ give a raw prediction interval. All three are gradient-boosted trees fitted on $\log(1+y)$. The budget is a fixed share of the replications needed to simulate every supplier, split among training, calibration, rejected suppliers and an audit; Appendix~\ref{app:procedure} lists the settings and gives the procedure step by step.
 
-Training proceeds in rounds. Each round scores the unevaluated suppliers on interval width, closeness to the current top-set boundary (eq.~\ref{eq:boundary}), and novelty \chg{$\eta_s(\mathcal T)$}, which favours suppliers unlike any simulated so far. A fixed fraction of the suppliers selected in a round is drawn at random, so that early predictions do not steer every choice; the rest are chosen by a weighted sum of the three scores' percentile ranks. Rounds continue until the training budget is spent. Figure~\ref{fig:surrogate} summarizes the procedure.
+Training proceeds in rounds. Each round scores the unevaluated suppliers on interval width, closeness to the current top-set boundary (eq.~\ref{eq:boundary}), and novelty $\eta_s(\mathcal T)$, which favours suppliers unlike any simulated so far. A fixed fraction of the suppliers selected in a round is drawn at random, so that early predictions do not steer every choice; the rest are chosen by a weighted sum of the three scores' percentile ranks. Rounds continue until the training budget is spent. Figure~\ref{fig:surrogate} summarizes the procedure.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{figure}[htbp]
@@ -539,7 +535,7 @@ Training proceeds in rounds. Each round scores the unevaluated suppliers on inte
 ]
 %% training phase
 \node[startnode] (in) {Suppliers of the $R$ networks};
-\node[proc, below=of in] (g) {Cluster by features \chg{$\mathbf x^{+}_s$}};
+\node[proc, below=of in] (g) {Cluster by features $\mathbf x^{+}_s$};
 \node[simbox, below=of g] (init) {Simulate a sample\\per cluster};
 \node[junc, below=0.4cm of init] (jt) {};
 \node[proc, below=0.4cm of jt] (fit) {Fit surrogate};
@@ -584,15 +580,15 @@ Training proceeds in rounds. Each round scores the unevaluated suppliers on inte
 \subsubsection{Simulation replication allocation}
 \label{sec:allocation}
 
-Following the subset-selection idea of \citet{Chen2008}, more replications go to suppliers whose membership in the top-$M$ set is uncertain. The boundary is computed over the observed suppliers, whose ranking is the output. With $N$ observed suppliers, $1\leq M<N$, and \chg{$\widehat\mu_{(M)}$ the $M$-th largest current score of eq.~(\ref{eq:rankscore})}, the boundary and a supplier's distance to it are
+Following the subset-selection idea of \citet{Chen2008}, more replications go to suppliers whose membership in the top-$M$ set is uncertain. The boundary is computed over the observed suppliers, whose ranking is the output. With $N$ observed suppliers, $1\leq M<N$, and $\widehat\mu_{(M)}$ the $M$-th largest current score of eq.~(\ref{eq:rankscore}), the boundary and a supplier's distance to it are
 \begin{equation}
-  \mu^\dagger=\frac{\chg{\widehat\mu_{(M)}+\widehat\mu_{(M+1)}}}{2},
-  \qquad \delta_s=|\chg{\bar y_s}-\mu^\dagger|\chg{,}
+  \mu^\dagger=\frac{\widehat\mu_{(M)}+\widehat\mu_{(M+1)}}{2},
+  \qquad \delta_s=|\bar y_s-\mu^\dagger|,
   \label{eq:boundary}
 \end{equation}
-\chg{where $\bar y_s$ and $\widehat\sigma^2_s$ are the mean and variance of the supplier's simulated impacts.} Each simulated supplier receives the weight
+where $\bar y_s$ and $\widehat\sigma^2_s$ are the mean and variance of the supplier's simulated impacts. Each simulated supplier receives the weight
 \begin{equation}
-  \chg{\xi_s}=\frac{\max\{\widehat\sigma_s^2,\sigma_{\min}^2\}}{\max\{\delta_s,\epsilon_\mu\}^2},
+  \xi_s=\frac{\max\{\widehat\sigma_s^2,\sigma_{\min}^2\}}{\max\{\delta_s,\epsilon_\mu\}^2},
   \label{eq:allocation}
 \end{equation}
 where $\sigma_{\min}^2>0$ and $\epsilon_\mu>0$ keep the weights finite. In each round, a fixed fraction of the new replications is spread uniformly over the simulated suppliers and the rest follows these weights.
@@ -602,36 +598,36 @@ where $\sigma_{\min}^2>0$ and $\epsilon_\mu>0$ keep the weights finite. In each 
 
 After training, the model and the acceptance rule are frozen. The prediction for an unevaluated supplier is accepted if
 \begin{equation}
-  \widetilde\omega_s\leq\tau\quad\text{and}\quad\chg{\eta_s(\mathcal T)}\leq\kappa_{h(s)},
+  \widetilde\omega_s\leq\tau\quad\text{and}\quad\eta_s(\mathcal T)\leq\kappa_{h(s)},
   \label{eq:acceptance}
 \end{equation}
-where \chg{$\widetilde\omega_s=\widehat q_{1-\alpha/2}(\mathbf x^{+}_s)-\widehat q_{\alpha/2}(\mathbf x^{+}_s)$} is the raw interval width, $\tau$ is set on development data \chg{(Appendix~\ref{app:procedure})}, $h(s)$ is the supplier's nearest group in the clustering of the pooled suppliers, and \chg{$\kappa_h=\max_{s'\in\mathcal T_h}\eta_{s'}(\mathcal T\setminus\{s'\})$} is the largest novelty of a simulated supplier of group $h$ among the other simulated suppliers. Rejected suppliers are simulated within a reserved budget, or marked unresolved if it runs out.
+where $\widetilde\omega_s=\widehat q_{1-\alpha/2}(\mathbf x^{+}_s)-\widehat q_{\alpha/2}(\mathbf x^{+}_s)$ is the raw interval width, $\tau$ is the largest value of a grid whose audit coverage on development samples is at least $1-\alpha$ (Appendix~\ref{app:procedure}), $h(s)$ is the supplier's nearest group in the clustering of the pooled suppliers, and $\kappa_h=\max_{s'\in\mathcal T_h}\eta_{s'}(\mathcal T\setminus\{s'\})$ is the largest novelty of a simulated supplier of group $h$ among the other simulated suppliers. Rejected suppliers are simulated within a reserved budget, or marked unresolved if it runs out.
 
-Calibration suppliers are drawn at random within each group from the accepted unevaluated observed suppliers, the same population as the suppliers to be ranked. Each calibration supplier is simulated with $n_{\mathrm{eval}}$ paired replications, with \chg{mean impact $\bar y_s$ and $Z_s=\log(1+\max\{\bar y_s,0\})$, the scale on which the regressors are fitted}; for a target supplier, $Z_s$ denotes the \chg{value} it would have under the same number of replications. The conformity score is
+Calibration suppliers are drawn at random within each group from the accepted unevaluated observed suppliers, the same population as the suppliers to be ranked. Each calibration supplier is simulated with $n_{\mathrm{eval}}$ paired replications, with mean impact $\bar y_s$ and $Z_s=\log(1+\max\{\bar y_s,0\})$, the scale on which the regressors are fitted; for a target supplier, $Z_s$ denotes the value it would have under the same number of replications. The conformity score is
 \begin{equation}
-  \chi_s=\max\{\widehat q_{\alpha/2}(\chg{\mathbf x^{+}_s})-Z_s,\,
-  Z_s-\widehat q_{1-\alpha/2}(\chg{\mathbf x^{+}_s})\}.
+  \chi_s=\max\{\widehat q_{\alpha/2}(\mathbf x^{+}_s)-Z_s,\,
+  Z_s-\widehat q_{1-\alpha/2}(\mathbf x^{+}_s)\}.
   \label{eq:conformity}
 \end{equation}
 For the $n_h^{\mathrm{cal}}$ calibration suppliers of group $h$, the correction $q_h^+$ is the nonnegative part of the $\lceil(n_h^{\mathrm{cal}}+1)(1-\alpha)\rceil$-th smallest score, and $+\infty$ when that rank exceeds $n_h^{\mathrm{cal}}$. The interval is
 \begin{equation}
-  \widehat C_{1-\alpha}(\chg{\mathbf x^{+}_s})=
-  [\widehat q_{\alpha/2}(\chg{\mathbf x^{+}_s})-q_h^+,\,
-  \widehat q_{1-\alpha/2}(\chg{\mathbf x^{+}_s})+q_h^+].
+  \widehat C_{1-\alpha}(\mathbf x^{+}_s)=
+  [\widehat q_{\alpha/2}(\mathbf x^{+}_s)-q_h^+,\,
+  \widehat q_{1-\alpha/2}(\mathbf x^{+}_s)+q_h^+].
   \label{eq:cqr}
 \end{equation}
-Conformalized quantile regression covers $Z_s$ for a randomly chosen remaining supplier with probability at least $1-\alpha$ when calibration and target scores are exchangeable \citep{RomanoPattersonCandes2019}. The guarantee concerns $Z_s$, not the noise-free mean $\mu_s$; it is not simultaneous over suppliers and does not imply a correct top set. Suppliers that become visible later are scored by the same frozen model and acceptance rule; an accepted prediction needs no new simulation.
+Conformalized quantile regression covers $Z_s$ for a randomly chosen remaining supplier with probability at least $1-\alpha$ when calibration and target scores are exchangeable \citep{RomanoPattersonCandes2019}. The guarantee concerns $Z_s$, not the noise-free mean $\mu_s$; it is not simultaneous over suppliers and does not imply a correct top set. After the ranking is fixed, an audit simulates a random sample of accepted suppliers and reports the coverage achieved. Suppliers that become visible later are scored by the same frozen model and acceptance rule; an accepted prediction needs no new simulation.
 
-\subsubsection{Ranking and uncertainty reporting}
+\subsubsection{Ranking}
 \label{sec:ranking}
 
-In network $g$, simulated suppliers receive their simulation mean and accepted suppliers their surrogate prediction; unresolved suppliers keep a provisional score, marked as such. An observed supplier's score averages over the $R$ networks:
+In network $g$, simulated suppliers receive their simulation mean and accepted suppliers their surrogate prediction; both are trusted. With $\mathcal G_s$ the networks in which observed supplier $s$ is trusted, its score is
 \begin{equation}
-  \chg{\widehat\mu_s}=\frac{1}{R}\sum_{g=1}^R\widehat y_s^{(g)},
-  \qquad s\in\mathcal S^{\mathrm{obs}}.
+  \widehat\mu_s=\frac{1}{|\mathcal G_s|}\sum_{g\in\mathcal G_s}\widehat y_s^{(g)},
+  \qquad s\in\mathcal S^{\mathrm{obs}};
   \label{eq:rankscore}
 \end{equation}
-The selection frequency $f_s$ of an observed supplier is the share of networks in which it belongs to the top-$M$ set. Suppliers with $f_s\geq0.9$ or $f_s\leq0.1$ are settled: the conclusion about them does not depend on the unobserved part. We report the share of settled suppliers and Kendall's coefficient of concordance $W$ \citep{KendallSmith1939} among the $R$ rankings, and compare $W$ with its value when a single network is simulated $R$ times, which is the agreement that simulation noise alone allows. $R$ is chosen so that the standard error of $f_s$, at most $\sqrt{0.25/R}$, is about 0.05, which gives $R=100$. A supplier's score varies across the $R$ generated networks and across simulation replications; both are reported.
+a supplier that is trusted in no network keeps the mean of its predictions, marked as provisional. A firm that also simulates its observed subnetwork can combine the two rankings by averaging each supplier's percentile ranks in both.
 
 \section{Numerical study}
 \label{sec:numerical}
@@ -706,17 +702,17 @@ Operating inputs not in the data follow the scenarios of Appendix~\ref{app:data}
 \begin{equation}
   \operatorname{Precision@}M=\frac{|\widehat{\mathcal K}_M\cap\mathcal K_M^{\mathrm{true}}|}{M},
   \qquad
-  \chg{\mathrm{Reg}_M}=\sum_{s\in\mathcal K_M^{\mathrm{true}}}\mu_s^{\mathrm{true}}
+  \mathrm{Reg}_M=\sum_{s\in\mathcal K_M^{\mathrm{true}}}\mu_s^{\mathrm{true}}
   -\sum_{s\in\widehat{\mathcal K}_M}\mu_s^{\mathrm{true}},
   \label{eq:metrics}
 \end{equation}
-where the screening regret \chg{$\mathrm{Reg}_M$} is the ground-truth impact missed by selecting the wrong suppliers, in lost sales.
+where the screening regret $\mathrm{Reg}_M$ is the ground-truth impact missed by selecting the wrong suppliers, in lost sales.
 
 \paragraph{Experiment 1 (RQ1): identification under limited visibility.}
 Experiment~1 asks whether generated networks improve the identification of critical suppliers. The observed suppliers of each sample are ranked in four ways: by their load $w_s$ in the observed subnetwork; by simulating the observed subnetwork alone; by simulating them in the $R$ generated networks of the sample at $P^*$, averaged as in eq.~(\ref{eq:rankscore}); and, as a benchmark, by simulating the full network. All rankings use the same $n$ paired replications per supplier and network, and every observed supplier is simulated, so that the comparison isolates the value of the generated networks from that of surrogate prediction. Each ranking is scored by eq.~(\ref{eq:metrics}) against the ground-truth impacts of the same observed suppliers.
 
 \paragraph{Experiment 2 (RQ2): simulation effort.}
-Experiment~2 asks how much the simulation--surrogate procedure reduces the simulation effort at a given accuracy. It compares four methods at equal budgets of $b\in\{0.25,0.5,1,2,5,10\}$ replications per supplier: ranking by load $w_s$, uniform allocation of replications, adaptive allocation without the surrogate, and the full procedure of \chg{Section~\ref{sec:approach}}. Cost counts every replication, including calibration, rejection, confirmation and audit runs. The experiment is repeated with independent random numbers: the acceptance width $\tau$ is chosen on three development repetitions, and results are reported over ten further repetitions.
+Experiment~2 asks how much the simulation--surrogate procedure reduces the simulation effort at a given accuracy. It compares four methods at equal budgets of $b\in\{0.25,0.5,1,2,5,10\}$ replications per supplier: ranking by load $w_s$, uniform allocation of replications, adaptive allocation without the surrogate, and the full procedure of Section~\ref{sec:approach}. Cost counts every replication, including calibration, rejection, confirmation and audit runs. The experiment is repeated with independent random numbers: the acceptance width $\tau$ is chosen on three development repetitions, and results are reported over ten further repetitions.
 
 In all parts, methods share networks and random numbers, and all settings are fixed before the final runs.
 
@@ -753,19 +749,9 @@ The generated networks of one sample share the parameters fitted on that sample,
 
 % \section*{Acknowledgements}
 
-% =====================================================================================================
-% CHANGED: Appendices A-C rewritten (short, pseudo-code); the whole text of A-C is in magenta.
-% DELETED from old Appendix A: the long generation algorithm (now pseudo-code), the drift step
-%   (eq. drift no longer exists), the subsection "Input uncertainty" (not implemented), long prose.
-% DELETED from old Appendix B: MRP planning with production lead times L_p, SS_m = w d_m,
-%   backups "in equal shares", priority weights phi_m, FTA/TTS/FRT, the TODOs (all replaced by the
-%   model the code runs).
-% =====================================================================================================
-
 \clearpage
 \section*{Appendix A: Network generation and parameter estimation}
 \refstepcounter{section}\label{app:generator}
-\begingroup\color{magenta}
 
 \paragraph{Algorithm.} One generated network; the $R$ networks run it with independent random numbers.
 \begin{enumerate}[leftmargin=*,itemsep=1pt]
@@ -817,12 +803,10 @@ With $I_c$ the category-$c$ slots and $D_c$ their distinct materials, the observ
   \rho_c=\frac{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i+1\}}{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i\}}.
   \label{eq:hazard}
 \end{equation}
-\endgroup
 
 \clearpage
 \section*{Appendix B: Simulation model}
 \refstepcounter{section}\label{app:simulation}
-\begingroup\color{magenta}
 
 Weeks $t=0,\dots,T^{\mathrm{sim}}-1$; the first $t_w=52$ are a warm-up, excluded from all measures. Each disrupted run is paired with an undisrupted run that uses the same random numbers.
 
@@ -851,12 +835,10 @@ The run starts with $\mathrm{OH}_m=SS_m$ and one mean shipment $d_m$ arriving in
   \label{eq:sim-impact}
 \end{equation}
 Values: $T^{\mathrm{dl}}=4$, $z=2.33$, $c_L=0.1$, $c_C=1.5$, $\psi=1$; $T^{\mathrm{sim}}$ covers the latest disruption end, the longest lead time and 104 further weeks.
-\endgroup
 
 \clearpage
 \section*{Appendix C: Procedure settings}
 \refstepcounter{section}\label{app:procedure}
-\begingroup\color{magenta}
 
 A replication of a supplier is a block of runs, one per disruption scenario; its value is their mean impact.
 
@@ -892,10 +874,9 @@ A replication of a supplier is a block of runs, one per disruption scenario; its
     \bottomrule
   \end{tabular}
 \end{table}
-\endgroup
 
 \clearpage
-\section*{Appendix \chg{D}: Data for the numerical study}
+\section*{Appendix D: Data for the numerical study}
 \refstepcounter{section}\label{app:data}
 
 \subsection*{Source and construction}
@@ -984,7 +965,7 @@ New suppliers arrive more slowly as products are added (Table~\ref{tab:accum}). 
 
 \subsection*{Breadth, reuse and new suppliers}
 
-Table~\ref{tab:breadth} reports supplier breadth by category and the continuation probability \chg{$\rho_c$} of eq.~(\ref{eq:hazard}), and Table~\ref{tab:reuse} the repetition rate $r^{\mathrm{obs}}_c$ and the supplier-per-slot rate $\hat s_c$ of eq.~(\ref{eq:newsup}). Intervals are 95\% delete-one jackknife intervals over the 86 products. Deleting products, rather than resampling them with replacement, keeps every replicate a real subnetwork; a duplicated product would share all its materials and suppliers with its copy and inflate repetition and breadth. All of these statistics depend on the number of products, so they describe the network at 86 products.
+Table~\ref{tab:breadth} reports supplier breadth by category and the continuation probability $\rho_c$ of eq.~(\ref{eq:hazard}), and Table~\ref{tab:reuse} the repetition rate $r^{\mathrm{obs}}_c$ and the supplier-per-slot rate $\hat s_c$ of eq.~(\ref{eq:newsup}). Intervals are 95\% delete-one jackknife intervals over the 86 products. Deleting products, rather than resampling them with replacement, keeps every replicate a real subnetwork; a duplicated product would share all its materials and suppliers with its copy and inflate repetition and breadth. All of these statistics depend on the number of products, so they describe the network at 86 products.
 
 \begin{table}[htbp]
   \centering
@@ -996,7 +977,7 @@ Table~\ref{tab:breadth} reports supplier breadth by category and the continuatio
     \toprule
      & & \multicolumn{7}{c}{Suppliers by breadth (products served)} & & & \\
     \cmidrule(lr){3-9}
-    Category & \chg{Suppliers} & 1 & 2 & 3--4 & 5--9 & 10--19 & 20--49 & 50+ & Median & \% 2+ & \chg{$\rho_c$} within $c$ [95\% CI] \\
+    Category & Suppliers & 1 & 2 & 3--4 & 5--9 & 10--19 & 20--49 & 50+ & Median & \% 2+ & $\rho_c$ within $c$ [95\% CI] \\
     \midrule
     8542 & 60 & 22 & 8 & 9 & 8 & 6 & 6 & 1 & 2.5 & 63.3 & 0.872 [0.849, 0.894] \\
     8541 & 45 & 17 & 2 & 8 & 6 & 4 & 8 & 0 & 3.0 & 62.2 & 0.898 [0.880, 0.916] \\
@@ -1013,7 +994,7 @@ Table~\ref{tab:breadth} reports supplier breadth by category and the continuatio
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} Breadth counts the products in which the supplier provides a material of the category; a supplier active in several categories appears in each, so the \chg{number of suppliers} sums to more than 139. Counted over all of a supplier's materials, \chg{$\rho_c$} lies between \dataHOverallMin{} and \dataHOverallMax{} for the categories with intervals and is \dataHAllSuppliers{} for all suppliers. $^\dagger$Fewer than 5 suppliers or fewer than 30 slots; no interval reported.
+  \textit{Notes.} Breadth counts the products in which the supplier provides a material of the category; a supplier active in several categories appears in each, so the number of suppliers sums to more than 139. Counted over all of a supplier's materials, $\rho_c$ lies between \dataHOverallMin{} and \dataHOverallMax{} for the categories with intervals and is \dataHAllSuppliers{} for all suppliers. $^\dagger$Fewer than 5 suppliers or fewer than 30 slots; no interval reported.
 \end{table}
 
 \begin{table}[htbp]
@@ -1077,17 +1058,17 @@ Table~\ref{tab:qbom} reports the negative binomial fit of $q_{pm}-1$ by maximum 
 
 \subsection*{Backup sources}
 
-A part number identifies its manufacturer, so every material has one supplier in the data. What the data do show is how many manufacturers the designers used for the same specification. For capacitors, resistors and inductors, materials are grouped into form-fit-function classes: type, nominal value and case size (loose), and in addition rated voltage and dielectric for capacitors or tolerance for resistors (strict). The number of manufacturers in a material's class is a lower bound on the number of qualified sources \chg{$K_m$} (Table~\ref{tab:backup}). No such class can be formed for the other categories, where \chg{$K_m$} is not identifiable from the data.
+A part number identifies its manufacturer, so every material has one supplier in the data. What the data do show is how many manufacturers the designers used for the same specification. For capacitors, resistors and inductors, materials are grouped into form-fit-function classes: type, nominal value and case size (loose), and in addition rated voltage and dielectric for capacitors or tolerance for resistors (strict). The number of manufacturers in a material's class is a lower bound on the number of qualified sources $K_m$ (Table~\ref{tab:backup}). No such class can be formed for the other categories, where $K_m$ is not identifiable from the data.
 
 \begin{table}[htbp]
   \centering
-  \caption{Manufacturers per form-fit-function class (lower bound on \chg{$K_m$}).}
+  \caption{Manufacturers per form-fit-function class (lower bound on $K_m$).}
   \label{tab:backup}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{llrrrrrrrr}
     \toprule
-    Category & Class & Materials & In a class & \chg{$K=1$} & \chg{$K=2$} & \chg{$K=3$} & \chg{$K\geq4$} & Mean \chg{$K$} & Backup share \\
+    Category & Class & Materials & In a class & $K=1$ & $K=2$ & $K=3$ & $K\geq4$ & Mean $K$ & Backup share \\
     \midrule
     8532 & loose & 191 & 146 & 105 & 38 & 25 & 23 & 1.89 & 0.450 \\
      & strict & 191 & 33 & 189 & 2 & 0 & 0 & 1.01 & 0.010 \\
@@ -1137,8 +1118,8 @@ The design repositories contain no lead times. They are taken from the Mouser Se
 
 \subsection*{Demand, inventory and capacity}
 
-\chg{The sources contain no demand, order history, inventories or capacities; these are assumptions. Every product has the same demand: $\hat\varrho_p=0.6$, $\hat\mu_p=2$, $(\hat\alpha_p,\hat\beta_p)=(2,5)$. Safety stocks, capacities and the remaining settings are those of Appendix~\ref{app:simulation}.}
-% DELETED: "... varied as scenarios. Every material holds a safety stock of $w=4$ weeks ..." and the TODO
+The sources contain no demand, order history, inventories or capacities; these are assumptions. Every product has the same demand: $\hat\varrho_p=0.6$, $\hat\mu_p=2$, $(\hat\alpha_p,\hat\beta_p)=(2,5)$. Safety stocks, capacities and the remaining settings are those of Appendix~\ref{app:simulation}.
+
 
 \if0\blind{
 \section*{Declaration of AI use}
