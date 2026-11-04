@@ -845,13 +845,7 @@ The model runs in weeks $t=0,\dots,T^{\mathrm{sim}}-1$. The first $t_w=52$ weeks
 
 \subsection*{Demand, safety stock and capacity}
 
-Product $p$ receives orders in a week with probability $\hat\varrho_p$; their number is $1+\mathrm{Poisson}(\hat\mu_p-1)$, and each has size $\lceil\mathrm{Gamma}(\hat\alpha_p,\hat\beta_p)\rceil$. An order received in week $t$ is due in week $t+T^{\mathrm{dl}}$. With $L_m=L_{s^*_m m}$ the lead time of the active link and $\mathrm{Var}(D_p)$ the variance of the weekly demand of $p$, the safety stock of material $m$ is
-\begin{equation}
-  SS_m=z\,\sigma_m,\qquad
-  \sigma_m^2=\max\{1,L_m-T^{\mathrm{dl}}\}\sum_{p}q_{pm}^2\,\mathrm{Var}(D_p)+\left(c_L\,L_m\,d_m\right)^2,
-  \label{eq:sim-ss}
-\end{equation}
-where $\sigma_m^2$ is the variance of the requirement over the weeks of the lead time not covered by known orders, plus the variance of the lead time. Supplier $s$ has a weekly capacity $C^0_s=c_C\,w_s$; a supplier that is only a backup takes for $w_s$ the load it backs up. The backup $b_m$ of material $m$ is its fastest admissible supplier other than $s^*_m$ whose lead time is at most $L_m$, if one exists. A run starts with $\mathrm{OH}_m=SS_m$ and one mean shipment $d_m$ arriving in each of the first $L_m$ weeks. Algorithm~\ref{alg:week} gives the weekly sequence.
+Product $p$ receives orders in a week with probability $\hat\varrho_p$; their number is $1+\mathrm{Poisson}(\hat\mu_p-1)$, and each has size $\lceil\mathrm{Gamma}(\hat\alpha_p,\hat\beta_p)\rceil$. An order received in week $t$ is due in week $t+T^{\mathrm{dl}}$. Each material $m$ holds a safety stock $SS_m$ of $z=2.33$ standard deviations of its requirement over its lead time $L_m=L_{s^*_m m}$ (a 99\% cycle service level), and each supplier has a weekly capacity $C^0_s$ of $c_C=1.5$ times its mean load; a supplier that is only a backup takes the load it backs up. The backup $b_m$ of $m$ is its fastest admissible supplier other than $s^*_m$ whose lead time is at most $L_m$, if one exists. Algorithm~\ref{alg:week} gives the weekly sequence.
 
 \begin{algorithm}[!ht]
 \caption{Disruption of supplier $s'$ over the simulated weeks}
@@ -859,7 +853,7 @@ where $\sigma_m^2$ is the variance of the requirement over the weeks of the lead
 \setstretch{1.15}
 \begin{algorithmic}[1]
 \Require
-\Input{$SS_m$, $C^0_s$, $b_m$: safety stocks, capacities, backups \hfill eq.~(\ref{eq:sim-ss})}
+\Input{$SS_m$, $C^0_s$, $b_m$: safety stocks, capacities, backups}
 \Input{$s'$, $t_0$, $T^{\mathrm d}$, $\psi$: disrupted supplier, start, duration, severity}
 \For{$t=0,\dots,T^{\mathrm{sim}}-1$} \Comment{every material $m$, product $p$}
   \State Update stock $\mathrm{OH}_m\gets\mathrm{OH}_m+\mathrm{RC}_m(t)$ \Comment{receipts}
@@ -888,7 +882,7 @@ With $\mathrm{LS}=\sum_{t\geq t_w}\sum_p(D_p(t)-Y_p(t))$ the lost sales of a run
   y^{(r)}_s=\mathrm{LS}^{(r)}_s-\mathrm{LS}^{(r)}_0 .
   \label{eq:sim-impact}
 \end{equation}
-We use $T^{\mathrm{dl}}=4$, $z=2.33$, $c_L=0.1$, $c_C=1.5$ and $\psi=1$; $T^{\mathrm{sim}}$ covers the latest disruption end, the longest lead time and 104 further weeks.
+We use $T^{\mathrm{dl}}=4$, $c_L=0.1$ and $\psi=1$; $T^{\mathrm{sim}}$ covers the latest disruption end, the longest lead time and 104 further weeks.
 
 \clearpage
 \section*{Appendix C: Procedure settings}
