@@ -845,13 +845,13 @@ The model runs in weeks $t=0,\dots,T^{\mathrm{sim}}-1$. The first $t_w=52$ weeks
 
 \subsection*{Demand, safety stock and capacity}
 
-Product $p$ receives orders in a week with probability $\hat\varrho_p$; their number is $1+\mathrm{Poisson}(\hat\mu_p-1)$, and each has size $\lceil\mathrm{Gamma}(\hat\alpha_p,\hat\beta_p)\rceil$. An order received in week $t$ is due in week $t+T^{\mathrm{dl}}$. With $L_m=L_{s^*_m m}$ the lead time of the active link and $\mathrm{Var}(D_p)$ the variance of the weekly demand of $p$, the safety stock of material $m$ and the capacity of supplier $s$ are
+Product $p$ receives orders in a week with probability $\hat\varrho_p$; their number is $1+\mathrm{Poisson}(\hat\mu_p-1)$, and each has size $\lceil\mathrm{Gamma}(\hat\alpha_p,\hat\beta_p)\rceil$. An order received in week $t$ is due in week $t+T^{\mathrm{dl}}$. With $L_m=L_{s^*_m m}$ the lead time of the active link and $\mathrm{Var}(D_p)$ the variance of the weekly demand of $p$, the safety stock of material $m$ is
 \begin{equation}
-  SS_m=z\sqrt{\max\{1,L_m-T^{\mathrm{dl}}\}\textstyle\sum_p q_{pm}^2\mathrm{Var}(D_p)+(c_L L_m d_m)^2},\qquad
-  C^0_s=c_C\,w_s,
+  SS_m=z\,\sigma_m,\qquad
+  \sigma_m^2=\max\{1,L_m-T^{\mathrm{dl}}\}\sum_{p}q_{pm}^2\,\mathrm{Var}(D_p)+\left(c_L\,L_m\,d_m\right)^2,
   \label{eq:sim-ss}
 \end{equation}
-where a supplier that is only a backup takes for $w_s$ the load it backs up. The backup $b_m$ of material $m$ is its fastest admissible supplier other than $s^*_m$ whose lead time is at most $L_m$, if one exists. A run starts with $\mathrm{OH}_m=SS_m$ and one mean shipment $d_m$ arriving in each of the first $L_m$ weeks. Algorithm~\ref{alg:week} gives the weekly sequence.
+where $\sigma_m^2$ is the variance of the requirement over the weeks of the lead time not covered by known orders, plus the variance of the lead time. Supplier $s$ has a weekly capacity $C^0_s=c_C\,w_s$; a supplier that is only a backup takes for $w_s$ the load it backs up. The backup $b_m$ of material $m$ is its fastest admissible supplier other than $s^*_m$ whose lead time is at most $L_m$, if one exists. A run starts with $\mathrm{OH}_m=SS_m$ and one mean shipment $d_m$ arriving in each of the first $L_m$ weeks. Algorithm~\ref{alg:week} gives the weekly sequence.
 
 \begin{algorithm}[!ht]
 \caption{Disruption of supplier $s'$ over the simulated weeks}
