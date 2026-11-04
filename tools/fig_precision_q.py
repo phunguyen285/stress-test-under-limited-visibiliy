@@ -7,7 +7,6 @@ Q = [5, 10, 15, 20, 25]
 KS = (5, 20, 40)
 STY = {"Benchmark": dict(color="#1a1a1a", lw=2.0, marker="o"),
        "Proposed approach": dict(color="#2a78d6", lw=2.0, marker="s"),
-       "Combined": dict(color="#eb6834", lw=2.0, marker="^"),
        "Load rule": dict(color="#8f8e8a", lw=1.4, ls="--", marker="")}
 fig, axes = plt.subplots(2, len(KS), figsize=(12, 6.4), sharey=True)
 for r, (view, title) in enumerate((("observed", "Observed suppliers"), ("full network", "All 139 suppliers"))):
@@ -21,6 +20,6 @@ for r, (view, title) in enumerate((("observed", "Observed suppliers"), ("full ne
         if c == 0: ax.set_ylabel("Precision of the top $q$%", fontsize=11)
         if r == 1: ax.set_xlabel("Top share $q$ (%)", fontsize=11)
 h, l = axes[0, 0].get_legend_handles_labels()
-fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=11)
+fig.legend(h, l, loc="lower center", ncol=3, frameon=False, fontsize=11)
 plt.tight_layout(rect=(0, 0.06, 1, 1))
 fig.savefig("report/paper/fig_precision_q.png", dpi=200); fig.savefig("report/paper/fig_precision_q.pdf")
