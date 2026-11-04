@@ -60,8 +60,10 @@ results come from one machine (the VM, `report/vm_logs/pip_freeze.txt`).
    and top-20% precision not significantly below the strictest τ (uses the ground truth of the development draws,
    j = 50–54, never reported). The precision condition never binds: coverage alone (0.94–0.95 for every τ ≥ 1)
    gives the same τ = 4. State τ as chosen by coverage.
-2. **Multiple tests.** p-values are per k and measure (paired Wilcoxon, 50 samples). Report Holm-adjusted p-values
-   for the families of 8 k; the main results (full-network Spearman, p < 0.001 at every k) are unaffected.
+2. **Multiple tests.** Done: notebook 9 (`report/paper/`) gives every comparison with its Holm-adjusted p-value
+   (family: the 8 k of one comparison, measure and view; for the variants, all variants of one view and measure).
+   Significant before / after: RQ1 368 / 336 of 430 tests, combined score 59 / 53 of 96, variants 17 / 11 of 60.
+   The main results are unchanged (full-network Spearman: better than every method at every k).
 3. **Samples are nested** across k for the same draw j; every test compares methods within one k, never across k.
 
 ## 7. Issues found during the verification, and fixed

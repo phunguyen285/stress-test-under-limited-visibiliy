@@ -21,6 +21,7 @@ public, so the full supply network is known and can serve as ground truth when p
 | `6_2_comparisons` | stage 2 | the proposed approach against stronger methods (load rule, unbacked-load rule, a surrogate without stage 1, the re-simulated benchmark), from the stored results, no simulation | `report/experiment/*comparisons*` |
 | `7_variants` | stage 2 | ablation and sensitivity on draws 0–9: no surrogate (`even`), top-boundary rule, budget 2.5% / 10%, R = 10, start week 58, `rerun` (reproducibility), `seed2`; the combined score (benchmark + procedure) on all 400 samples; τ sensitivity | `report/variants/` |
 | `8_walkthrough` | check | one simulation run and the proposed approach on `k20_s00`, checked step by step by hand: a toy network against an independent implementation, a real run week by week (stock balance, capacity, backups), every step of the procedure recomputed; glossary of the paper's terms | `report/walkthrough/` |
+| `9_paper_tables` | paper | the paper's tables (RQ1 against every method, combined score, RQ2, variants) with Holm-adjusted p-values, from the stored per-sample results, no simulation | `report/paper/` |
 
 Notebooks 1 and 2 call the GitHub and Mouser APIs (a `GITHUB_TOKEN` raises the GitHub rate limit; the Mouser key is
 read from `.env`); every later notebook works offline from `data/`. Every notebook uses fixed seeds; the same inputs give the same outputs. Never edit the files in `report/` by hand:
