@@ -33,6 +33,7 @@ if __name__ == "__main__":
         # who is right when the two rankings disagree most
         dis = (rb - ro).abs() / n; q = dis >= dis.quantile(0.8)
         rows2.append(dict(k=k, err_bench_dis=((rb - rt).abs() / n)[q].mean(), err_ours_dis=((ro - rt).abs() / n)[q].mean(),
+                          err_bench_rest=((rb - rt).abs() / n)[~q].mean(),
                           ours_closer=float((((ro - rt).abs() < (rb - rt).abs())[q]).mean())))
     H = pd.DataFrame(rows)
     print("### fair grouping: rank error (share of the list) by hidden dependence of the supplier's load")
@@ -55,7 +56,8 @@ if __name__ == "__main__":
         g = G.groupby("k"); ps = [stats.wilcoxon(x[o] - x[b]).pvalue for _, x in g]
         for (k, x), p_, ph in zip(g, ps, holm(ps)):
             out.append(dict(group=lab, k=k, benchmark=x[b].mean(), proposed=x[o].mean(), p=p_, p_holm=ph,
-                            ours_closer=x["ours_closer"].mean() if "ours_closer" in x else np.nan))
+                            ours_closer=x["ours_closer"].mean() if "ours_closer" in x else np.nan,
+                            benchmark_other_suppliers=x["err_bench_rest"].mean() if "err_bench_rest" in x else np.nan))
     T8 = pd.DataFrame(out); T8.to_csv("report/paper/T8_gain.csv", index=False)
     print("\n### T8 (report/paper/T8_gain.csv)"); print(T8.round(4).to_string(index=False))
     L = H[H.group == "least hidden-dependent 20%"]
