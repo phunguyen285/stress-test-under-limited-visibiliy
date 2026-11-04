@@ -390,7 +390,7 @@ Because materials and suppliers are shared, a supplier that looks minor in the o
 \coordinate (r4) at ($(s2a.east)+(1.7,0)$);
 %% parameters
 \node[param, left=0.8cm of d1] (p1) {Compositions;\\$a_c$, $t_c$, $\iota_c$};
-\node[param, left=0.8cm of d2] (p2) {$F_{K,c}$; $\pi_c(n_c)$; $\gamma$, $\iota_s$, $\zeta$;\\category span};
+\node[param, left=0.8cm of d2] (p2) {$F_{K,c}$; $\pi_c(n_c)$; $\gamma$, $\iota_s$;\\category span};
 \node[param, left=0.8cm of s4] (p3) {$\mu_{L,c},\sigma_{L,c}$};
 \node[param, left=0.8cm of s5] (p4) {$r_{q,c}$, $p_{q,c}$};
 \node[param, left=0.8cm of d6] (p5) {$R$ networks;\\growth factor $\lambda$};
@@ -753,53 +753,15 @@ The generated networks of one sample share the parameters fitted on that sample,
 % \section*{Acknowledgements}
 
 \clearpage
-\section*{Appendix A: Network generation and parameter estimation}
+\section*{Appendix A: Parameter estimation}
 \refstepcounter{section}\label{app:generator}
 
-Algorithm~\ref{alg:generator} grows one network from the observed subnetwork; the $R$ networks run it together, each with its own random numbers, until the stopping rule of eq.~(\ref{eq:stop}) holds.
-
-\begin{algorithm}[!ht]
-\caption{Growth of one generated network}
-\label{alg:generator}
-\setstretch{1.15}
-\begin{algorithmic}[1]
-\Require
-\Input{$G^{\mathrm{obs}}$: observed subnetwork}
-\Input{Parameters of Table~\ref{tab:estimation}}
-\State Initialize $G\gets G^{\mathrm{obs}}$
-\State Set $u_m\gets$ number of observed products that use $m$
-\Repeat
-  \State Add a product $p$ and draw its composition $(n_{pc})_{c\in\mathcal C}$ \Comment{observed products}
-  \For{each category-$c$ slot of $p$}
-    \If{with probability $1-\nu_c(P)$, and $\mathcal M^{\mathrm{elig}}_{c,p}\neq\emptyset$} \Comment{eq.~(\ref{eq:newmat})}
-      \State Draw an existing material $m$ \Comment{eq.~(\ref{eq:reusechoice})}
-    \Else
-      \State Create a material $m$
-      \State Draw $K_m\sim F_{K,c}$
-      \For{$j=1,\dots,K_m$}
-        \If{with probability $\pi_c(n_c)$, or $\mathcal S^{\mathrm{elig}}_{mp}=\emptyset$} \Comment{eq.~(\ref{eq:pidecline})}
-          \State Create a supplier $s$ and draw its categories
-        \Else
-          \State Draw an existing supplier $s$ \Comment{eq.~(\ref{eq:select})}
-        \EndIf
-        \State Add $s$ to $\mathcal A_m$ and draw $L_{sm}$ \Comment{first $s$ is active}
-      \EndFor
-    \EndIf
-    \State Draw $q_{pm}\gets1+Y$, $Y\sim\mathrm{NB}(r_{q,c},p_{q,c})$
-    \State Update $u_m\gets u_m+1$
-  \EndFor
-\Until{$\Delta(P)\le U(P)$} \Comment{eq.~(\ref{eq:stop})}
-\end{algorithmic}
-\end{algorithm}
-
-\subsection*{Parameter estimation}
-
-Table~\ref{tab:estimation} lists the parameters. The new-supplier probability declines with the number $n$ of category-$c$ suppliers already in the network:
+Table~\ref{tab:estimation} lists the parameters of the generator. The new-supplier probability declines with the number $n$ of category-$c$ suppliers already in the network:
 \begin{equation}
   \pi_c(n)=\pi^0_c\,(1+n)^{-\theta_c},\qquad \theta_c\geq0.
   \label{eq:pidecline}
 \end{equation}
-With $I_c$ the category-$c$ slots and $D_c$ the distinct materials in them, the observed repetition rate is $r_c^{\mathrm{obs}}=1-D_c/I_c$. It averages over all positions in an order of the products, including the first products, which find an almost empty network, so it understates the reuse that the next product sees. We therefore fit $\nu_c$ and $\pi_c$ on the marginal rates: over random orders of the observed products, the share of new materials and new suppliers that each product brings, by weighted least squares on the log-log scale ($\nu_c$ on the later half of the positions).
+With $I_c$ the category-$c$ slots and $D_c$ the distinct materials in them, the repetition rate $r_c^{\mathrm{obs}}=1-D_c/I_c$ understates the reuse that the next product sees, because it averages over the first products, which find an almost empty network. We therefore fit $\nu_c$ and $\pi_c$ on the marginal rates: over random orders of the observed products, the share of new materials and new suppliers that each product brings, by weighted least squares on the log-log scale.
 
 \begin{table}[!ht]
   \centering
@@ -816,7 +778,6 @@ With $I_c$ the category-$c$ slots and $D_c$ the distinct materials in them, the 
     $\iota_c$ & Preference for widely used materials, eq.~(\ref{eq:reusechoice}) & Simulated moments: $r^{\mathrm{obs}}_c$, share of materials in 2+ products \\
     $\pi^0_c$, $\theta_c$ & New supplier, eq.~(\ref{eq:pidecline}) & Log-log fit of the marginal new-supplier share \\
     $\gamma$, $\iota_s$ & Supplier choice, eq.~(\ref{eq:select}) & Simulated moments: suppliers per product, Gini of breadth, share of suppliers in 2+ products \\
-    $\zeta$ & Lead-time preference & 0 \\
     Category span & Categories of a new supplier & Empirical, observed suppliers active in $c$ \\
     $F_{K,c}$ & Admissible suppliers of a new material & Manufacturers per form-fit-function class (Appendix~\ref{app:data}); $K_m=1$ otherwise \\
     $\mu_{L,c},\sigma_{L,c}$ & Lead time & Log-normal maximum likelihood, right-censored at the placeholder $c^{\max}$; draws truncated at the longest observed value \\
@@ -824,18 +785,12 @@ With $I_c$ the category-$c$ slots and $D_c$ the distinct materials in them, the 
   \end{tabularx}
 \end{table}
 
-\subsection*{Statistics used for validation}
-
-Two statistics describe how suppliers spread over products; they are not fitted. With $\mathcal S_c$ the suppliers of category-$c$ materials and $b_s$ counted over $P$ products, the supplier-per-slot rate and the continuation probability are
+The validation statistics of Appendix~\ref{app:data}, which are not fitted, are the supplier-per-slot rate and the continuation probability, with $\mathcal S_c$ the suppliers of category-$c$ materials and $b_s$ counted over $P$ products:
 \begin{equation}
-  \hat s_c=\frac{|\mathcal S_c|}{I_c},
+  \hat s_c=\frac{|\mathcal S_c|}{I_c},\qquad
+  \rho_c=\frac{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i+1\}}{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i\}}.
   \label{eq:newsup}
 \end{equation}
-\begin{equation}
-  \rho_c=\frac{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i+1\}}{\sum_{i=1}^{P-1}\#\{s\in\mathcal S_c: b_s\geq i\}},
-  \label{eq:hazard}
-\end{equation}
-the pooled probability that a category-$c$ supplier serving $i$ products also serves an $(i+1)$-th.
 
 \clearpage
 \section*{Appendix B: Simulation model}
@@ -1035,7 +990,7 @@ New suppliers arrive more slowly as products are added (Table~\ref{tab:accum}). 
 
 \subsection*{Breadth, reuse and new suppliers}
 
-Table~\ref{tab:breadth} reports supplier breadth by category and the continuation probability $\rho_c$ of eq.~(\ref{eq:hazard}), and Table~\ref{tab:reuse} the repetition rate $r^{\mathrm{obs}}_c$ and the supplier-per-slot rate $\hat s_c$ of eq.~(\ref{eq:newsup}). Intervals are 95\% delete-one jackknife intervals over the 86 products. Deleting products, rather than resampling them with replacement, keeps every replicate a real subnetwork; a duplicated product would share all its materials and suppliers with its copy and inflate repetition and breadth. All of these statistics depend on the number of products, so they describe the network at 86 products.
+Table~\ref{tab:breadth} reports supplier breadth by category and the continuation probability $\rho_c$ of eq.~(\ref{eq:newsup}), and Table~\ref{tab:reuse} the repetition rate $r^{\mathrm{obs}}_c$ and the supplier-per-slot rate $\hat s_c$ of eq.~(\ref{eq:newsup}). Intervals are 95\% delete-one jackknife intervals over the 86 products. Deleting products, rather than resampling them with replacement, keeps every replicate a real subnetwork; a duplicated product would share all its materials and suppliers with its copy and inflate repetition and breadth. All of these statistics depend on the number of products, so they describe the network at 86 products.
 
 \begin{table}[htbp]
   \centering
