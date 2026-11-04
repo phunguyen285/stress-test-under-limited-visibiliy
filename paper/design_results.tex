@@ -22,7 +22,7 @@ Spearman's rank correlation compares each ranking with the ground-truth ranking 
   \mathrm{Reg}_M=\frac{\sum_{s\in\mathcal K_M^{\mathrm{true}}}\mu_s^{\mathrm{true}}-\sum_{s\in\widehat{\mathcal K}_M}\mu_s^{\mathrm{true}}}{\sum_{s\in\mathcal K_M^{\mathrm{true}}}\mu_s^{\mathrm{true}}}.
   \label{eq:metrics}
 \end{equation}
-Regret is the share of the impact of the truly critical suppliers that a firm leaves unprotected when the firm protects the selected top set. We also report the rank error $|\hat r_s-r_s^{\mathrm{true}}|/N$ of two groups of observed suppliers (Section~\ref{sec:observed}), the value of the generated networks in mapped products and the number of simulation runs. Methods are compared by paired Wilcoxon tests over the 50 samples of each $k$, with Holm's adjustment over the eight values of $k$. For robustness, the rankings are scored against each single duration, and one procedure setting is changed at a time on 80 samples, including a run without the surrogate. Table~\ref{tab:design} summarizes the design.
+Regret is the share of the impact of the truly critical suppliers that a firm leaves unprotected when the firm protects the selected top set. We also report the rank error $|\hat r_s-r_s^{\mathrm{true}}|/N$ of two groups of observed suppliers (Section~\ref{sec:accuracy}), the value of the generated networks in mapped products and the number of simulation runs. Methods are compared by paired Wilcoxon tests over the 50 samples of each $k$, with Holm's adjustment over the eight values of $k$. For robustness, the rankings are scored against each single duration, and one procedure setting is changed at a time on 80 samples, including a run without the surrogate. Table~\ref{tab:design} summarizes the design.
 
 \begin{table}[htbp]
   \centering
@@ -53,7 +53,7 @@ Regret is the share of the impact of the truly critical suppliers that a firm le
 \section{Results}
 \label{sec:results}
 
-Sections~\ref{sec:observed} to~\ref{sec:top} report how accurately each method identifies the critical suppliers, first among the observed suppliers, then among the suppliers that are not simulated, and finally over the whole network. Section~\ref{sec:order} reports how the accuracy changes with the number and the choice of mapped products. Sections~\ref{sec:duration} and~\ref{sec:robust} check the robustness of the results. Table~\ref{tab:accuracy} collects the Spearman correlations of all methods.
+Simulating the observed subnetwork finds the few most critical suppliers best, and the proposed approach ranks the rest of the network more accurately, with the largest gains when few or small products are mapped (Sections~\ref{sec:accuracy} to~\ref{sec:order}). Section~\ref{sec:robust} reports robustness and simulation effort.
 
 \begin{table}[htbp]
   \centering
@@ -86,20 +86,18 @@ Sections~\ref{sec:observed} to~\ref{sec:top} report how accurately each method i
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} Newly visible suppliers are visible once the bills of materials of all products are available and are not simulated. The benchmark cannot rank the newly visible suppliers (--) and ranks the newly visible suppliers last among all 139. $^{+}$ ($^{-}$) marks a method that the proposed approach significantly outperforms (underperforms), by paired Wilcoxon tests with Holm's adjustment over $k$. Mapped products needed is the number of observed products at which the surrogate without generated networks matches the proposed approach, by linear interpolation (-- for no difference).
+  \textit{Notes.} Newly visible suppliers are visible once all bills of materials are available and are not simulated. $^{+}$ ($^{-}$) marks a method significantly less (more) accurate than the proposed approach (paired Wilcoxon, Holm-adjusted over $k$). Mapped products needed is the $k$ at which the surrogate without generated networks matches the proposed approach.
 \end{table}
 
 
-\subsection{Ranking of the observed suppliers}
-\label{sec:observed}
+\subsection{Accuracy of the supplier ranking}
+\label{sec:accuracy}
 
-Among the observed suppliers, the proposed approach ranks about as accurately as the benchmark and is more accurate when few products are mapped (Table~\ref{tab:accuracy}). The proposed approach is better at $k=10$ and 15 (Spearman correlation 0.856 against 0.834 at $k=10$), equal from $k=20$ to 30 and lower by about 0.01 at $k=35$ and 40. Both methods are more accurate than the load rule (0.56 to 0.73). At the top of the list, the picture is mixed (Figure~\ref{fig:precision}). The proposed approach finds the top 5\% more precisely when few products are mapped (0.66 against 0.54 at $k=5$, significant up to $k=15$) and less precisely from $k=25$. For the top 10\%, the benchmark is more precise at most values of $k$ from 10. For the top 20\%, the two methods do not differ at any $k$.
+Among the observed suppliers, the proposed approach is as accurate as the benchmark overall (Table~\ref{tab:accuracy}). The proposed approach is better at $k=10$ and 15 (0.856 against 0.834 at $k=10$) and lower by about 0.01 at $k=35$ and 40. At the top of the observed suppliers, the proposed approach finds the top 5\% more precisely at $k\le15$ (0.66 against 0.54 at $k=5$) and less precisely from $k=25$ (Figure~\ref{fig:precision}). The gain comes from suppliers concentrated in the mapped products, which look more important in the observed subnetwork than across the portfolio. The generated networks add plausible products in which such suppliers play a smaller role. For the 20\% of observed suppliers with the most concentrated load, the rank error falls by 10 to 18\% at $k\le25$ (Table~\ref{tab:gain}). Where the two rankings disagree most, the rank error of the benchmark is 37 to 50\% larger than for the other observed suppliers. The proposed approach is closer to the truth for the disputed suppliers at $k=10$ and 15, and the benchmark at $k=35$ and 40.
 
-The generated networks mainly correct suppliers that look critical because the suppliers serve many of the mapped products. When a firm maps a few products, a supplier concentrated in the mapped products carries a large share of the visible load and appears more important than the supplier is across the whole portfolio. The generated networks add plausible products in which the supplier plays a smaller role, and the rank of the supplier moves toward the truth. For the 20\% of observed suppliers whose load is most concentrated in the mapped products, the proposed approach reduces the rank error by 10 to 18\% at $k\le25$ (0.140 against 0.171 at $k=10$). The reduction is significant at every $k$ up to 35 (Table~\ref{tab:gain}).
+The proposed approach also ranks the newly visible suppliers, which the benchmark cannot rank, with a Spearman correlation of 0.89 to 0.90 at every $k$ and without simulation. The load rule reaches 0.17 to 0.55, because the impact of a supplier depends on more than load. The surrogate without generated networks reaches 0.84 at $k=5$ and catches up from $k=15$. Protecting the top 20\% of the newly visible suppliers leaves 6.6\% of the critical impact unprotected at $k=5$, against 11.3\% without generated networks and 15.1\% for the load rule. The newly visible suppliers are smaller, with a median impact of 27 against 405 lost units at $k=5$. Over all 139 suppliers, the proposed approach is the most accurate method at every $k$, with 0.83 to 0.92 against 0.64 to 0.85 for the benchmark.
 
-Disagreement between the two rankings points to the suppliers that the benchmark ranks worst. For the 20\% of observed suppliers on which the two methods disagree most, the rank error of the benchmark is 37 to 50\% larger than for the other observed suppliers at every $k$. Which ranking is closer to the truth for the disputed suppliers depends on visibility. The proposed approach is closer at $k=10$ and 15 (0.134 against 0.164 at $k=10$), and the benchmark is closer at $k=35$ and 40.
-
-For a firm, the two methods rank the observed suppliers with similar accuracy, and the proposed approach is the better choice when few products are mapped. Running both methods also shows where the observed subnetwork misleads, because the suppliers on which the two rankings disagree are the suppliers that the benchmark ranks worst.
+For a firm, the proposed approach adds a ranking of the suppliers that have not been simulated and corrects suppliers that look critical only within the mapped products.
 
 \begin{table}[htbp]
   \centering
@@ -116,43 +114,23 @@ For a firm, the two methods rank the observed suppliers with similar accuracy, a
     \makecell[l]{Concentrated in the\\ mapped products (20\%)} & Benchmark & 0.206 & 0.171 & 0.148 & 0.133 & 0.131 & 0.124 & 0.111 & 0.100 \\
      & Proposed approach & 0.185$^*$ & 0.140$^*$ & 0.121$^*$ & 0.119$^*$ & 0.118$^*$ & 0.113$^*$ & 0.104$^*$ & 0.099 \\
     \addlinespace
-    \makecell[l]{Most disputed\\ between the methods (20\%)} & Benchmark & 0.187 & 0.164 & 0.140 & 0.117 & 0.116 & 0.107 & 0.104 & 0.096 \\
+    \makecell[l]{Most disputed\\ between methods (20\%)} & Benchmark & 0.187 & 0.164 & 0.140 & 0.117 & 0.116 & 0.107 & 0.104 & 0.096 \\
      & Proposed approach & 0.171 & 0.134$^*$ & 0.121$^*$ & 0.120 & 0.123 & 0.118 & 0.119$^*$ & 0.120$^*$ \\
      & \makecell[l]{Benchmark, other\\ observed suppliers} & 0.137 & 0.110 & 0.094 & 0.084 & 0.079 & 0.075 & 0.070 & 0.065 \\
     \bottomrule
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} Concentrated in the mapped products means the 20\% of observed suppliers with the largest ratio between the share of load in the observed subnetwork and the share of load in the full network. Most disputed means the 20\% of observed suppliers with the largest rank difference between the benchmark and the proposed approach. Neither group is defined from the ground-truth impacts. $^*$ marks a significant difference from the benchmark, by paired Wilcoxon tests with Holm's adjustment over $k$.
+  \textit{Notes.} Concentrated is the 20\% of observed suppliers with the largest load share in the observed subnetwork relative to the full network. Disputed is the 20\% with the largest rank difference between the methods. $^*$ significant against the benchmark (paired Wilcoxon, Holm-adjusted over $k$).
 \end{table}
 
 
-\subsection{Ranking of the suppliers that are not simulated}
-\label{sec:notsimulated}
-
-The proposed approach ranks the suppliers that the benchmark cannot rank. Once the bills of materials of all products are available, the proposed approach ranks the newly visible suppliers with a Spearman correlation of 0.89 to 0.90 at every $k$, without simulating the newly visible suppliers (Table~\ref{tab:accuracy}). The load rule, which uses the same structure, reaches 0.55 at $k=5$ and falls to 0.17 at $k=40$. The impact of a supplier depends on more than load, for example on backups, lead times and safety stock, and the surrogate learns from such features. The surrogate without generated networks reaches 0.84 at $k=5$ and 0.88 at $k=10$, significantly below the proposed approach, and catches up from $k=15$. In decision terms, protecting the top 20\% of the newly visible suppliers leaves 6.6\% of the impact of the truly critical newly visible suppliers unprotected at $k=5$, against 11.3\% for the surrogate without generated networks and 15.1\% for the load rule.
-
-The ranking of the suppliers that are not simulated is where the surrogate adds value. Spreading the same budget evenly over the observed suppliers, without the surrogate, ranks the observed suppliers as well as the procedure (Section~\ref{sec:robust}). The surrogate therefore does not improve the ranking of the simulated suppliers. The surrogate extends the ranking to suppliers that are not simulated, and the generated networks make the extension more accurate when few products are mapped.
-
-The newly visible suppliers are smaller than the observed suppliers. At $k=5$, the median newly visible supplier causes 27 lost units per disruption, against 405 for the median observed supplier. The result therefore matters more for the completeness of the ranking than for the top of the list. For a firm, newly mapped parts of the network can be screened as soon as the bills of materials arrive, and further simulation can focus on the newly visible suppliers that the screening ranks high.
-
-
-\subsection{The whole network and the most critical suppliers}
+\subsection{The most critical suppliers}
 \label{sec:top}
 
-Across all 139 suppliers, the proposed approach gives the most accurate ranking at every $k$ (Table~\ref{tab:accuracy}). The Spearman correlation reaches 0.83 at $k=5$ and 0.92 at $k=40$, against 0.71 and 0.92 for the surrogate without generated networks, 0.75 for the load rule, and 0.64 and 0.85 for the benchmark. The proposed approach is significantly more accurate than the surrogate without generated networks up to $k=35$, and than the load rule and the benchmark at every $k$.
+The top 10\% of suppliers cause 65\% of the total impact, and the top 20\% cause 85\%. At the top, the benchmark is more accurate than the proposed approach (Table~\ref{tab:regret} and Figure~\ref{fig:precision}). For the top 10\% of all 139 suppliers, the benchmark leaves less impact unprotected at every $k$ (11.0\% against 17.0\% at $k=5$). For the top 20\%, the benchmark is better at $k\le10$, and the two methods are equal from $k=15$.
 
-Risk is concentrated at the top. In the ground truth, the 14 most critical suppliers, the top 10\%, cause 65\% of the total impact of all 139 suppliers, and the 28 most critical suppliers, the top 20\%, cause 85\%. At the top, the benchmark is more accurate than the proposed approach. Table~\ref{tab:regret} reports the regret of protecting the top 10\% and 20\% of a ranking of all 139 suppliers. For the top 10\%, the benchmark leaves less impact unprotected at every $k$ (11.0\% against 17.0\% at $k=5$ and 1.5\% against 2.5\% at $k=40$). For the top 20\%, the benchmark leaves less impact unprotected at $k=5$ and 10, and the two methods are equal from $k=15$. Figure~\ref{fig:precision} shows the same pattern in precision.
-
-The most critical suppliers become visible early. At $k=5$, 97\% of the true top 10\% are observed suppliers, and from $k=10$ every supplier of the true top 10\% is observed (Table~\ref{tab:regret}). The benchmark simulates the most critical suppliers directly in the observed subnetwork, with the actual lead times and backups of the observed materials. Ranking the newly visible suppliers last costs the benchmark little at the top, because few truly critical suppliers are among the newly visible suppliers.
-
-When few products are mapped, newly visible suppliers crowd the top of the proposed ranking. At $k=5$, newly visible suppliers take 11.8 of the 28 places in the top 20\% of the proposed ranking, and 2.9 of the 11.8 belong to the true top 20\%. The proposed approach thus finds 2.9 of the 3.1 truly critical suppliers that are not yet observed, which the benchmark cannot find, at the price of 8.9 false alarms. Relative to the true impact, the predictions for the newly visible suppliers are about 5.5 times higher than the scores of the observed suppliers at $k=5$, and 1.2 times higher at $k=40$. A likely reason is that the surrogate learns from small generated networks, with a median of 8 products at $k=5$, in which a weak supplier carries a larger share of the impact than in the full network of 86 products. The crowding fades as more products are mapped. From $k=20$, newly visible suppliers take fewer than one place in the top 20\%.
-
-From $k=15$, newly visible suppliers rarely enter the top 10\%, and the remaining gap at the top comes from the scores of the observed suppliers. Panasonic illustrates the gap. Panasonic is the fourth most critical supplier in the ground truth and is observed in every sample. Of the 46 materials that Panasonic supplies, 35 have no backup, and 8 of the 35 have lead times of 33 to 48 weeks and are used by only one or two of the 86 products. The benchmark ranks Panasonic 8th among the observed suppliers on average. The proposed approach ranks Panasonic 12th on average, from 6.5th at $k=5$ to between 12th and 14th from $k=10$. A likely reason is that the generated networks reproduce the typical structure of the observed products, so that rare operating detail carries less weight in the generated networks than in the full network.
-
-The load rule, computed on the full network, finds the top 20\% with a precision of 0.86, better than both methods at $k\le10$. The load rule ranks the rest of the list poorly, however, with a Spearman correlation of 0.75 and a precision of 0.50 for the top 10\%.
-
-For a firm, the two rankings serve different purposes. Simulating the observed subnetwork is the better guide to the few most critical suppliers, which a firm sees after mapping a few products. The proposed ranking is the better guide to the rest of the network, which simulating the observed subnetwork either distorts or leaves unranked.
+The most critical suppliers become visible early, with 97\% of the true top 10\% observed at $k=5$ and all from $k=10$, and the benchmark simulates the most critical suppliers directly. At $k=5$, newly visible suppliers take 11.8 of the 28 places in the top 20\% of the proposed ranking. The 11.8 places include 2.9 of the 3.1 truly critical suppliers that are not yet observed, which the benchmark misses, and 8.9 false alarms, likely because the surrogate learns from generated networks of about 8 products. From $k=15$, the gap comes from the scores of the observed suppliers. Panasonic, the fourth most critical supplier, depends on 8 materials without a backup, with lead times of 33 to 48 weeks, each used by one or two products. The benchmark ranks Panasonic 8th on average and the proposed approach 12th, likely because the generated networks reproduce typical structure and give rare operating detail less weight. The load rule on the full network finds the top 20\% with a precision of 0.86 but reaches a Spearman correlation of 0.75 over the whole list. The two rankings therefore serve different purposes, the benchmark for the few most critical suppliers and the proposed approach for the rest of the network.
 
 \begin{figure}[htbp]
   \centering
@@ -188,20 +166,18 @@ For a firm, the two rankings serve different purposes. Simulating the observed s
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} The true top 10\% (14 suppliers) cause 28{,}323 lost units per disruption and the true top 20\% (28 suppliers) cause 36{,}832, out of 43{,}430 for all 139 suppliers. $^*$ marks a significant difference from the benchmark, by paired Wilcoxon tests with Holm's adjustment over $k$.
+  \textit{Notes.} The true top 10\% and 20\% cause 28{,}323 and 36{,}832 lost units per disruption, out of 43{,}430 for all suppliers. $^*$ marks a significant difference from the benchmark (paired Wilcoxon, Holm-adjusted over $k$).
 \end{table}
 
 
 \subsection{Visibility and the choice of mapped products}
 \label{sec:order}
 
-The value of the generated networks depends on how many products are mapped. With 5 observed products, the proposed approach ranks all 139 suppliers as accurately as the surrogate without generated networks does with about 15 observed products. With 10 observed products, the proposed approach is as accurate as the surrogate without generated networks with about 20 (Table~\ref{tab:accuracy}). The generated networks are thus worth two to three times as many mapped products when few products are mapped. The advantage shrinks as more products are mapped and disappears at $k=40$. Mapping more products also reduces the regret. For the benchmark, the regret of protecting the top 20\% falls from 10.1\% at $k=5$ to 3.8\% at $k=15$ and 2.0\% at $k=20$ (Table~\ref{tab:regret}). In lost sales, the unprotected impact falls from 3,729 to 722 units per disruption, against 36,832 units for the true top 20\%. Both results hold for products mapped in random order.
+With 5 observed products, the proposed approach ranks all 139 suppliers as accurately as the surrogate without generated networks with about 15, and with 10 as accurately as with about 20 (Table~\ref{tab:accuracy}). The generated networks are thus worth two to three times as many mapped products when few products are mapped, and the advantage disappears at $k=40$. Mapping also reduces the regret of the benchmark, from 10.1\% at $k=5$ to 2.0\% at $k=20$ (Table~\ref{tab:regret}). Both results describe a random mapping order.
 
-The value of the generated networks also depends on which products are mapped. The random samples of each $k$ differ by chance in the size of the mapped products, and Table~\ref{tab:order} compares the samples with the smallest and the largest mapped products. Without generated networks, the ranking of all 139 suppliers depends on the size of the mapped products. Over the 400 samples, within each $k$, the rank correlation between the size of the mapped products and the Spearman correlation is $+0.54$ for the surrogate without generated networks and $+0.15$ for the proposed approach. At $k=5$, the surrogate without generated networks reaches 0.680 with the smallest and 0.736 with the largest mapped products, and the proposed approach reaches 0.818 and 0.837. The gain from the generated networks is therefore largest when the mapped products are small, with a rank correlation of $-0.46$ between the gain and the size. At $k=15$, the gain is 0.084 with the smallest mapped products and 0.038 with the largest.
+Which products are mapped also matters (Table~\ref{tab:order}). Within each $k$, the rank correlation between the size of the mapped products and the Spearman correlation over all 139 suppliers is $+0.54$ without generated networks and $+0.15$ with generated networks. At $k=5$, the surrogate without generated networks reaches 0.680 with the smallest and 0.736 with the largest mapped products, and the proposed approach reaches 0.818 and 0.837. The gain from the generated networks is therefore largest when the mapped products are small, with a rank correlation of $-0.46$ between gain and size. Among the observed suppliers, the benchmark depends more on the size than the proposed approach ($+0.39$ against $+0.23$). The size varies by chance across the random draws, so the results show an association rather than the effect of a mapping strategy.
 
-The same pattern holds for the observed suppliers. Mapping larger products helps both methods, and the benchmark depends more on which products are mapped than the proposed approach (rank correlation with the size $+0.39$ against $+0.23$). The gain of the proposed approach over the benchmark is larger when the mapped products are small (rank correlation $-0.18$). At $k=10$, the Spearman correlation of the benchmark differs by 0.035 between the smallest and the largest mapped products, and the Spearman correlation of the proposed approach by 0.012.
-
-The variation in the size of the mapped products comes from random draws, not from a designed mapping strategy, so the results show an association rather than the effect of a strategy. For a firm, the value of a partial map depends on which products the map contains, not only on how many. The generated networks make the ranking less dependent on the choice of mapped products and add the most value when the mapped products are small. Section~\ref{discussion} returns to strategies for choosing the products to map.
+For a firm, the value of a partial map depends on which products the map contains, not only on how many, and the generated networks reduce the dependence. Section~\ref{discussion} returns to strategies for choosing the products to map.
 
 \begin{table}[htbp]
   \centering
@@ -228,24 +204,16 @@ The variation in the size of the mapped products comes from random draws, not fr
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} The size of the mapped products is the mean number of materials of the mapped products relative to the portfolio mean. Small and large are the lowest and the highest third of the 50 samples of each $k$. Rank correlations with the size over all 400 samples, within $k$, are $+0.15$ (proposed approach) and $+0.54$ (surrogate without generated networks) for all 139 suppliers, and $+0.23$ (proposed approach) and $+0.39$ (benchmark) for the observed suppliers, all with $p<0.01$.
+  \textit{Notes.} Size is the mean number of materials of the mapped products relative to the portfolio mean. Small and large are the lowest and the highest third of the 50 samples of each $k$.
 \end{table}
 
 
-\subsection{Unknown disruption duration}
-\label{sec:duration}
-
-The rankings above average the impact over outages of 4 to 12 weeks, because the duration of a disruption is hard to know before and during the disruption. We score the duration-averaged rankings against the ground truth of each single duration. Among the observed suppliers and for $k\ge10$, the top 20\% of the proposed ranking contains 79 to 83\% of the truly critical suppliers of the worst single duration, and the top 20\% of the benchmark contains 81 to 83\%. At $k=5$, both rankings contain 72\%. The worst duration is the shortest outage, of 4 or 5 weeks, in every case. Even the duration-averaged ground truth contains only 86\% of the true top 20\% for a 4-week outage, and 96\% for 8-week and 12-week outages. Criticality is therefore largely structural, but not entirely. The ground-truth rankings for 4-week and 12-week outages have a Spearman correlation of 0.89 and share 23 of the 28 top suppliers. Five suppliers are critical only in long outages, namely Analog Devices, KYOCERA AVX, NXP, OSRAM and TDK. A firm can therefore rank the suppliers without knowing the duration of a disruption, and a firm concerned with long outages should also check the five suppliers that matter only when an outage lasts long.
-
-
-\subsection{Simulation effort and robustness of the settings}
+\subsection{Robustness and simulation effort}
 \label{sec:robust}
 
-The proposed approach uses about 1.2 times the simulation runs of the benchmark, from 16,100 against 13,200 runs at $k=5$ to 33,800 against 28,900 at $k=40$. The budget of 5\% refers to simulating every supplier of the 20 generated networks, which would take 321,600 runs at $k=5$ and 676,600 at $k=40$. Simulating all 139 suppliers in the full network would take 37,530 runs and requires the full network. The procedure accepts the surrogate prediction for 67\% of the items. The acceptance threshold $\tau$ was chosen on separate development samples, on which the audit found 94\% of the audited predictions within the calibrated intervals, against a target of 90\% (Appendix~\ref{app:procedure}).
+The rankings average outages of 4 to 12 weeks, because the duration of a disruption is hard to know in advance. Against the worst single duration, the top 20\% of either ranking of the observed suppliers contains 79 to 83\% of the truly critical suppliers at $k\ge10$. The duration-averaged ground truth itself matches 86\% of the top 20\% of a 4-week outage. Five suppliers are critical only in long outages (Analog Devices, KYOCERA AVX, NXP, OSRAM and TDK). A firm can therefore rank the suppliers without knowing the duration of a disruption.
 
-Table~\ref{tab:robust} changes one setting of the procedure at a time. Repeating the main run reproduces every supplier score exactly, so each difference is due to the change alone. Another random seed and another start week (week 58) leave the results unchanged. Halving the budget or the number of generated networks lowers the Spearman correlation by less than 0.01, and doubling the budget raises the Spearman correlation by about as much, so the chosen settings are not critical. Simulating every supplier that may belong to the top set does not improve the precision of the top 10\%. Spreading the budget evenly over the observed suppliers without the surrogate ranks the observed suppliers as well as the procedure, which places the value of the surrogate in the ranking of the suppliers that are not simulated (Section~\ref{sec:notsimulated}).
-
-The results answer the research question in three parts. The most critical suppliers become visible after a few products are mapped, and simulating the observed subnetwork identifies the most critical suppliers best. Below the top, simulating the observed subnetwork overrates suppliers concentrated in the mapped products and cannot rank suppliers that are not simulated, and the proposed approach corrects the first problem and solves the second. Generated networks add the most value when the observed part of the network is least informative, with few or small mapped products, and the value fades as more products are mapped.
+The proposed approach uses about 1.2 times the runs of the benchmark, 5\% of the runs needed to simulate the generated networks in full, and ranks the newly visible suppliers without further runs. Simulating all 139 suppliers in the full network would take 37,530 runs. The procedure accepts the surrogate prediction for 67\% of the items, with an audit coverage of 94\% on the development samples against a target of 90\%. Table~\ref{tab:robust} changes one setting at a time. Another random seed or start week leaves the results unchanged, and changing the budget or the number of generated networks moves the Spearman correlation by less than 0.01. Without the surrogate, the same budget ranks the observed suppliers equally well, so the surrogate adds value by ranking the suppliers that are not simulated.
 
 \begin{table}[htbp]
   \centering
@@ -271,5 +239,5 @@ The results answer the research question in three parts. The most critical suppl
   \end{tabular}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} Mean difference from the main run over the same 80 samples. $^*$ marks a significant difference after Holm's adjustment over the changes, by paired Wilcoxon tests ($p<0.05$). Without the surrogate, suppliers that are not simulated cannot be ranked (--). Repeating the main run reproduces all 6{,}688 supplier scores.
+  \textit{Notes.} Mean difference from the main run over the same 80 samples. $^*$ significant (paired Wilcoxon, Holm-adjusted over the changes). -- not applicable without the surrogate. A rerun reproduces all 6{,}688 supplier scores.
 \end{table}
