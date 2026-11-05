@@ -136,7 +136,7 @@ L = [r"  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrr@{}}", r"    \to
      f"    Main run, level & {lvl('observed','spearman')} & {lvl('full network','spearman')} & {lvl('observed','top10')} \\\\", r"    \addlinespace"]
 for m, lab in (("seed2", "Another random seed"), ("start58", "Start week 58 instead of 53"), ("budget2.5", r"Budget 2.5\% instead of 5\%"),
                ("budget10", r"Budget 10\% instead of 5\%"), ("R10", "10 generated networks instead of 20"),
-               ("top", "Simulate every possible top supplier"), ("even", "No surrogate, same budget spread evenly")):
+               ("top", r"Simulate every supplier that may be in the top 20\%"), ("even", "No surrogate, same budget spread evenly")):
     L.append(f"    {lab} & {cell(m,'observed','spearman')} & {cell(m,'full network','spearman')} & {cell(m,'observed','top10')} \\\\")
 L += [r"    \bottomrule", r"  \end{tabular*}"]
 print("%% tab:robust\n" + "\n".join(L))
