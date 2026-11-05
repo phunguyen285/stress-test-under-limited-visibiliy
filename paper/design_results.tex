@@ -93,11 +93,11 @@ Simulating the observed subnetwork finds the few most critical suppliers best, a
 \subsection{Accuracy of the supplier ranking}
 \label{sec:accuracy}
 
-Among the observed suppliers, the proposed approach is as accurate as the benchmark overall (Table~\ref{tab:accuracy}). The proposed approach is better at $k=10$ and 15 (0.86 against 0.83 at $k=10$) and lower by about 0.01 at $k=35$ and 40. For the most critical suppliers, the benchmark is more accurate (Section~\ref{sec:top}). The gain comes from suppliers concentrated in the mapped products, which look more important in the observed subnetwork than across the portfolio. The generated networks add plausible products in which such suppliers play a smaller role. For the 20\% of observed suppliers with the most concentrated load, the rank error is 10 to 18\% lower at $k\le25$ (Table~\ref{tab:gain}). Where the two rankings disagree most, the rank error of the benchmark is 37 to 50\% larger than for the other observed suppliers. The proposed approach is closer to the truth for the disputed suppliers at $k=10$ and 15, and the benchmark at $k=35$ and 40.
+The proposed approach extends the ranking to suppliers that have not been simulated and corrects the ranking of suppliers that appear critical only within the mapped products (Table~\ref{tab:accuracy}).
 
-The proposed approach also ranks the newly visible suppliers, which the benchmark cannot rank, with a Spearman correlation of 0.89 to 0.90 at every $k$ and without simulation. The load rule reaches 0.17 to 0.55, because the impact of a supplier depends on more than load. The surrogate without generated networks reaches 0.84 at $k=5$ and catches up from $k=15$. Protecting the top 20\% of the ranking of the newly visible suppliers leaves 6.6\% of the critical impact unprotected at $k=5$, against 11.3\% without generated networks and 15.1\% for the load rule. The newly visible suppliers are smaller, with a median impact of 27 against 405 lost units at $k=5$. Over all 139 suppliers, the proposed approach is the most accurate method at every $k$, with 0.83 to 0.92 against 0.64 to 0.85 for the benchmark.
+Among the observed suppliers, the proposed approach is as accurate as the benchmark overall. The proposed approach is more accurate at $k=10$ and 15 (Spearman correlation 0.86 against 0.83 at $k=10$) and less accurate by about 0.01 at $k=35$ and 40. The advantage at low visibility stems from suppliers whose load is concentrated in the mapped products. Simulation of the observed subnetwork overrates such suppliers, because the mapped products overstate the share of such suppliers in the portfolio. The generated networks add plausible products in which such suppliers play a smaller role, and the rank error of the 20\% of observed suppliers with the most concentrated load falls by 10 to 18\% at $k\le25$ (Table~\ref{tab:gain}). The two rankings also differ most where the benchmark is least reliable. For the 20\% of observed suppliers with the largest rank difference between the two methods, the rank error of the benchmark is 37 to 50\% larger than for the remaining observed suppliers. For the suppliers with the largest rank difference, the proposed approach is closer to the true rank at $k=10$ and 15, and the benchmark at $k=35$ and 40.
 
-For a firm, the proposed approach adds a ranking of the suppliers that have not been simulated and corrects suppliers that look critical only within the mapped products.
+For the newly visible suppliers, which the benchmark cannot rank, the proposed approach reaches a Spearman correlation of 0.89 to 0.90 at every $k$ without further simulation. The load rule reaches 0.17 to 0.55, since the impact of a supplier depends on backups, lead times and safety stock as well as on load. The surrogate without generated networks reaches 0.84 at $k=5$ and catches up from $k=15$. Protecting the top 20\% of the ranking of the newly visible suppliers leaves 6.6\% of the critical impact unprotected at $k=5$, against 11.3\% without generated networks and 15.1\% under the load rule. At $k=5$, the median newly visible supplier causes about one fifteenth of the impact of the median observed supplier, so the gain matters more for the completeness of the ranking than for the top of the ranking. Over all 139 suppliers, the proposed approach is the most accurate method at every $k$, with 0.83 to 0.92 against 0.64 to 0.85 for the benchmark.
 
 \begin{table}[htbp]
   \centering
@@ -114,7 +114,7 @@ For a firm, the proposed approach adds a ranking of the suppliers that have not 
     \quad Benchmark & 20.6 & 17.1 & 14.8 & 13.3 & 13.1 & 12.4 & 11.1 & 10.0 \\
     \quad Proposed approach & 18.5\rlap{$^{*}$} & 14.0\rlap{$^{*}$} & 12.1\rlap{$^{*}$} & 11.9\rlap{$^{*}$} & 11.8\rlap{$^{*}$} & 11.3\rlap{$^{*}$} & 10.4\rlap{$^{*}$} & 9.9 \\
     \addlinespace
-    \multicolumn{9}{@{}l}{\textit{Suppliers most disputed between the methods (20\%)}} \\
+    \multicolumn{9}{@{}l}{\textit{Suppliers with the largest rank difference between the methods (20\%)}} \\
     \quad Benchmark & 18.7 & 16.4 & 14.0 & 11.7 & 11.6 & 10.7 & 10.4 & 9.6 \\
     \quad Proposed approach & 17.1 & 13.4\rlap{$^{*}$} & 12.1\rlap{$^{*}$} & 12.0 & 12.3 & 11.8 & 11.9\rlap{$^{*}$} & 12.0\rlap{$^{*}$} \\
     \addlinespace
@@ -124,7 +124,7 @@ For a firm, the proposed approach adds a ranking of the suppliers that have not 
   \end{tabular*}
   \par\smallskip
   \raggedright\footnotesize
-  \textit{Notes.} Concentrated is the 20\% of observed suppliers with the largest load share in the observed subnetwork relative to the full network. Disputed is the 20\% with the largest rank difference between the methods. Neither group uses the ground truth. $^{*}$ significant against the benchmark (paired Wilcoxon, Holm-adjusted over $k$).
+  \textit{Notes.} Concentrated is the 20\% of observed suppliers with the largest load share in the observed subnetwork relative to the full network. Neither group uses the ground truth. $^{*}$ significant against the benchmark (paired Wilcoxon, Holm-adjusted over $k$).
 \end{table}
 
 

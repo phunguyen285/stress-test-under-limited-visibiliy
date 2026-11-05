@@ -73,7 +73,7 @@ L = [r"  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{8}{r}@{}}", khead
      "    Method & " + " & ".join(map(str, K)) + r" \\", r"    \midrule",
      head(9, r"Suppliers concentrated in the mapped products (20\%)"),
      row(r"\quad Benchmark", g8(c, "benchmark"), 1), row(r"\quad Proposed approach", g8(c, "proposed"), 1, s8(c)),
-     r"    \addlinespace", head(9, r"Suppliers most disputed between the methods (20\%)"),
+     r"    \addlinespace", head(9, r"Suppliers with the largest rank difference between the methods (20\%)"),
      row(r"\quad Benchmark", g8(d, "benchmark"), 1), row(r"\quad Proposed approach", g8(d, "proposed"), 1, s8(d)),
      r"    \addlinespace", head(9, r"Other observed suppliers (80\%)"),
      row(r"\quad Benchmark", g8(d, "benchmark_other_suppliers"), 1), r"    \bottomrule", r"  \end{tabular*}"]
