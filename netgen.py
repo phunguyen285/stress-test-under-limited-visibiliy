@@ -222,6 +222,7 @@ class GenParams:
     nu0: dict = field(default_factory=dict)        # declining new-material probability (see reuse_prob)
     nu_prod: dict = field(default_factory=dict)    # c -> (a, t): new-material probability a P^-t, P products so far
     rho_theta: dict = field(default_factory=dict)
+    uniform_reuse: bool = False   # null generator N1: a reused material is drawn uniformly (iota_c -> infinity)
 
     def pi(self, c, n):
         return min(1.0, self.pi0[c] * (1.0 + n) ** (-self.theta[c]))
@@ -308,7 +309,7 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             elig = len(u) > len(used)
             m = None
             if rng.random() < prm.reuse_prob(c, len(u), len(net.products) - 1) and elig:   # 2(b)i reuse, eq. (reusechoice)
-                wts = np.asarray(u, float) + prm.iota[c]
+                wts = np.ones(len(u)) if prm.uniform_reuse else np.asarray(u, float) + prm.iota[c]
                 if used:
                     wts[used] = 0.0
                 m = net.cat_mats[c][_choose(wts, rng)]
@@ -814,7 +815,13 @@ def _loglog_rate(x, a, b):
     return float(math.exp(beta[0])), float(max(-beta[1], 0.0))
 
 
-def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30, j_from=0.5):
+def _const_rate(x, a, b):
+    """Rate b/a held constant in x (null generator N1): the pooled share, exponent 0. Returns (A, 0)."""
+    tot_a = float(np.sum(a))
+    return (float(np.sum(b)) / tot_a if tot_a else 0.0), 0.0
+
+
+def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30, j_from=0.5, constant=False):
     """New-material probability by category as a function of the number of products already in the network,
     nu_c(P) = a_c P^-t_c, fitted on the observed products themselves: over random orders, the share of the j-th
     product's category-c slots whose material none of the first j - 1 products uses, summed by j - 1 and regressed
@@ -838,12 +845,13 @@ def marginal_reuse(net, n_orders=200, seed=2026, cats=CATS, min_slots=30, j_from
                     C.append(c)
                 seen[c].update(ms)
     d = pd.DataFrame(dict(x=X, a=A, b=Bn, c=C))
-    pooled = _loglog_rate(d.x, d.a, d.b) if len(d) else (1.0, 0.0)
-    return {c: (_loglog_rate(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_slots else pooled)
+    fit = _const_rate if constant else _loglog_rate
+    pooled = fit(d.x, d.a, d.b) if len(d) else (1.0, 0.0)
+    return {c: (fit(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_slots else pooled)
             for c in cats if c not in NO_SUPPLIER_CATS for g in [d[d.c == c]]}
 
 
-def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
+def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5, constant=False):
     """New-supplier probability by category, pi_c(n) = pi0_c (1 + n)^-theta_c (eq. pidecline), fitted on the observed
     products themselves: over random orders, each supplier of a material the j-th product brings new is an assignment;
     it is new if no earlier product uses that supplier, and n is the number of category-c suppliers so far. New
@@ -874,8 +882,9 @@ def marginal_newsup(net, n_orders=200, seed=2026, cats=CATS, min_assign=5):
                     seen_s.add(s_)
                     cat_s[net.mat_cat[m]].add(s_)
     d = pd.DataFrame(dict(x=X, a=A, b=Bn, c=C))
-    pooled = _loglog_rate(d.x, d.a, d.b) if len(d) else (0.0, 0.0)
-    return {c: (_loglog_rate(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_assign else pooled)
+    fit = _const_rate if constant else _loglog_rate
+    pooled = fit(d.x, d.a, d.b) if len(d) else (0.0, 0.0)
+    return {c: (fit(g.x, g.a, g.b) if g.a.sum() / n_orders >= min_assign else pooled)
             for c in cats if c not in NO_SUPPLIER_CATS for g in [d[d.c == c]]}
 
 
@@ -962,6 +971,26 @@ def estimate(net, links_obs, zeta=0.0, n_rep=20, n_orders=200, seed=2026, N_tota
     if verbose:
         print(f"  estimation done ({time.time() - t0:.0f}s)")
     return base, tg
+
+
+def estimate_uniform(net, links_obs, n_orders=200, seed=2026):
+    """Null generator N1, uniform growth (an ablation of estimate()): the same compositions, quantities, category
+    spans, F_{K,c} and lead times (estimate_direct), but a constant new-material probability nu_c = a_c (t_c = 0) and
+    a constant new-supplier probability pi_c = pi0_c (theta_c = 0), each the pooled marginal share of the observed
+    products over the same random orders as marginal_reuse and marginal_newsup, a reused material drawn uniformly
+    among the eligible ones (iota_c -> infinity) and an existing supplier drawn uniformly (gamma = zeta = 0, no size
+    preference). Nothing is fitted by simulated moments. Returns GenParams."""
+    d = estimate_direct(net, links_obs)
+    cats = CATS
+    nu = marginal_reuse(net, n_orders, seed, cats, constant=True)
+    nu.update({c: (1.0, 0.0) for c in NO_SUPPLIER_CATS})          # bare boards: always a new board, as in estimate()
+    ps = {c: (0.0, 0.0) for c in cats} | marginal_newsup(net, n_orders, seed, cats, constant=True)
+    for c in NO_SUPPLIER_CATS:
+        ps[c] = (0.0, 0.0)
+    return GenParams(cats=cats, comps=d["comps"], rho={c: 0.5 for c in cats}, iota={c: 1.0 for c in cats},
+                     pi0={c: ps[c][0] for c in cats}, theta={c: 0.0 for c in cats}, gamma=0.0, zeta=0.0, iota_s=None,
+                     nb=d["nb"], span=d["span"], Fk=d["Fk"], lt=d["lt"], lt_max=d["lt_max"], nu_prod=nu,
+                     uniform_reuse=True)
 
 
 def param_table(prm):

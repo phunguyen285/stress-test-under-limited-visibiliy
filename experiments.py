@@ -890,3 +890,75 @@ def variant_sample(job):
     for key, df in (("runs", runs), ("scores", scores), ("new", new_df.assign(variant=name))):
         _write_gz(df, paths[key])
     return name, sid, time.time() - t_
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# null generators (notebook 10): the main generator against simpler ones, through the same stage-1 pipeline
+#   N1 "uniform"  constant new-material and new-supplier probabilities, uniform reuse and supplier choice
+#                 (netgen.estimate_uniform); an ablation of the main generator
+# Networks of a null use their own seed key (null_sample_seed), never the main run's random streams.
+# ----------------------------------------------------------------------------------------------------------------
+NULLS = ("uniform",)
+NULL_DIR = "data/generated/stage1_{null}"   # samples.csv of the null (networks are rebuilt from the seeds)
+NULL_OUT = "report/generation_nulls"
+NULL_P_FULL = 86                            # products of the full network (structural statistics)
+
+
+def null_sample_seed(null, k, j, strategy="random"):
+    """Seed of the networks of a sample under a null generator: a new key (11), so a null never reuses the main
+    run's random streams (sample_seed, key 1)."""
+    return _seed(11, NULLS.index(null), STRATEGIES.index(strategy), k, j)
+
+
+def fit_null(slots, links, k, j, null, strategy="random"):
+    """The observed subnetwork of a sample and the null generator fitted on it. The marginal rates use the same
+    random product orders as the main fit (sample_seed), so the two fits see the same data. Returns (net, links,
+    params)."""
+    import netgen as ng
+    net, lk = ng.build_network(slots, links, sample_products(slots, k, j, strategy))
+    if null == "uniform":
+        prm = ng.estimate_uniform(net, lk, seed=sample_seed(k, j, strategy))
+    else:
+        raise ValueError(f"unknown null generator {null!r}")
+    assert prm.uniform_reuse, "null fit fell back to the main generator"
+    return net, lk, prm
+
+
+def null_stage1(job):
+    """Stage 1 of one sample under a null generator (picklable): fit, stopping rule (lambda, R as the main run), the
+    observed suppliers' feature-percentile error at the null's own P* and at the main generator's P*, and the
+    structural statistics of the R networks grown to the full size. Each network grows once with its own random
+    numbers and is read off at every size needed (the same networks as netgen.grow_network at that size).
+    job: dict(slots, links, k, j, null, P_main, XF (full network's feature percentiles by supplier)).
+    Returns dict(row: one row for samples.csv, stats: DataFrame of the R networks at NULL_P_FULL, params)."""
+    import copy
+    import time
+    import netgen as ng
+    t0 = time.time()
+    k, j, null = job["k"], job["j"], job["null"]
+    net, _, prm = fit_null(job["slots"], job["links"], k, j, null)
+    seed = null_sample_seed(null, k, j)
+    st = ng.stop_rule(net, prm, GEN_R, seed=seed, lam=STOP_LAMBDA, p_max=STOP_P_MAX)
+    P_null, P_main = int(st["P_star"]), int(job["P_main"])
+    n = len(net.sup_order)
+    T = job["XF"].loc[net.sup_order].to_numpy()
+    sizes = sorted({P_null, P_main, NULL_P_FULL})
+    X = {P: [] for P in (P_null, P_main)}
+    stats_rows = []
+    for r in range(GEN_R):
+        g, rng = copy.deepcopy(net), ng.network_rng(seed, r)
+        for P in sizes:
+            while len(g.products) < P:
+                ng.grow_one_product(g, prm, rng)
+            if P in X:
+                X[P].append(ng.pct_features(g)[:n])
+            if P == NULL_P_FULL:
+                stats_rows.append(dict(sample_id=sample_id(k, j), null=null, k=k, j=j, r=r,
+                                       **{c: ng.network_stats(g)[c] for c in VALIDATION_STATS}))
+        if r == 0:   # the networks read off at P_null are the stopping rule's networks
+            assert ng.same_network(ng.grow_network(net, prm, seed, 0, P_null), st["nets"][0])
+    err = {P: float(np.abs(np.mean(X[P], axis=0) - T).max(1).mean()) for P in X}
+    row = dict(sample_id=sample_id(k, j), null=null, k=k, j=j, seed=seed, P_star=P_null, capped=bool(st["capped"]),
+               P_main=P_main, n_visible=n, error_visible=float(np.abs(ng.pct_features(net)[:n] - T).max(1).mean()),
+               error_null=err[P_null], error_null_at_main=err[P_main], seconds=time.time() - t0)
+    return dict(row=row, stats=pd.DataFrame(stats_rows), params=ng.param_table(prm).assign(sample_id=sample_id(k, j)))
