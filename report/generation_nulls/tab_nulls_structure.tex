@@ -1,0 +1,34 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Main generator against the uniform-growth null generator N1, by sample size $k$ (50 samples per $k$, $R=20$).}
+  \label{tab:nulls_structure}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+     & \multicolumn{8}{c}{Sample size $k$} \\
+    \cmidrule(lr){2-9}
+     & 5 & 10 & 15 & 20 & 25 & 30 & 35 & 40 \\
+    \midrule
+    \multicolumn{9}{l}{\textit{Stopping size $P^*$, median (range)}} \\
+    \quad Main generator & 8 (6--11) & 16 (13--19) & 24 (21--29) & 31 (27--38) & 39 (33--48) & 46 (41--55) & 53 (48--61) & 60 (55--71) \\
+    \quad N1 uniform growth & 8 (6--10) & 15 (13--19) & 23 (19--28) & 29 (26--38) & 37 (33--45) & 45 (39--55) & 51 (46--63) & 59 (52--77) \\
+    \multicolumn{9}{l}{\textit{Feature-percentile error (percentile points)}} \\
+    \quad Observed subnetwork & 38.1 & 29.2 & 25.0 & 21.6 & 19.1 & 17.0 & 14.9 & 13.0 \\
+    \quad Main generator & 32.3 & 24.5 & 20.7 & 18.3 & 16.3 & 14.9 & 13.4 & 12.1 \\
+    \quad N1 uniform growth & 30.5$^{*}$ & 24.1 & 21.4$^{*}$ & 19.6$^{*}$ & 18.5$^{*}$ & 17.5$^{*}$ & 16.7$^{*}$ & 16.0$^{*}$ \\
+    \quad N1 at the main generator's $P^*$ & 30.7 & 24.0 & 21.4 & 19.7 & 18.6 & 17.7 & 16.9 & 16.1 \\
+    \quad Samples, main generator better & 10/50 & 21/50 & 38/50 & 43/50 & 48/50 & 49/50 & 49/50 & 50/50 \\
+    \multicolumn{9}{l}{\textit{Relative error at 86 products, main / N1}} \\
+    \quad Active suppliers & 37.1 / 366.4$^{*}$ & 19.6 / 238.1$^{*}$ & 12.9 / 163.1$^{*}$ & 7.7 / 121.6$^{*}$ & 7.0 / 93.3$^{*}$ & 6.1 / 76.6$^{*}$ & 4.3 / 58.1$^{*}$ & 4.7 / 47.8$^{*}$ \\
+    \quad Materials & 30.2 / 96.5$^{*}$ & 19.0 / 64.9$^{*}$ & 14.8 / 47.9$^{*}$ & 10.0 / 40.3$^{*}$ & 6.6 / 32.0$^{*}$ & 5.8 / 25.7$^{*}$ & 5.7 / 18.5$^{*}$ & 5.3 / 16.8$^{*}$ \\
+    \quad Repetition rate & 18.8 / 56.4$^{*}$ & 12.0 / 41.4$^{*}$ & 7.8 / 31.1$^{*}$ & 6.6 / 24.9$^{*}$ & 4.8 / 21.3$^{*}$ & 4.1 / 16.2$^{*}$ & 2.7 / 12.8$^{*}$ & 2.1 / 10.7$^{*}$ \\
+    \quad Suppliers per product & 15.2 / 94.4$^{*}$ & 9.0 / 79.3$^{*}$ & 5.8 / 64.0$^{*}$ & 6.4 / 53.9$^{*}$ & 5.3 / 44.2$^{*}$ & 4.8 / 37.7$^{*}$ & 4.1 / 33.9$^{*}$ & 3.5 / 27.2$^{*}$ \\
+    \quad Materials with a backup & 91.0 / 94.4$^{*}$ & 23.6 / 45.6$^{*}$ & 16.9 / 32.3$^{*}$ & 15.5 / 24.2$^{*}$ & 12.4 / 18.1$^{*}$ & 9.3 / 13.3$^{*}$ & 10.4 / 12.4$^{*}$ & 8.4 / 10.8$^{*}$ \\
+    Statistics within the 5--95\% range, main / N1 & 14 / 0$^{*}$ & 23 / 0$^{*}$ & 31 / 1$^{*}$ & 35 / 2$^{*}$ & 40 / 3$^{*}$ & 44 / 7$^{*}$ & 48 / 8$^{*}$ & 50 / 10$^{*}$ \\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip
+  \raggedright\footnotesize
+  \textit{Notes.} N1: constant new-material and new-supplier probabilities (the pooled marginal shares of the observed products), uniform reuse and uniform choice of an existing supplier; everything else as the main generator. Feature-percentile error: mean over the samples (eq.~features, Table~\ref{tab:gen_stage1}). Relative error: $|$median over the $R$ networks $-$ ground truth$|$/ground truth, median over the samples. $^{*}$ N1 differs from the main generator (paired Wilcoxon over the 50 samples, Holm-adjusted over $k$).
+\end{table}

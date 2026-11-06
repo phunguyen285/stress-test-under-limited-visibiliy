@@ -666,7 +666,7 @@ def experiment_sample(job):
     return sid, time.time() - t_
 
 
-def _new_suppliers(slots, links, samples, k, j, observed, frozen, cfg, R=None):
+def _new_suppliers(slots, links, samples, k, j, observed, frozen, cfg, R=None, nets_fn=None):
     """Step 3 of a sample: for every larger sample k' of draw j and for the full network, the frozen surrogate
     predicts the suppliers visible there but not among observed, from their features in the generated networks of
     (k', j) (the first R of them if R is set) or in the full network itself, without simulation."""
@@ -681,8 +681,8 @@ def _new_suppliers(slots, links, samples, k, j, observed, frozen, cfg, R=None):
             vis = sorted(full_ng.active_all)
             nets2 = {GT_NETWORK: full_ng}
         else:
-            obs2, nets2 = experiment_networks(slots, links, k2, j,
-                                              int(samples.set_index("sample_id").loc[sid2, "P_star"]))
+            obs2, nets2 = (nets_fn or experiment_networks)(slots, links, k2, j,
+                                                           int(samples.set_index("sample_id").loc[sid2, "P_star"]))
             vis = sorted(obs2.active_all)
             if R is not None:
                 nets2 = dict(list(nets2.items())[:R])
@@ -819,6 +819,7 @@ VARIANTS = {
     "start58": dict(scenarios=tuple(scenario_l1(58, td) for td in GT_DURATIONS)),
     "rerun": dict(),
     "seed2": dict(seed_key=9),
+    "N1": dict(null="uniform"),     # null generator N1 (notebook 10): stage 1 grown by netgen.estimate_uniform
 }
 VAR_DIR = "data/generated/variants"     # <variant>/<sample_id>.{runs,scores,new}.csv.gz (not pushed)
 
@@ -845,7 +846,13 @@ def variant_sample(job):
         return name, sid, 0.0
     t_ = time.time()
     slots, links = job["slots"], job["links"]
-    obs_ng, gen_ng = experiment_networks(slots, links, k, j, job["P_star"])
+    nets_fn, samples = None, job["samples"]
+    if "null" in v:                 # the null's own stage 1: its P* (null_samples) and its networks, never the main ones
+        samples = null_samples(v["null"])
+        nets_fn = lambda sl, lk, k_, j_, P_: null_experiment_networks(sl, lk, k_, j_, P_, v["null"])  # noqa: E731
+        obs_ng, gen_ng = nets_fn(slots, links, k, j, int(samples.set_index("sample_id").loc[sid, "P_star"]))
+    else:
+        obs_ng, gen_ng = experiment_networks(slots, links, k, j, job["P_star"])
     gen_ng = dict(list(gen_ng.items())[:R])
     observed = sorted(obs_ng.active_all)
     rows = []
@@ -874,8 +881,8 @@ def variant_sample(job):
                       **v.get("cfg", {}))
         res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(v.get("seed_key", 6), k, j))
         score, used, n_acc = res["scores"], res["used"], res["n_accepted"]
-        new_df = _new_suppliers(slots, links, job["samples"], k, j, observed, res["frozen"], cfg,
-                                R=R if R != GEN_R else None)
+        new_df = _new_suppliers(slots, links, samples, k, j, observed, res["frozen"], cfg,
+                                R=R if R != GEN_R else None, nets_fn=nets_fn)
         phase = "procedure"
     proc_rows = pd.DataFrame(oracle.rows).assign(phase=phase)
     runs = pd.concat([pd.DataFrame(rows).assign(phase="benchmark") if rows else None, proc_rows], ignore_index=True)
@@ -962,3 +969,32 @@ def null_stage1(job):
                P_main=P_main, n_visible=n, error_visible=float(np.abs(ng.pct_features(net)[:n] - T).max(1).mean()),
                error_null=err[P_null], error_null_at_main=err[P_main], seconds=time.time() - t0)
     return dict(row=row, stats=pd.DataFrame(stats_rows), params=ng.param_table(prm).assign(sample_id=sample_id(k, j)))
+
+
+def null_samples(null):
+    """samples.csv of a null generator's stage 1 (notebook 10): sample_id, k, j, seed, P_star, ..."""
+    return pd.read_csv(f"{NULL_DIR.format(null=null)}/samples.csv")
+
+
+def rebuild_null_networks(slots, links, k, j, P_star, null, rs=None):
+    """The networks of a sample under a null generator at its P*, as {network_id: Network}. Network ids are those of
+    the main run, so the simulation runs keep common random numbers (run_seed by network id)."""
+    import netgen as ng
+    net, _, prm = fit_null(slots, links, k, j, null)
+    sid, seed = sample_id(k, j), null_sample_seed(null, k, j)
+    nets = {network_id(sid, r): ng.grow_network(net, prm, seed, r, P_star) for r in (range(GEN_R) if rs is None else rs)}
+    for g in nets.values():
+        g.generator = null                                  # tag: checked below and in notebook 10
+    return nets
+
+
+def null_experiment_networks(slots, links, k, j, P_star, null):
+    """experiment_networks for a null generator: the observed subnetwork and the null's networks (never the files or
+    seeds of the main stage 1). Fails if the P* given is not the null's."""
+    import netgen as ng
+    sid = sample_id(k, j)
+    assert int(null_samples(null).set_index("sample_id").loc[sid, "P_star"]) == int(P_star), "not the null's P*"
+    obs, _ = ng.build_network(slots, links, sample_products(slots, k, j))
+    gen = rebuild_null_networks(slots, links, k, j, P_star, null)
+    assert all(getattr(g, "generator", None) == null for g in gen.values()), "fell back to the main generator"
+    return obs, gen
