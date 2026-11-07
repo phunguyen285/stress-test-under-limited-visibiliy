@@ -1,0 +1,151 @@
+=== 2026-11-07 19:21 UTC N1 decisions: 80 samples
+N1 k15_s02 42.5 min  (43 min so far)
+N1 k15_s05 42.8 min  (43 min so far)
+N1 k15_s04 43.4 min  (43 min so far)
+N1 k15_s00 43.6 min  (44 min so far)
+N1 k20_s08 44.4 min  (44 min so far)
+N1 k15_s03 46.3 min  (46 min so far)
+N1 k20_s04 49.3 min  (49 min so far)
+N1 k20_s01 51.8 min  (52 min so far)
+N1 k20_s03 51.9 min  (52 min so far)
+N1 k20_s05 52.5 min  (53 min so far)
+N1 k15_s01 53.6 min  (54 min so far)
+N1 k20_s09 55.1 min  (55 min so far)
+N1 k25_s02 55.3 min  (55 min so far)
+N1 k20_s02 56.3 min  (56 min so far)
+N1 k20_s00 56.3 min  (56 min so far)
+N1 k25_s03 59.8 min  (60 min so far)
+N1 k25_s05 60.3 min  (60 min so far)
+N1 k25_s09 60.9 min  (61 min so far)
+N1 k20_s06 61.9 min  (62 min so far)
+N1 k30_s09 63.8 min  (64 min so far)
+N1 k25_s04 64.8 min  (65 min so far)
+N1 k25_s08 64.9 min  (65 min so far)
+N1 k20_s07 65.5 min  (65 min so far)
+N1 k30_s02 65.8 min  (66 min so far)
+N1 k30_s07 66.0 min  (66 min so far)
+N1 k30_s05 66.6 min  (67 min so far)
+N1 k35_s02 66.9 min  (67 min so far)
+N1 k25_s07 67.2 min  (67 min so far)
+N1 k30_s00 67.7 min  (68 min so far)
+N1 k35_s09 68.1 min  (68 min so far)
+N1 k25_s01 69.8 min  (70 min so far)
+N1 k35_s07 70.7 min  (71 min so far)
+N1 k30_s04 70.9 min  (71 min so far)
+N1 k30_s08 71.2 min  (71 min so far)
+N1 k35_s05 71.3 min  (71 min so far)
+N1 k25_s00 71.7 min  (72 min so far)
+N1 k30_s03 71.7 min  (72 min so far)
+N1 k25_s06 72.4 min  (72 min so far)
+N1 k15_s08 31.3 min  (75 min so far)
+N1 k40_s02 75.0 min  (75 min so far)
+N1 k05_s02 15.2 min  (76 min so far)
+N1 k10_s02 26.9 min  (76 min so far)
+N1 k05_s01 17.9 min  (78 min so far)
+N1 k40_s09 77.8 min  (78 min so far)
+N1 k05_s03 17.1 min  (78 min so far)
+N1 k40_s05 78.1 min  (78 min so far)
+N1 k35_s00 78.1 min  (78 min so far)
+N1 k10_s01 32.5 min  (79 min so far)
+N1 k05_s05 15.9 min  (80 min so far)
+N1 k35_s06 79.9 min  (80 min so far)
+N1 k10_s05 27.6 min  (80 min so far)
+N1 k40_s03 81.2 min  (81 min so far)
+N1 k10_s00 36.9 min  (81 min so far)
+N1 k10_s04 29.5 min  (81 min so far)
+N1 k05_s04 19.6 min  (82 min so far)
+N1 k40_s07 81.8 min  (82 min so far)
+N1 k10_s03 30.2 min  (82 min so far)
+N1 k30_s01 82.3 min  (82 min so far)
+N1 k05_s09 16.5 min  (82 min so far)
+N1 k05_s08 17.0 min  (82 min so far)
+N1 k10_s08 27.4 min  (83 min so far)
+N1 k15_s09 39.6 min  (83 min so far)
+N1 k05_s06 18.6 min  (83 min so far)
+N1 k35_s08 83.6 min  (84 min so far)
+N1 k40_s08 83.7 min  (84 min so far)
+N1 k05_s00 27.4 min  (84 min so far)
+N1 k35_s04 84.1 min  (84 min so far)
+N1 k35_s03 84.5 min  (84 min so far)
+N1 k15_s07 41.7 min  (85 min so far)
+N1 k30_s06 85.6 min  (86 min so far)
+N1 k40_s04 85.7 min  (86 min so far)
+N1 k35_s01 86.0 min  (86 min so far)
+N1 k15_s06 43.8 min  (86 min so far)
+N1 k40_s00 86.4 min  (86 min so far)
+N1 k10_s06 33.0 min  (87 min so far)
+N1 k40_s06 86.7 min  (87 min so far)
+N1 k05_s07 24.1 min  (89 min so far)
+N1 k10_s09 33.4 min  (90 min so far)
+N1 k10_s07 34.9 min  (90 min so far)
+N1 k40_s01 90.2 min  (90 min so far)
+=== 2026-11-07 20:51 UTC notebook 10
+[NbConvertApp] Converting notebook 10_null_models.ipynb to notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/bin/jupyter-nbconvert", line 8, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/jupyter_core/application.py", line 284, in launch_instance
+    super().launch_instance(argv=argv, **kwargs)
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/traitlets/config/application.py", line 1080, in launch_instance
+    app.start()
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 420, in start
+    self.convert_notebooks()
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 597, in convert_notebooks
+    self.convert_single_notebook(notebook_filename)
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 563, in convert_single_notebook
+    output, resources = self.export_single_notebook(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/nbconvertapp.py", line 487, in export_single_notebook
+    output, resources = self.exporter.from_filename(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 201, in from_filename
+    return self.from_file(f, resources=resources, **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 220, in from_file
+    return self.from_notebook_node(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/exporters/notebook.py", line 36, in from_notebook_node
+    nb_copy, resources = super().from_notebook_node(nb, resources, **kw)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 154, in from_notebook_node
+    nb_copy, resources = self._preprocess(nb_copy, resources)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/exporters/exporter.py", line 353, in _preprocess
+    nbc, resc = preprocessor(nbc, resc)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/base.py", line 48, in __call__
+    return self.preprocess(nb, resources)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 103, in preprocess
+    self.preprocess_cell(cell, resources, index)
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbconvert/preprocessors/execute.py", line 124, in preprocess_cell
+    cell = self.execute_cell(cell, index, store_history=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+display(pd.DataFrame(CHECKS))
+assert all(c["result"] == "PASS" for c in CHECKS)
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mAssertionError[39m                            Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[9][39m[32m, line 2[39m
+[32m      1[39m display(pd.DataFrame(CHECKS))
+[32m----> [39m[32m2[39m [38;5;28;01massert[39;00m all(c[[33m"result"[39m] == [33m"PASS"[39m [38;5;28;01mfor[39;00m c [38;5;28;01min[39;00m CHECKS)
+
+[31mAssertionError[39m: 
+
+=== 2026-11-07 20:52 UTC FAILED: notebook 10
