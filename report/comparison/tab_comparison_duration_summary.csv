@@ -1,0 +1,24 @@
+measure,method,method better,no significant difference,proposed better
+Simulation runs (thousands),Load rule,72,0,0
+Simulation runs (thousands),Simulation (benchmark),72,0,0
+Simulation runs (thousands),Surrogate without generated networks,72,0,0
+"Spearman, all 139 suppliers",Load rule,0,1,71
+"Spearman, all 139 suppliers",Simulation (benchmark),0,0,72
+"Spearman, all 139 suppliers",Surrogate without generated networks,7,21,44
+"Spearman, newly visible suppliers",Load rule,0,0,72
+"Spearman, newly visible suppliers",Surrogate without generated networks,0,65,7
+"Spearman, observed suppliers",Load rule,0,0,72
+"Spearman, observed suppliers",Simulation (benchmark),23,49,0
+"Spearman, observed suppliers",Surrogate without generated networks,23,49,0
+Top-10% precision,Load rule,0,0,72
+Top-10% precision,Simulation (benchmark),0,72,0
+Top-10% precision,Surrogate without generated networks,0,72,0
+Top-10% regret,Load rule,0,0,72
+Top-10% regret,Simulation (benchmark),1,71,0
+Top-10% regret,Surrogate without generated networks,0,68,4
+Top-20% precision,Load rule,11,30,31
+Top-20% precision,Simulation (benchmark),8,64,0
+Top-20% precision,Surrogate without generated networks,12,43,17
+Top-20% regret,Load rule,6,13,53
+Top-20% regret,Simulation (benchmark),15,56,1
+Top-20% regret,Surrogate without generated networks,11,45,16
