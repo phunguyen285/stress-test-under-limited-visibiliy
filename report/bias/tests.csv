@@ -1,97 +1,137 @@
 view,measure,method,against,mean_diff,better,worse
-observed,spearman,EB breadth,benchmark,-0.001736228312439469,0,1
-observed,spearman,EB breadth,proposed,-0.003899184317575355,2,3
+observed,spearman,EB breadth,benchmark,-0.00196552431078883,0,4
+observed,spearman,EB breadth,proposed,-0.0041284803159247156,2,3
 observed,spearman,benchmark,proposed,-0.0021629560051358836,2,2
-observed,spearman,combined (EB+prop),benchmark,0.00855353406879412,7,0
-observed,spearman,combined (EB+prop),proposed,0.006390578063658234,5,0
+observed,spearman,combined (EB+prop),benchmark,0.008492588889383349,7,0
+observed,spearman,combined (EB+prop),proposed,0.006329632884247464,5,0
 observed,spearman,combined (bench+prop),benchmark,0.009231534984259467,7,0
 observed,spearman,combined (bench+prop),proposed,0.0070685789791235815,5,0
+observed,spearman,generator-scaled (breadth),benchmark,-0.0018208695782461516,0,5
+observed,spearman,generator-scaled (breadth),proposed,-0.003983825583382038,2,2
+observed,spearman,generator-scaled (load),benchmark,-0.023338094072760912,0,8
+observed,spearman,generator-scaled (load),proposed,-0.0255010500778968,0,8
 observed,spearman,oracle breadth,benchmark,0.07601121714596498,8,0
 observed,spearman,oracle breadth,proposed,0.0738482611408291,8,0
 observed,spearman,oracle inclusion,benchmark,0.05923236637898993,8,0
 observed,spearman,oracle inclusion,proposed,0.057069410373854046,8,0
+observed,spearman,oracle load,benchmark,0.060677744915561535,8,0
+observed,spearman,oracle load,proposed,0.05851478891042565,8,0
 observed,spearman,proposed,benchmark,0.0021629560051358836,2,2
 observed,spearman,truncated MLE,benchmark,-0.04269082646351238,0,7
 observed,spearman,truncated MLE,proposed,-0.04485378246864827,0,8
-observed,top10,EB breadth,benchmark,-0.00020833333333333316,0,0
-observed,top10,EB breadth,proposed,0.03681502525252525,6,0
+observed,top10,EB breadth,benchmark,-0.0005654761904761905,0,0
+observed,top10,EB breadth,proposed,0.03645788239538239,6,0
 observed,top10,benchmark,proposed,0.03702335858585858,6,0
 observed,top10,combined (EB+prop),benchmark,-0.011020292207792206,0,0
 observed,top10,combined (EB+prop),proposed,0.026003066378066375,5,0
 observed,top10,combined (bench+prop),benchmark,-0.010936958874458873,0,0
 observed,top10,combined (bench+prop),proposed,0.02608639971139971,5,0
+observed,top10,generator-scaled (breadth),benchmark,-0.010882936507936508,0,0
+observed,top10,generator-scaled (breadth),proposed,0.026140422077922075,3,0
+observed,top10,generator-scaled (load),benchmark,-0.0632297077922078,0,8
+observed,top10,generator-scaled (load),proposed,-0.026206349206349205,0,1
 observed,top10,oracle breadth,benchmark,0.028077020202020204,4,0
 observed,top10,oracle breadth,proposed,0.06510037878787879,7,0
 observed,top10,oracle inclusion,benchmark,0.001364087301587302,0,0
 observed,top10,oracle inclusion,proposed,0.03838744588744589,6,0
+observed,top10,oracle load,benchmark,-0.027083513708513706,0,0
+observed,top10,oracle load,proposed,0.009939844877344879,1,0
 observed,top10,proposed,benchmark,-0.03702335858585858,0,6
 observed,top10,truncated MLE,benchmark,-0.0010029761904761906,0,0
 observed,top10,truncated MLE,proposed,0.03602038239538239,5,0
-observed,regret10,EB breadth,benchmark,0.001077899827491766,0,0
-observed,regret10,EB breadth,proposed,-0.014072077177898884,6,0
+observed,regret10,EB breadth,benchmark,0.0010953340173474075,0,0
+observed,regret10,EB breadth,proposed,-0.014054642988043244,6,0
 observed,regret10,benchmark,proposed,-0.01514997700539065,6,0
 observed,regret10,combined (EB+prop),benchmark,0.004918193222558684,0,2
 observed,regret10,combined (EB+prop),proposed,-0.010231783782831967,6,0
 observed,regret10,combined (bench+prop),benchmark,0.004715172827076579,0,2
 observed,regret10,combined (bench+prop),proposed,-0.01043480417831407,6,0
+observed,regret10,generator-scaled (breadth),benchmark,0.002380403777435371,0,2
+observed,regret10,generator-scaled (breadth),proposed,-0.01276957322795528,6,0
+observed,regret10,generator-scaled (load),benchmark,0.028950376634426223,0,8
+observed,regret10,generator-scaled (load),proposed,0.013800399629035572,0,2
 observed,regret10,oracle breadth,benchmark,-0.007469678138423062,5,0
 observed,regret10,oracle breadth,proposed,-0.022619655143813713,7,0
 observed,regret10,oracle inclusion,benchmark,-0.001600101250718432,0,0
 observed,regret10,oracle inclusion,proposed,-0.01675007825610908,6,0
+observed,regret10,oracle load,benchmark,0.017426598993738288,0,3
+observed,regret10,oracle load,proposed,0.0022766219883476385,4,1
 observed,regret10,proposed,benchmark,0.01514997700539065,0,6
 observed,regret10,truncated MLE,benchmark,0.00012017322103842326,0,0
 observed,regret10,truncated MLE,proposed,-0.015029803784352227,6,0
-observed,regret20,EB breadth,benchmark,0.0007305220295929518,0,0
-observed,regret20,EB breadth,proposed,-0.0038731800540614085,1,0
+observed,regret20,EB breadth,benchmark,0.0008761538926973473,0,0
+observed,regret20,EB breadth,proposed,-0.003727548190957013,1,0
 observed,regret20,benchmark,proposed,-0.004603702083654361,1,0
-observed,regret20,combined (EB+prop),benchmark,-0.0010850552965171879,0,0
-observed,regret20,combined (EB+prop),proposed,-0.005688757380171548,6,0
+observed,regret20,combined (EB+prop),benchmark,-0.0008665192267363867,0,0
+observed,regret20,combined (EB+prop),proposed,-0.005470221310390747,6,0
 observed,regret20,combined (bench+prop),benchmark,-0.0014696968555273616,1,0
 observed,regret20,combined (bench+prop),proposed,-0.006073398939181721,6,0
+observed,regret20,generator-scaled (breadth),benchmark,-0.0006896254027557006,0,0
+observed,regret20,generator-scaled (breadth),proposed,-0.00529332748641006,1,0
+observed,regret20,generator-scaled (load),benchmark,0.01289735525100787,0,8
+observed,regret20,generator-scaled (load),proposed,0.008293653167353511,0,3
 observed,regret20,oracle breadth,benchmark,-0.013462274439377052,7,0
 observed,regret20,oracle breadth,proposed,-0.01806597652303141,8,0
 observed,regret20,oracle inclusion,benchmark,-0.0054306413467088595,4,0
 observed,regret20,oracle inclusion,proposed,-0.010034343430363218,6,0
+observed,regret20,oracle load,benchmark,0.0035983737656216357,0,1
+observed,regret20,oracle load,proposed,-0.0010053283180327234,0,0
 observed,regret20,proposed,benchmark,0.004603702083654361,0,1
 observed,regret20,truncated MLE,benchmark,-0.0014809057971443653,0,0
 observed,regret20,truncated MLE,proposed,-0.0060846078807987244,2,0
-all,spearman,EB breadth + surrogate,benchmark,0.1340588598430278,8,0
-all,spearman,EB breadth + surrogate,proposed,0.003657471311914364,5,0
+all,spearman,EB breadth + surrogate,benchmark,0.13396427995190185,8,0
+all,spearman,EB breadth + surrogate,proposed,0.0035628914207884214,5,0
 all,spearman,benchmark,proposed,-0.13040138853111344,0,8
-all,spearman,combined (EB+prop),benchmark,0.13805998742518663,8,0
-all,spearman,combined (EB+prop),proposed,0.007658598894073213,8,0
+all,spearman,combined (EB+prop),benchmark,0.1380275357636922,8,0
+all,spearman,combined (EB+prop),proposed,0.007626147232578748,8,0
 all,spearman,combined (bench+prop),benchmark,0.13823473915873685,8,0
 all,spearman,combined (bench+prop),proposed,0.007833350627623432,8,0
+all,spearman,generator-scaled (breadth) + surrogate,benchmark,0.13305552006434757,8,0
+all,spearman,generator-scaled (breadth) + surrogate,proposed,0.002654131533234132,2,0
+all,spearman,generator-scaled (load) + surrogate,benchmark,0.12176609739866831,8,0
+all,spearman,generator-scaled (load) + surrogate,proposed,-0.008635291132445114,0,8
 all,spearman,oracle breadth + surrogate,benchmark,0.17889095647017497,8,0
 all,spearman,oracle breadth + surrogate,proposed,0.04848956793906156,8,0
 all,spearman,proposed,benchmark,0.13040138853111344,8,0
-all,top10,EB breadth + surrogate,benchmark,-0.019107142857142857,0,2
-all,top10,EB breadth + surrogate,proposed,0.013928571428571434,1,0
+all,top10,EB breadth + surrogate,benchmark,-0.019464285714285715,0,2
+all,top10,EB breadth + surrogate,proposed,0.013571428571428576,1,0
 all,top10,benchmark,proposed,0.033035714285714286,3,0
 all,top10,combined (EB+prop),benchmark,-0.016964285714285713,0,2
 all,top10,combined (EB+prop),proposed,0.016071428571428577,4,0
 all,top10,combined (bench+prop),benchmark,-0.015535714285714281,0,2
 all,top10,combined (bench+prop),proposed,0.01750000000000001,4,0
+all,top10,generator-scaled (breadth) + surrogate,benchmark,-0.00821428571428571,1,1
+all,top10,generator-scaled (breadth) + surrogate,proposed,0.024821428571428578,5,0
+all,top10,generator-scaled (load) + surrogate,benchmark,-0.009642857142857135,4,2
+all,top10,generator-scaled (load) + surrogate,proposed,0.023392857142857153,4,0
 all,top10,oracle breadth + surrogate,benchmark,0.02535714285714287,7,0
 all,top10,oracle breadth + surrogate,proposed,0.05839285714285715,8,0
 all,top10,proposed,benchmark,-0.033035714285714286,0,3
-all,regret10,EB breadth + surrogate,benchmark,0.009765112035817697,0,3
-all,regret10,EB breadth + surrogate,proposed,-0.012976238873121517,6,0
+all,regret10,EB breadth + surrogate,benchmark,0.009872679233123393,0,3
+all,regret10,EB breadth + surrogate,proposed,-0.012868671675815822,6,0
 all,regret10,benchmark,proposed,-0.022741350908939216,8,0
-all,regret10,combined (EB+prop),benchmark,0.01257223259469222,0,2
-all,regret10,combined (EB+prop),proposed,-0.010169118314246993,5,0
+all,regret10,combined (EB+prop),benchmark,0.012549917247552677,0,2
+all,regret10,combined (EB+prop),proposed,-0.010191433661386536,5,0
 all,regret10,combined (bench+prop),benchmark,0.01174219606702563,0,2
 all,regret10,combined (bench+prop),proposed,-0.010999154841913585,6,0
+all,regret10,generator-scaled (breadth) + surrogate,benchmark,0.0076850812454501375,0,2
+all,regret10,generator-scaled (breadth) + surrogate,proposed,-0.015056269663489073,8,0
+all,regret10,generator-scaled (load) + surrogate,benchmark,0.018643196353831756,0,3
+all,regret10,generator-scaled (load) + surrogate,proposed,-0.004098154555107456,1,0
 all,regret10,oracle breadth + surrogate,benchmark,-0.007019928218837574,7,0
 all,regret10,oracle breadth + surrogate,proposed,-0.02976127912777679,8,0
 all,regret10,proposed,benchmark,0.022741350908939216,0,8
-all,regret20,EB breadth + surrogate,benchmark,0.013169495414449268,0,3
-all,regret20,EB breadth + surrogate,proposed,0.000385071520038689,0,0
+all,regret20,EB breadth + surrogate,benchmark,0.013162309487447867,0,3
+all,regret20,EB breadth + surrogate,proposed,0.0003778855930372883,0,0
 all,regret20,benchmark,proposed,-0.01278442389441058,2,0
-all,regret20,combined (EB+prop),benchmark,0.01151560221237348,3,2
-all,regret20,combined (EB+prop),proposed,-0.0012688216820371002,1,0
+all,regret20,combined (EB+prop),benchmark,0.011517908653527087,3,2
+all,regret20,combined (EB+prop),proposed,-0.0012665152408834939,1,0
 all,regret20,combined (bench+prop),benchmark,0.011543655390812596,3,2
 all,regret20,combined (bench+prop),proposed,-0.001240768503597983,1,0
+all,regret20,generator-scaled (breadth) + surrogate,benchmark,0.013438245283221493,0,4
+all,regret20,generator-scaled (breadth) + surrogate,proposed,0.0006538213888109125,0,0
+all,regret20,generator-scaled (load) + surrogate,benchmark,0.02238895838094737,0,8
+all,regret20,generator-scaled (load) + surrogate,proposed,0.009604534486536791,0,7
 all,regret20,oracle breadth + surrogate,benchmark,-0.004423498238470818,6,1
 all,regret20,oracle breadth + surrogate,proposed,-0.017207922132881397,8,0
 all,regret20,proposed,benchmark,0.01278442389441058,0,2
