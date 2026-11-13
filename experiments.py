@@ -42,6 +42,76 @@ GEN_R = 20               # generated networks per sample
 GEN_N_REP_EST = 10       # replications of the simulated method of moments when the generator is fitted (netgen.estimate)
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# demand across products (Appendix D: equal in the paper's base case). DEMAND = None keeps every product's demand
+# equal and reproduces every earlier result exactly. Otherwise DEMAND = dict(tag, weights): weights[p] is the demand
+# level of real product p (mean 1 over the 86 products); it scales the order size (Gamma scale beta x weight), so
+# orders stay whole units. A product the generator adds gets the level of an unmapped real product, drawn without
+# replacement per network (seeded by the network id): the firm knows the demand of all its products, mapped or not.
+# ----------------------------------------------------------------------------------------------------------------
+DEMAND = None
+DEM_FLOOR = 0.1                          # smallest level, as a multiple of the mean (orders of about one unit)
+DEM_DIR = "data/generated/demand"        # <tag>/{ground_truth,experiment}/... (not pushed)
+DEM_OUT = "report/demand"                # <tag>/{truth.csv,scores.csv.gz,new.csv.gz,checks.csv} (pushed)
+
+
+def demand_levels(share, n, floor=DEM_FLOOR):
+    """n demand levels, mean 1, from evenly spaced quantiles of a lognormal whose top 20% carry `share` of the total
+    (sigma = z_share + z_0.8), floored at `floor`. Deterministic."""
+    from scipy import stats as st_
+    sigma = st_.norm.ppf(share) + st_.norm.ppf(0.8)
+    w = np.exp(sigma * st_.norm.ppf((np.arange(n) + 0.5) / n))
+    w = w / w.mean()
+    for _ in range(50):                  # floor, then rescale to mean 1 (a few rounds keep both)
+        w = np.maximum(w, floor)
+        w = w / w.mean()
+    return np.sort(w)[::-1]
+
+
+def product_typicality(slots):
+    """Per product: mean over its suppliers of the share of the other products that use the supplier (high: built
+    from widely shared suppliers; low: many suppliers few other products use)."""
+    s = slots.dropna(subset=["supplier"])[["product", "supplier"]].drop_duplicates()
+    n = s["product"].nunique()
+    b = s.groupby("supplier")["product"].nunique()
+    return s.assign(sh=(s.supplier.map(b) - 1) / (n - 1)).groupby("product").sh.mean()
+
+
+def demand_weights(slots, share, assignment):
+    """Demand level of every real product. assignment: 'a<i>' random assignment i (seeded), 'typical' (highest levels
+    to the most typical products), 'unusual' (highest levels to the least typical)."""
+    typ = product_typicality(slots).sort_index()
+    w = demand_levels(share, len(typ))
+    if assignment == "typical":
+        order = typ.sort_values(ascending=False, kind="stable").index
+    elif assignment == "unusual":
+        order = typ.sort_values(ascending=True, kind="stable").index
+    elif assignment.startswith("a"):
+        rng = np.random.default_rng(_seed(9, int(round(share * 1000)), int(assignment[1:])))
+        order = typ.index[rng.permutation(len(typ))]
+    else:
+        raise ValueError(assignment)
+    return pd.Series(w, index=order).sort_index()
+
+
+def exp_demand(net, nid):
+    """Demand of an mrp_sim network (network id nid) under DEMAND."""
+    P = net.shape[0]
+    if DEMAND is None:
+        return ms.Demand.equal(P)
+    W = DEMAND["weights"]
+    prods = list(net.products)
+    real = [p for p in prods if p in W.index]
+    gen = [i for i, p in enumerate(prods) if p not in W.index]
+    w = np.array([W[p] if p in W.index else np.nan for p in prods], float)
+    if gen:
+        pool = W.drop(index=real).to_numpy()
+        rng = np.random.default_rng(_seed(10, int.from_bytes(f"{DEMAND['tag']}|{nid}".encode(), "big")))
+        w[gen] = rng.choice(pool, size=len(gen), replace=len(gen) > len(pool))
+    d = ms.Demand.equal(P)
+    return ms.Demand(d.p, d.mu, d.alpha, d.beta * w)
+
+
 def sample_id(k, j, strategy="random"):
     return ("" if strategy == "random" else f"{strategy}-") + f"k{k:02d}_s{j:02d}"
 
@@ -273,7 +343,7 @@ def replication(job):
         return nid, q, 0.0
     t_ = time.time()
     st = scenario_settings(net)
-    demand = ms.Demand.equal(net.shape[0])
+    demand = exp_demand(net, nid)
     seed = run_seed(nid, q)
     draws = ms._draws(net, demand, st, seed)
     base = ms.simulate(net, demand, st, None, seed, draws=draws)
@@ -296,7 +366,7 @@ def replication(job):
 def rerun(net, nid, q, supplier, t0, duration):
     """One disrupted run again from its ids alone: its impact y (for the reproducibility check)."""
     st = scenario_settings(net)
-    demand = ms.Demand.equal(net.shape[0])
+    demand = exp_demand(net, nid)
     seed = run_seed(nid, q)
     m, _, _ = ms.paired(net, demand, st, ms.Disruption(net.suppliers.index(supplier), t0, duration, SEVERITY), seed)
     return m["y"]
@@ -511,7 +581,7 @@ class ExpOracle:
         self.sid, self.nids, self.nets, self.scenarios = sid, list(nids), list(nets), tuple(scenarios)
         self.cache = cache or {}                  # {(network id, supplier name, block): impact} of an earlier run
         self.cached = 0                           # blocks answered from the cache instead of simulated
-        self.dem = [ms.Demand.equal(n.shape[0]) for n in self.nets]
+        self.dem = [exp_demand(n, i) for n, i in zip(self.nets, self.nids)]
         self.st = [scenario_settings(n) for n in self.nets]
         self.sc = SCENARIOS_L1.set_index("scenario_l1")
         self._base, self._y = {}, {}
@@ -558,7 +628,7 @@ def procedure_items(nets_ng, observed):
     for g, (nid, gn) in enumerate(nets_ng.items()):
         mnet = ng.to_mrp(gn)[0]
         sup = active_suppliers(mnet)
-        F = sg.supplier_features(mnet, ms.Demand.equal(mnet.shape[0]), scenario_settings(mnet), sup)
+        F = sg.supplier_features(mnet, exp_demand(mnet, nid), scenario_settings(mnet), sup)
         mnets.append(mnet)
         Xs.append(sg.percentiles(F))
         rows.append(pd.DataFrame(dict(g=g, s=sup, name=F.supplier.to_numpy(), network_id=nid,
@@ -568,7 +638,7 @@ def procedure_items(nets_ng, observed):
 
 def _benchmark_runs(sid, nid, net, names, scenarios, per_scenario):
     """Benchmark: every named supplier of the observed subnetwork, replications q = 0 .. S x per_scenario - 1."""
-    st, dem = scenario_settings(net), ms.Demand.equal(net.shape[0])
+    st, dem = scenario_settings(net), exp_demand(net, nid)
     sc = SCENARIOS_L1.set_index("scenario_l1")
     idx = {s: i for i, s in enumerate(net.suppliers)}
     rows = []
@@ -717,7 +787,7 @@ def rerun_experiment(slots, links, samples, row, scenarios=EXP_SCENARIOS):
     q = int(row["q"])
     l1 = scenario_of(nid, q, scenarios)
     sc = SCENARIOS_L1.set_index("scenario_l1").loc[l1]
-    st, dem = scenario_settings(net), ms.Demand.equal(net.shape[0])
+    st, dem = scenario_settings(net), exp_demand(net, nid)
     m, _, _ = ms.paired(net, dem, st, ms.Disruption(net.suppliers.index(row["supplier"]), int(sc.t0), int(sc.duration),
                                                     SEVERITY), run_seed(nid, q))
     return m["y"]

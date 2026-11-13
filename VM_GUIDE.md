@@ -229,6 +229,39 @@ the suppliers visible at k′; paired Wilcoxon over the 50 samples of each (k, k
 adopted for k′ > k if it is significantly better than keeping the scores on Spearman at 6 or more of the 8 k in the
 views k′ = k + 10 and k′ = 86, and nowhere significantly worse on the regret of the top 20%.
 
+## 9d. Unequal demand across products (`vm_night6.sh`)
+
+**Question.** In the paper every product has the same demand. With unequal demand (top 20% of products = about 70%
+of volume) and the demand of every product known to the firm, does the proposed approach gain on the benchmark?
+
+**Demand levels** (`experiments.demand_levels`, `demand_weights`): 86 fixed levels (evenly spaced lognormal quantiles,
+floor 0.1, mean 1). A level scales the order size; weekly orders stay random. Which product gets which level:
+`a0`..`a9` ten random assignments (design 1), `typical` / `unusual` the two extremes by a rule from the data
+(design 2). Each scenario has its own ground truth, and every measure is computed within its scenario.
+
+| stage | what | samples | time |
+|---|---|---|---|
+| pilot (`STAGE=pilot`, default) | check that all levels 1 reproduce the main run's benchmark; `c70-a0`, draws 0–19 | 160 | about 2 h |
+| full (`STAGE=full`) | `c70-a1`..`a9`, draws 0–4; `c70-typical`, `c70-unusual`, draws 0–19 | 680 | about 7–8 h |
+
+Start (same VM and set-up as 9c):
+
+```bash
+cd ~/stress-test-under-limited-visibiliy && source .venv/bin/activate
+git checkout -- . && git pull origin claude/bold-faraday-lklwyq
+tmux new -d -s night6 "bash vm_night6.sh"
+tail -f report/vm_logs/night6_pilot.log
+```
+
+**Every single run is kept**, per scenario: `data/generated/demand/<tag>/ground_truth/full_q<q>.runs.csv.gz` (one
+row per replication x scenario x supplier: seed, lost sales without and with the disruption, impact y, other
+measures), `experiment/<sample_id>.runs.csv.gz` (every benchmark and procedure run), `<sample_id>.demand.csv.gz`
+(the demand level of every product of every network), and consolidated `all_truth_runs.csv.gz`,
+`all_experiment_runs.csv.gz`. All in the bucket (too large for git):
+`gcloud storage cp -r gs://stress-test-phu-data/data/generated/demand/c70-a0 .`
+In git (`report/demand/<tag>/`): truth, demand levels, scores, newly visible suppliers, run index; and
+`report/demand/eval_*` (analysis, `demand_eval.py`).
+
 ## 10. When finished
 
 1. Check the bucket has everything: `gcloud storage du --summarize gs://stress-test-phu-data` (about 1.5 GB).
