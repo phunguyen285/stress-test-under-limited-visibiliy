@@ -1,0 +1,265 @@
+sample_id,k,method,view,spearman,regret10,regret20
+k05_s00,5,"surrogate, current@86",all 139,0.9623223898838691,7.92444371442899,0.7133239806648863
+k05_s00,5,"surrogate, current@86",newly visible,0.9325180286844214,,
+k05_s00,5,"surrogate, current@86",observed,0.9459595578051423,,
+k05_s00,5,"benchmark order, scale of current@86",all 139,0.8982317714542095,15.138478391409631,6.683795259099701
+k05_s00,5,"benchmark order, scale of current@86",observed,0.8594344136385383,,
+k05_s00,5,"benchmark + surrogate order, scale of current@86",all 139,0.9526286866396357,7.701185304401856,2.6988845820706353
+k05_s00,5,"benchmark + surrogate order, scale of current@86",observed,0.9426355417894285,,
+k05_s00,5,proposed (main run),all 139,0.8779045258720881,14.449468988947478,12.293559111864939
+k05_s00,5,proposed (main run),newly visible,0.895371781557657,,
+k05_s00,5,proposed (main run),observed,0.8707159225403541,,
+k05_s00,5,benchmark (main run),all 139,0.6791251064456263,15.138478391409631,5.182136298771158
+k05_s00,5,benchmark (main run),observed,0.8594344136385383,,
+k05_s00,5,"surrogate, current@P*",all 139,0.959012785389335,4.627754428223905,2.1247495208828786
+k05_s00,5,"surrogate, current@P*",newly visible,0.9182610945281039,,
+k05_s00,5,"surrogate, current@P*",observed,0.9621384773052113,,
+k05_s00,5,"benchmark order, scale of current@P*",all 139,0.8941728622958596,15.138478391409631,7.009348726541587
+k05_s00,5,"benchmark order, scale of current@P*",observed,0.8590926833634489,,
+k05_s00,5,"benchmark + surrogate order, scale of current@P*",all 139,0.9464412098534805,1.2024986457031928,2.5530166217012877
+k05_s00,5,"benchmark + surrogate order, scale of current@P*",observed,0.949068886138111,,
+k05_s00,5,"surrogate, supplier-first@86",all 139,0.9305556581157369,13.000648971881898,12.485803267191315
+k05_s00,5,"surrogate, supplier-first@86",newly visible,0.9132007192241456,,
+k05_s00,5,"surrogate, supplier-first@86",observed,0.8804472369466879,,
+k05_s00,5,"benchmark order, scale of supplier-first@86",all 139,0.8877962056304876,15.138478391409631,5.182136298771158
+k05_s00,5,"benchmark order, scale of supplier-first@86",observed,0.8590423188502807,,
+k05_s00,5,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.943338789781348,7.701185304401856,2.905925799536088
+k05_s00,5,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9337328918784499,,
+k05_s00,5,"surrogate, supplier-first@P*",all 139,0.9468744756354293,10.030289408192791,3.4909542738500905
+k05_s00,5,"surrogate, supplier-first@P*",newly visible,0.9049346554493897,,
+k05_s00,5,"surrogate, supplier-first@P*",observed,0.9253607312835236,,
+k05_s00,5,"benchmark order, scale of supplier-first@P*",all 139,0.8935824662017673,15.138478391409631,6.683795259099701
+k05_s00,5,"benchmark order, scale of supplier-first@P*",observed,0.8594344136385383,,
+k05_s00,5,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.9433952664992721,6.141922771522221,2.8090042883424458
+k05_s00,5,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.9411246254186497,,
+k05_s01,5,"surrogate, current@86",all 139,0.9494007015275687,13.190464322650165,4.899812576579694
+k05_s01,5,"surrogate, current@86",newly visible,0.9280013199375117,,
+k05_s01,5,"surrogate, current@86",observed,0.8900161406718993,,
+k05_s01,5,"benchmark order, scale of current@86",all 139,0.90107170274055,9.445641965315795,7.771619156382236
+k05_s01,5,"benchmark order, scale of current@86",observed,0.7999604734403312,,
+k05_s01,5,"benchmark + surrogate order, scale of current@86",all 139,0.9530117456388977,9.59949180672508,3.0516489568508534
+k05_s01,5,"benchmark + surrogate order, scale of current@86",observed,0.9018083604483812,,
+k05_s01,5,proposed (main run),all 139,0.816416873854881,21.57070260905684,18.366955194797494
+k05_s01,5,proposed (main run),newly visible,0.8924962246958913,,
+k05_s01,5,proposed (main run),observed,0.7683794466403162,,
+k05_s01,5,benchmark (main run),all 139,0.63603166319124,9.445641965315795,7.492254846618563
+k05_s01,5,benchmark (main run),observed,0.8001317523056652,,
+k05_s01,5,"surrogate, current@P*",all 139,0.9098297364575589,6.680342295301696,7.76625239317213
+k05_s01,5,"surrogate, current@P*",newly visible,0.888716289674255,,
+k05_s01,5,"surrogate, current@P*",observed,0.8950887715254697,,
+k05_s01,5,"benchmark order, scale of current@P*",all 139,0.862620672751171,7.910956648419362,8.360792618133324
+k05_s01,5,"benchmark order, scale of current@P*",observed,0.8008827699591621,,
+k05_s01,5,"benchmark + surrogate order, scale of current@P*",all 139,0.9025250349260505,6.680342295301708,8.360792618133342
+k05_s01,5,"benchmark + surrogate order, scale of current@P*",observed,0.8959451897215271,,
+k05_s01,5,"surrogate, supplier-first@86",all 139,0.9353641520004127,9.226063272542039,7.2478393574219595
+k05_s01,5,"surrogate, supplier-first@86",newly visible,0.880106746122147,,
+k05_s01,5,"surrogate, supplier-first@86",observed,0.8734806816557152,,
+k05_s01,5,"benchmark order, scale of supplier-first@86",all 139,0.8776130992931805,9.445641965315795,8.853647914751535
+k05_s01,5,"benchmark order, scale of supplier-first@86",observed,0.7991040552442737,,
+k05_s01,5,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.9329194974708618,9.020328633272587,2.9180138378625604
+k05_s01,5,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9157745648763932,,
+k05_s01,5,"surrogate, supplier-first@P*",all 139,0.9291758167366969,30.629899726920275,1.4052382263652934
+k05_s01,5,"surrogate, supplier-first@P*",newly visible,0.8916096977867507,,
+k05_s01,5,"surrogate, supplier-first@P*",observed,0.8669126442372376,,
+k05_s01,5,"benchmark order, scale of supplier-first@P*",all 139,0.8628956587331925,12.503283009996158,7.621017946166565
+k05_s01,5,"benchmark order, scale of supplier-first@P*",observed,0.7999736530117447,,
+k05_s01,5,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.9179581776423442,13.502126174366273,2.7295013779217134
+k05_s01,5,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.8869416337377786,,
+k05_s02,5,"surrogate, current@86",all 139,0.9461643208924934,5.496163777075196,0.9252130837282491
+k05_s02,5,"surrogate, current@86",newly visible,0.9287128217513491,,
+k05_s02,5,"surrogate, current@86",observed,0.9434230741541774,,
+k05_s02,5,"benchmark order, scale of current@86",all 139,0.9250961876752628,18.884913076879513,5.302075462181168
+k05_s02,5,"benchmark order, scale of current@86",observed,0.7602320028011913,,
+k05_s02,5,"benchmark + surrogate order, scale of current@86",all 139,0.9440570606438883,5.411832346589819,3.0575285642125634
+k05_s02,5,"benchmark + surrogate order, scale of current@86",observed,0.9207704147933242,,
+k05_s02,5,proposed (main run),all 139,0.84064747445093,17.52582245505478,20.179829103434987
+k05_s02,5,proposed (main run),newly visible,0.8949928538547297,,
+k05_s02,5,proposed (main run),observed,0.8262391946602473,,
+k05_s02,5,benchmark (main run),all 139,0.598107725950804,13.223032566399944,9.800674975305034
+k05_s02,5,benchmark (main run),observed,0.7608053397527081,,
+k05_s02,5,"surrogate, current@P*",all 139,0.9297540063935086,12.25265817399955,7.210160395930154
+k05_s02,5,"surrogate, current@P*",newly visible,0.9022991142093718,,
+k05_s02,5,"surrogate, current@P*",observed,0.8883295959020541,,
+k05_s02,5,"benchmark order, scale of current@P*",all 139,0.9015671154174448,17.722220498308236,9.382574255609722
+k05_s02,5,"benchmark order, scale of current@P*",observed,0.7593149871845718,,
+k05_s02,5,"benchmark + surrogate order, scale of current@P*",all 139,0.9248737011856664,10.766672228087245,4.453810118306493
+k05_s02,5,"benchmark + surrogate order, scale of current@P*",observed,0.886031625772226,,
+k05_s02,5,"surrogate, supplier-first@86",all 139,0.925890474414617,14.069897131503494,1.785264792899042
+k05_s02,5,"surrogate, supplier-first@86",newly visible,0.903421174576167,,
+k05_s02,5,"surrogate, supplier-first@86",observed,0.8940803151329467,,
+k05_s02,5,"benchmark order, scale of supplier-first@86",all 139,0.9181855582927139,18.884913076879513,6.627156147649882
+k05_s02,5,"benchmark order, scale of supplier-first@86",observed,0.7608053397527081,,
+k05_s02,5,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.928799929400324,10.183021211843865,1.8580554783942826
+k05_s02,5,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9074296969033812,,
+k05_s02,5,"surrogate, supplier-first@P*",all 139,0.9358913699216547,5.416335881138711,2.082832053314547
+k05_s02,5,"surrogate, supplier-first@P*",newly visible,0.9197380252343413,,
+k05_s02,5,"surrogate, supplier-first@P*",observed,0.9050224313382208,,
+k05_s02,5,"benchmark order, scale of supplier-first@P*",all 139,0.9170615828349898,17.78260630607031,5.825939729589919
+k05_s02,5,"benchmark order, scale of supplier-first@P*",observed,0.7608053397527081,,
+k05_s02,5,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.936776320750793,7.558025473136899,4.312633173559244
+k05_s02,5,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.8993325309114784,,
+k05_s03,5,"surrogate, current@86",all 139,0.945133902638012,10.172205667635462,0.748858046910858
+k05_s03,5,"surrogate, current@86",newly visible,0.8984479972683322,,
+k05_s03,5,"surrogate, current@86",observed,0.9409772617319787,,
+k05_s03,5,"benchmark order, scale of current@86",all 139,0.8593071090817532,13.065377473673259,8.746979347947013
+k05_s03,5,"benchmark order, scale of current@86",observed,0.7181906144170295,,
+k05_s03,5,"benchmark + surrogate order, scale of current@86",all 139,0.9305519516432302,3.981783595043754,3.1027433180027093
+k05_s03,5,"benchmark + surrogate order, scale of current@86",observed,0.9175133043057571,,
+k05_s03,5,proposed (main run),all 139,0.8225228595631277,15.077880744914431,19.1997688460572
+k05_s03,5,proposed (main run),newly visible,0.9120494579540027,,
+k05_s03,5,proposed (main run),observed,0.7762457668118046,,
+k05_s03,5,benchmark (main run),all 139,0.6225512288731886,13.065377473673259,10.230963285426837
+k05_s03,5,benchmark (main run),observed,0.7181906144170295,,
+k05_s03,5,"surrogate, current@P*",all 139,0.9398732208217216,12.225166213965986,4.676936541750702
+k05_s03,5,"surrogate, current@P*",newly visible,0.9111691935024927,,
+k05_s03,5,"surrogate, current@P*",observed,0.919668595344801,,
+k05_s03,5,"benchmark order, scale of current@P*",all 139,0.8598836777363791,12.841883687275978,8.19457681186631
+k05_s03,5,"benchmark order, scale of current@P*",observed,0.7175600219169159,,
+k05_s03,5,"benchmark + surrogate order, scale of current@P*",all 139,0.9233600291184871,5.859298518003675,5.197093247616353
+k05_s03,5,"benchmark + surrogate order, scale of current@P*",observed,0.8787066343229116,,
+k05_s03,5,"surrogate, supplier-first@86",all 139,0.9320386483586733,12.076408348030947,0.9323687680083595
+k05_s03,5,"surrogate, supplier-first@86",newly visible,0.9017702457958472,,
+k05_s03,5,"surrogate, supplier-first@86",observed,0.9197492291263403,,
+k05_s03,5,"benchmark order, scale of supplier-first@86",all 139,0.8583121690214657,13.065377473673259,8.943781782762107
+k05_s03,5,"benchmark order, scale of supplier-first@86",observed,0.718406676623077,,
+k05_s03,5,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.9250132482545278,11.404342121280107,5.054516540008244
+k05_s03,5,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9138629630739821,,
+k05_s03,5,"surrogate, supplier-first@P*",all 139,0.9287963517037718,11.923602008529317,6.697023621480945
+k05_s03,5,"surrogate, supplier-first@P*",newly visible,0.8920176653398615,,
+k05_s03,5,"surrogate, supplier-first@P*",observed,0.9290221140033426,,
+k05_s03,5,"benchmark order, scale of supplier-first@P*",all 139,0.8476215331746074,11.752958063109823,10.160679502813872
+k05_s03,5,"benchmark order, scale of supplier-first@P*",observed,0.7173987543538376,,
+k05_s03,5,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.9201257860907461,10.446207300127504,7.307974859293649
+k05_s03,5,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.9010825087000264,,
+k10_s00,10,"surrogate, current@86",all 139,0.9395749781686928,9.104660063757963,0.5582489594090388
+k10_s00,10,"surrogate, current@86",newly visible,0.8515599518299127,,
+k10_s00,10,"surrogate, current@86",observed,0.9611831185643345,,
+k10_s00,10,"benchmark order, scale of current@86",all 139,0.8868668955368361,2.3008942458283816,3.1538678464576
+k10_s00,10,"benchmark order, scale of current@86",observed,0.8988245947707966,,
+k10_s00,10,"benchmark + surrogate order, scale of current@86",all 139,0.9269096647738579,5.268476368349739,2.099294350581255
+k10_s00,10,"benchmark + surrogate order, scale of current@86",observed,0.9521118732370143,,
+k10_s00,10,proposed (main run),all 139,0.8897245750074042,12.150253761226132,3.608335249962645
+k10_s00,10,proposed (main run),newly visible,0.922897954832641,,
+k10_s00,10,proposed (main run),observed,0.8905432595573439,,
+k10_s00,10,benchmark (main run),all 139,0.7310377408755099,2.3008942458283816,3.1538678464576
+k10_s00,10,benchmark (main run),observed,0.8989268947015424,,
+k10_s00,10,"surrogate, current@P*",all 139,0.9613138141600831,9.36584152995581,2.1429313544225868
+k10_s00,10,"surrogate, current@P*",newly visible,0.9125346763051049,,
+k10_s00,10,"surrogate, current@P*",observed,0.9511137942426702,,
+k10_s00,10,"benchmark order, scale of current@P*",all 139,0.897994304543048,2.3008942458283816,3.1538678464576
+k10_s00,10,"benchmark order, scale of current@P*",observed,0.898580615155487,,
+k10_s00,10,"benchmark + surrogate order, scale of current@P*",all 139,0.9492094353057415,3.97146626415212,1.0437675679289473
+k10_s00,10,"benchmark + surrogate order, scale of current@P*",observed,0.9594808725588221,,
+k10_s00,10,"surrogate, supplier-first@86",all 139,0.9460387005706425,7.92444371442899,1.127584402683746
+k10_s00,10,"surrogate, supplier-first@86",newly visible,0.8870808015175836,,
+k10_s00,10,"surrogate, supplier-first@86",observed,0.9555572326269992,,
+k10_s00,10,"benchmark order, scale of supplier-first@86",all 139,0.8937723690861067,2.3008942458283816,3.1538678464576
+k10_s00,10,"benchmark order, scale of supplier-first@86",observed,0.8994693028323529,,
+k10_s00,10,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.9477057527442055,5.268476368349739,1.6080922221693967
+k10_s00,10,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9613588540646518,,
+k10_s00,10,"surrogate, supplier-first@P*",all 139,0.9523174359679764,5.964441142549841,2.5411789719899915
+k10_s00,10,"surrogate, supplier-first@P*",newly visible,0.8958103483908874,,
+k10_s00,10,"surrogate, supplier-first@P*",observed,0.9428640897706323,,
+k10_s00,10,"benchmark order, scale of supplier-first@P*",all 139,0.8936342869371823,2.3008942458283816,3.1538678464576
+k10_s00,10,"benchmark order, scale of supplier-first@P*",observed,0.8985638474634706,,
+k10_s00,10,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.9442776076908918,4.333471198503892,3.151777252357223
+k10_s00,10,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.953192988052696,,
+k10_s01,10,"surrogate, current@86",all 139,0.9537755117290703,7.504485194806715,0.6879743959238969
+k10_s01,10,"surrogate, current@86",newly visible,0.9047588764154167,,
+k10_s01,10,"surrogate, current@86",observed,0.9607961512567421,,
+k10_s01,10,"benchmark order, scale of current@86",all 139,0.8595180350554671,8.057180295435789,4.168825639987258
+k10_s01,10,"benchmark order, scale of current@86",observed,0.8643124245890639,,
+k10_s01,10,"benchmark + surrogate order, scale of current@86",all 139,0.9329319780910577,4.716346171009013,1.4129821730546244
+k10_s01,10,"benchmark + surrogate order, scale of current@86",observed,0.948857254248159,,
+k10_s01,10,proposed (main run),all 139,0.8520162058562218,6.035309044662624,4.956759394520502
+k10_s01,10,proposed (main run),newly visible,0.8884710225331085,,
+k10_s01,10,proposed (main run),observed,0.8619047619047618,,
+k10_s01,10,benchmark (main run),all 139,0.6537763690279388,8.057180295435789,3.834771026549878
+k10_s01,10,benchmark (main run),observed,0.8644606343415328,,
+k10_s01,10,"surrogate, current@P*",all 139,0.9519211674133324,4.826976987919189,1.5911170807511057
+k10_s01,10,"surrogate, current@P*",newly visible,0.9150560707595515,,
+k10_s01,10,"surrogate, current@P*",observed,0.9536529347881236,,
+k10_s01,10,"benchmark order, scale of current@P*",all 139,0.8639287549115195,8.057180295435789,4.168825639987277
+k10_s01,10,"benchmark order, scale of current@P*",observed,0.8648154680023469,,
+k10_s01,10,"benchmark + surrogate order, scale of current@P*",all 139,0.9415704333627852,5.91884481671223,1.009135504043721
+k10_s01,10,"benchmark + surrogate order, scale of current@P*",observed,0.9488907904757112,,
+k10_s01,10,"surrogate, supplier-first@86",all 139,0.9452328069470488,7.519145219727569,5.15189961093831
+k10_s01,10,"surrogate, supplier-first@86",newly visible,0.9285832026548828,,
+k10_s01,10,"surrogate, supplier-first@86",observed,0.9465776859006692,,
+k10_s01,10,"benchmark order, scale of supplier-first@86",all 139,0.8644299844928105,9.094319195229362,3.834771026549878
+k10_s01,10,"benchmark order, scale of supplier-first@86",observed,0.8648177341460517,,
+k10_s01,10,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.9407548097622835,7.87504998315293,0.6687095562051911
+k10_s01,10,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9531674441122288,,
+k10_s01,10,"surrogate, supplier-first@P*",all 139,0.950595269736495,8.984990794233996,2.095448019444149
+k10_s01,10,"surrogate, supplier-first@P*",newly visible,0.8906703753408409,,
+k10_s01,10,"surrogate, supplier-first@P*",observed,0.952051981553342,,
+k10_s01,10,"benchmark order, scale of supplier-first@P*",all 139,0.8598846669562518,8.057180295435789,4.6731565786803015
+k10_s01,10,"benchmark order, scale of supplier-first@P*",observed,0.8639698184074105,,
+k10_s01,10,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.937430052663856,8.713468459507562,3.0290053791921205
+k10_s01,10,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.9476923085249883,,
+k10_s02,10,"surrogate, current@86",all 139,0.9561172003038308,0.6849570059560709,0.5582489594090586
+k10_s02,10,"surrogate, current@86",newly visible,0.9317269044472417,,
+k10_s02,10,"surrogate, current@86",observed,0.9690186094820403,,
+k10_s02,10,"benchmark order, scale of current@86",all 139,0.8963055482855626,7.452725931010636,12.728595755484593
+k10_s02,10,"benchmark order, scale of current@86",observed,0.787573266917227,,
+k10_s02,10,"benchmark + surrogate order, scale of current@86",all 139,0.9461936546463747,4.85509269533365,5.819839900916108
+k10_s02,10,"benchmark + surrogate order, scale of current@86",observed,0.9328935902522404,,
+k10_s02,10,proposed (main run),all 139,0.8849053135378299,17.907430318100555,15.184615447734648
+k10_s02,10,proposed (main run),newly visible,0.9044317630444064,,
+k10_s02,10,proposed (main run),observed,0.846343130553657,,
+k10_s02,10,benchmark (main run),all 139,0.6415368258251494,7.452725931010636,13.904260805746938
+k10_s02,10,benchmark (main run),observed,0.7871496924128504,,
+k10_s02,10,"surrogate, current@P*",all 139,0.9524326731376567,11.307272906230086,5.629140311505143
+k10_s02,10,"surrogate, current@P*",newly visible,0.9370302336781027,,
+k10_s02,10,"surrogate, current@P*",observed,0.9289815447710185,,
+k10_s02,10,"benchmark order, scale of current@P*",all 139,0.9022945235682569,7.743090144167632,13.953038318025623
+k10_s02,10,"benchmark order, scale of current@P*",observed,0.7871496924128504,,
+k10_s02,10,"benchmark + surrogate order, scale of current@P*",all 139,0.9482630596651325,11.601556135950087,8.6595002026036
+k10_s02,10,"benchmark + surrogate order, scale of current@P*",observed,0.9138755980861244,,
+k10_s02,10,"surrogate, supplier-first@86",all 139,0.9220665828283332,13.554454264390182,1.0412425646647852
+k10_s02,10,"surrogate, supplier-first@86",newly visible,0.8892495055321791,,
+k10_s02,10,"surrogate, supplier-first@86",observed,0.919207108680793,,
+k10_s02,10,"benchmark order, scale of supplier-first@86",all 139,0.8917999817600816,7.452725931010636,12.728595755484593
+k10_s02,10,"benchmark order, scale of supplier-first@86",observed,0.7871496924128504,,
+k10_s02,10,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.9389729766033345,7.875049983152943,5.7852681716369725
+k10_s02,10,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9300068352699933,,
+k10_s02,10,"surrogate, supplier-first@P*",all 139,0.9394920217792564,9.894638083135645,7.273502682114572
+k10_s02,10,"surrogate, supplier-first@P*",newly visible,0.9111395980978624,,
+k10_s02,10,"surrogate, supplier-first@P*",observed,0.9144907723855094,,
+k10_s02,10,"benchmark order, scale of supplier-first@P*",all 139,0.893914360911354,7.752273745542999,12.689857921656232
+k10_s02,10,"benchmark order, scale of supplier-first@P*",observed,0.7871496924128504,,
+k10_s02,10,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.9324034049480241,11.610739737325455,8.333261937382812
+k10_s02,10,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.8881066302118934,,
+k10_s03,10,"surrogate, current@86",all 139,0.927456913107402,4.993945139024851,0.5582489594090586
+k10_s03,10,"surrogate, current@86",newly visible,0.9062997371182535,,
+k10_s03,10,"surrogate, current@86",observed,0.9528225180528731,,
+k10_s03,10,"benchmark order, scale of current@86",all 139,0.8432300104688549,9.54215804589595,1.5921608694361356
+k10_s03,10,"benchmark order, scale of current@86",observed,0.8366855882879152,,
+k10_s03,10,"benchmark + surrogate order, scale of current@86",all 139,0.910539123546433,9.051633690502578,1.2439819247173618
+k10_s03,10,"benchmark + surrogate order, scale of current@86",observed,0.9257920920088198,,
+k10_s03,10,proposed (main run),all 139,0.8362162107262725,11.895415688203823,1.7000542287439195
+k10_s03,10,proposed (main run),newly visible,0.8822334071968342,,
+k10_s03,10,proposed (main run),observed,0.8267605633802816,,
+k10_s03,10,benchmark (main run),all 139,0.6773056311464642,9.54215804589595,2.449588023242826
+k10_s03,10,benchmark (main run),observed,0.8363849765258216,,
+k10_s03,10,"surrogate, current@P*",all 139,0.9464017048834537,7.00217240620829,1.0570592816465196
+k10_s03,10,"surrogate, current@P*",newly visible,0.9122677365284463,,
+k10_s03,10,"surrogate, current@P*",observed,0.9583574371937277,,
+k10_s03,10,"benchmark order, scale of current@P*",all 139,0.8473074665843995,9.54215804589595,1.5921608694361356
+k10_s03,10,"benchmark order, scale of current@P*",observed,0.8363054070068124,,
+k10_s03,10,"benchmark + surrogate order, scale of current@P*",all 139,0.9281836670262775,6.046336427604168,0.5962054600887574
+k10_s03,10,"benchmark + surrogate order, scale of current@P*",observed,0.9431491405349102,,
+k10_s03,10,"surrogate, supplier-first@86",all 139,0.9572006610786847,5.329572228161749,0.9284168513106591
+k10_s03,10,"surrogate, supplier-first@86",newly visible,0.955383597609465,,
+k10_s03,10,"surrogate, supplier-first@86",observed,0.9576605139806114,,
+k10_s03,10,"benchmark order, scale of supplier-first@86",all 139,0.8734968580991079,9.54215804589595,1.7850113875535483
+k10_s03,10,"benchmark order, scale of supplier-first@86",observed,0.8367959498824841,,
+k10_s03,10,"benchmark + surrogate order, scale of supplier-first@86",all 139,0.9561906469579988,9.38726077963949,1.6274415303365741
+k10_s03,10,"benchmark + surrogate order, scale of supplier-first@86",observed,0.9519593552967375,,
+k10_s03,10,"surrogate, supplier-first@P*",all 139,0.952554839103984,7.00217240620829,2.330291423387492
+k10_s03,10,"surrogate, supplier-first@P*",newly visible,0.9381672910440705,,
+k10_s03,10,"surrogate, supplier-first@P*",observed,0.9556906317346988,,
+k10_s03,10,"benchmark order, scale of supplier-first@P*",all 139,0.8661895154470641,9.54215804589595,1.7850113875535285
+k10_s03,10,"benchmark order, scale of supplier-first@P*",observed,0.8362691267041782,,
+k10_s03,10,"benchmark + surrogate order, scale of supplier-first@P*",all 139,0.9356321607409254,6.046336427604168,0.9876533675519015
+k10_s03,10,"benchmark + surrogate order, scale of supplier-first@P*",observed,0.9397778251812077,,
