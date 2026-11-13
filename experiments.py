@@ -507,8 +507,10 @@ class ExpOracle:
     of its S runs q = bS .. (b+1)S - 1, which cover every level-1 scenario once (scenario_of), each with the seed of
     (network, q). Every run is recorded with its ids in rows."""
 
-    def __init__(self, sid, nids, nets, scenarios=EXP_SCENARIOS):
+    def __init__(self, sid, nids, nets, scenarios=EXP_SCENARIOS, cache=None):
         self.sid, self.nids, self.nets, self.scenarios = sid, list(nids), list(nets), tuple(scenarios)
+        self.cache = cache or {}                  # {(network id, supplier name, block): impact} of an earlier run
+        self.cached = 0                           # blocks answered from the cache instead of simulated
         self.dem = [ms.Demand.equal(n.shape[0]) for n in self.nets]
         self.st = [scenario_settings(n) for n in self.nets]
         self.sc = SCENARIOS_L1.set_index("scenario_l1")
@@ -519,6 +521,11 @@ class ExpOracle:
     def __call__(self, g, s, b):
         if (g, s, b) in self._y:                  # asked again (the copy of the budget of another tau): the same block
             return self._y[(g, s, b)]
+        key = (self.nids[g], self.nets[g].suppliers[int(s)], int(b))
+        if key in self.cache:                     # the same block of an earlier run: its impact, not simulated again
+            self.cached += 1
+            self._y[(g, s, b)] = self.cache[key]
+            return self.cache[key]
         nid, net, dem, st = self.nids[g], self.nets[g], self.dem[g], self.st[g]
         t_ = time.time()
         S = len(self.scenarios)
@@ -714,6 +721,127 @@ def rerun_experiment(slots, links, samples, row, scenarios=EXP_SCENARIOS):
     m, _, _ = ms.paired(net, dem, st, ms.Disruption(net.suppliers.index(row["supplier"]), int(sc.t0), int(sc.duration),
                                                     SEVERITY), run_seed(nid, q))
     return m["y"]
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# re-prediction as the map grows (run_repredict.py)
+#   The main run keeps the scores of the suppliers observed at k when more products are mapped, and predicts only the
+#   newly visible suppliers. Here the frozen surrogate of a sample predicts EVERY supplier visible at k' >= k again
+#   from its features at k', without simulation. The procedure is the main run's (same ids, seeds and settings), so
+#   its blocks are read from the main run's runs file when it is on disk (no simulation), and simulated otherwise.
+#   generator "paper": the stage-1 networks. "supplier_first": netgen.grow_supplier_first at the same sizes P*.
+# ----------------------------------------------------------------------------------------------------------------
+REP_DIR = "data/generated/repredict"    # <generator>/<sample_id>.{all,check,runs}.csv.gz (not pushed)
+REP_OUT = "report/repredict"            # collected results (pushed)
+REP_GENERATORS = ("paper", "supplier_first")
+
+
+def rep_paths(generator, sid):
+    return {k: f"{REP_DIR}/{generator}/{sid}.{k}.csv.gz" for k in ("all", "check")}
+
+
+def run_cache(path, nids, S=len(EXP_SCENARIOS)):
+    """{(network id, supplier, block): impact} from a runs file: the mean of the S runs of each complete block of the
+    generated networks nids, taken in the order of q as ExpOracle does (the same floating-point result)."""
+    d = pd.read_csv(path, usecols=["network_id", "supplier", "q", "block", "y"])
+    d = d[d.network_id.isin(set(nids)) & d.block.notna()].sort_values(["network_id", "supplier", "block", "q"])
+    out = {}
+    for (nid, sup, b), h in d.groupby(["network_id", "supplier", "block"], sort=False):
+        if len(h) == S:
+            out[(nid, sup, int(b))] = float(np.mean(h.y.to_numpy()))
+    return out
+
+
+def supplier_first_networks(slots, links, k, j, P_star, R=None):
+    """The observed subnetwork of a sample and R networks grown suppliers first (netgen.grow_supplier_first) to
+    P_star, with the sample's seed; ids k20_s07_r13sf."""
+    import netgen as ng
+    net, _, prm = fit_sample(slots, links, k, j)
+    prm = replace(prm, ibp=ng.fit_ibp(net), sup_ibp=ng.ibp_mle(list(ng.active_incidence(net).values()), k))
+    sid = sample_id(k, j)
+    return net, {network_id(sid, r) + "sf": ng.grow_network(net, prm, sample_seed(k, j), r, P_star)
+                 for r in range(GEN_R if R is None else R)}
+
+
+def visible_predictions(slots, links, samples, k, j, obs_ng, gen_ng, frozen, cfg, networks_of):
+    """The frozen surrogate's prediction of every supplier visible at k' = k, every larger k' of draw j and the full
+    network, without simulation, from its percentile features
+      gen: in the generated networks of (k', j), mean over the networks (k' = k: the sample's own networks; the full
+           network: itself), as the main run does for the newly visible suppliers;
+      obs: in the observed subnetwork of the k' products.
+    networks_of(k') -> (observed subnetwork, generated networks). One row per (k', supplier): pred_gen, accepted_gen,
+    pred_obs, accepted_obs, observed_at_k."""
+    import netgen as ng
+    import surrogate as sg
+    sid, observed = sample_id(k, j), set(obs_ng.active_all)
+    n_all = slots["product"].nunique()
+    out = []
+    larger = sorted(int(r_.k) for r_ in samples[(samples.j == j) & (samples.k > k)].itertuples())
+    for k2 in [k] + larger + [n_all]:
+        if k2 == n_all:
+            full_ng, _ = ng.build_network(slots, links, sorted(slots["product"].unique()))
+            vis = sorted(full_ng.active_all)
+            sets = {"gen": {GT_NETWORK: full_ng}, "obs": {GT_NETWORK: full_ng}}
+        else:
+            obs2, gen2 = (obs_ng, gen_ng) if k2 == k else networks_of(k2)
+            vis = sorted(obs2.active_all)
+            sets = {"gen": gen2, "obs": {observed_network_id(sample_id(k2, j)): obs2}}
+        d = pd.DataFrame(dict(sample_id=sid, k=k, j=j, k_prime=k2, supplier=vis,
+                              observed_at_k=[v in observed for v in vis]))
+        for name, nets in sets.items():
+            _, it2, X2 = procedure_items(nets, vis)
+            pr = sg.predict_frozen(frozen, X2, cfg).assign(name=it2.name.to_numpy(), observed=it2.observed.to_numpy())
+            pr = pr[pr.observed].groupby("name").agg(pred=("pred", "mean"), accepted=("accepted", "mean"))
+            d[f"pred_{name}"] = pr.pred.reindex(vis).to_numpy()
+            d[f"accepted_{name}"] = pr.accepted.reindex(vis).to_numpy()
+        out.append(d)
+    return pd.concat(out, ignore_index=True)
+
+
+def repredict_sample(job):
+    """The procedure of one sample again and the prediction of every visible supplier at every k' (picklable), unless
+    its files exist. job: dict(slots, links, k, j, samples, generator). Writes REP_DIR/<generator>/<sample_id>.
+    {all,check}.csv.gz (and .runs.csv.gz when blocks were simulated). Returns (generator, sample_id, seconds)."""
+    import os
+    import netgen as ng                                                        # noqa: F401
+    import surrogate as sg
+    k, j, gen = job["k"], job["j"], job.get("generator", "paper")
+    sid = sample_id(k, j)
+    paths = rep_paths(gen, sid)
+    if all(os.path.exists(p) for p in paths.values()):
+        return gen, sid, 0.0
+    t_ = time.time()
+    slots, links, samples = job["slots"], job["links"], job["samples"]
+    P_of = samples.set_index("sample_id").P_star
+    if gen == "paper":
+        networks_of = lambda k2: experiment_networks(slots, links, k2, j, int(P_of[sample_id(k2, j)]))       # noqa: E731
+    elif gen == "supplier_first":
+        networks_of = lambda k2: supplier_first_networks(slots, links, k2, j, int(P_of[sample_id(k2, j)]))   # noqa: E731
+    else:
+        raise ValueError(gen)
+    obs_ng, gen_ng = networks_of(k)
+    observed = sorted(obs_ng.active_all)
+    mnets, items, X = procedure_items(gen_ng, observed)
+    B = procedure_budget(len(items))
+    src = exp_paths(sid)["runs"]
+    cache = run_cache(src, list(gen_ng)) if gen == "paper" and os.path.exists(src) else {}
+    oracle = ExpOracle(sid, list(gen_ng), mnets, EXP_SCENARIOS, cache=cache)
+    cfg = sg.ProcSettings(M=int(math.ceil(EXP_TOP_SHARE * len(observed))), tau=float(EXP_TAU))
+    res = sg.run_procedure(oracle, items, X, B, cfg, seed=_seed(6, k, j))
+    sec_proc = time.time() - t_
+    allp = visible_predictions(slots, links, samples, k, j, obs_ng, gen_ng, res["frozen"], cfg, networks_of)
+    allp.insert(0, "generator", gen)
+    check = pd.DataFrame(dict(generator=gen, sample_id=sid, k=k, j=j, supplier=observed,
+                              procedure=res["scores"].reindex(observed).to_numpy())).assign(
+        blocks_used=res["used"], blocks_cached=oracle.cached, blocks_simulated=len(oracle.rows) // len(EXP_SCENARIOS),
+        budget_blocks=B, items=len(items), accepted=res["n_accepted"], seconds_procedure=sec_proc,
+        seconds_simulation=oracle.seconds, seconds=time.time() - t_, host=_host())
+    os.makedirs(os.path.dirname(paths["all"]), exist_ok=True)
+    if oracle.rows:
+        _write_gz(pd.DataFrame(oracle.rows), paths["all"].replace(".all.", ".runs."))
+    _write_gz(allp, paths["all"])
+    _write_gz(check, paths["check"])
+    return gen, sid, time.time() - t_
 
 
 # ----------------------------------------------------------------------------------------------------------------
