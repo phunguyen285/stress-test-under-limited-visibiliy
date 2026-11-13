@@ -301,9 +301,13 @@ A simulation model links the two stages; any model and performance measure can b
 % update as the map grows: the features of every visible supplier go to the frozen surrogate again, no simulation
 \coordinate (upd) at ([yshift=5mm]s1.north);
 \draw[oranged] (obs.north) |- (upd) -| (sur.north);
-\node[font=\scriptsize\itshape,text=mainorange,fill=white,inner sep=1.5pt] at (upd -| ens) {more products mapped: updated features of every visible supplier, no simulation};
+\node[font=\scriptsize\itshape,text=mainorange,fill=white,inner sep=1.5pt] at (upd -| ens) {recompute supplier features $\rightarrow$ trained surrogate $\rightarrow$ new ranking (no simulation)};
+% legend: the two paths
+\coordinate (leg) at ([yshift=-9mm]s1.south west);
+\draw[main] (leg) -- ++(8mm,0) node[right,font=\scriptsize,text=black!80,inner sep=2pt] (l1) {First ranking};
+\draw[oranged] ([xshift=6mm]l1.east) -- ++(8mm,0) node[right,font=\scriptsize,text=mainorange,inner sep=2pt] {Later, each time more products are mapped};
 \end{tikzpicture}
-\caption{General approach: network generation (Stage 1), the adaptive simulation--surrogate procedure (Stage 2), and the update of the ranking as more products are mapped (orange).}
+\caption{General approach. First ranking (solid arrows): network generation (Stage 1) and the adaptive simulation--surrogate procedure (Stage 2). Later, each time more products are mapped (dashed orange arrow): the features of every visible supplier are recomputed in the larger observed subnetwork and the surrogate trained in the first ranking scores them again, without network generation or simulation.}
 \label{fig:approach}
 \end{figure}
 
