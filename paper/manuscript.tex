@@ -291,26 +291,16 @@ A simulation model links the two stages; any model and performance measure can b
 \node[stage,fit=(sur)(sim)(sel)(imp)(ens2.north -| sur)]    (s2) {};
 \node[stagetitle] at (s1.south) {Stage 1: generate networks};
 \node[stagetitle] at (s2.south) {Stage 2: rank the suppliers};
-\node[store,text width=1.6cm,anchor=west] (score) at ([xshift=3mm]s2.east |- sur) {Impact per\\supplier\\{\tiny(mean over networks)}};
-\node[terminal,text width=1.3cm,minimum height=0.8cm,inner sep=3pt,right=3mm of score] (rank) {Supplier\\ranking};
+\node[terminal,text width=1.3cm,minimum height=0.8cm,inner sep=3pt,anchor=west] (rank) at ([xshift=6mm]s2.east |- sur) {Supplier\\ranking};
 
 % flow arrows
 \draw[main] (obs) -- (gen);
 \draw[main] (gen) -- (ens);
 \draw[main] (ens.east -| ens2.east) -- (sur.west);
 \node[flowlbl,anchor=south east] at ([xshift=-1.5mm,yshift=0.8mm]sur.west) {supplier\\features};
-\draw[main] (sur) -- (score);
-\draw[main] (score) -- (rank);
-% update as the map grows: the features of every visible supplier go to the frozen surrogate again, no simulation
-\coordinate (upd) at ([yshift=5mm]s1.north);
-\draw[oranged] (obs.north) |- (upd) -| (sur.north);
-\node[font=\scriptsize\itshape,text=mainorange,fill=white,inner sep=1.5pt,anchor=west] at ([xshift=-1mm]upd -| obs.west) {more products mapped: recompute supplier features, rescore with the same surrogate (no simulation)};
-% legend: the two paths
-\coordinate (leg) at ([yshift=-9mm]s1.south west);
-\draw[main] (leg) -- ++(8mm,0) node[right,font=\scriptsize,text=black!80,inner sep=2pt] (l1) {First ranking};
-\draw[oranged] ([xshift=6mm]l1.east) -- ++(8mm,0) node[right,font=\scriptsize,text=mainorange,inner sep=2pt] {Later, each time more products are mapped};
+\draw[main] (sur) -- (rank);
 \end{tikzpicture}
-\caption{General approach. First ranking (solid arrows): network generation (Stage 1) and the adaptive simulation--surrogate procedure (Stage 2). Later, each time more products are mapped (dashed orange arrow): the features of every visible supplier are recomputed in the larger observed subnetwork and the surrogate trained in the first ranking scores them again, without network generation or simulation.}
+\caption{General approach: network generation (Stage 1) and the adaptive simulation--surrogate procedure (Stage 2). When more products are mapped later, the trained surrogate is reused without retraining or simulation (Figure~\ref{fig:surrogate}).}
 \label{fig:approach}
 \end{figure}
 
