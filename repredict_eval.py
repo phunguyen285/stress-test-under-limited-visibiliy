@@ -157,6 +157,20 @@ if __name__ == "__main__":
     print("\nruns of the benchmark simulated again at k' (mean):",
           E[E.method == "benchmark simulated again"].groupby("k_prime").runs_after_k.mean().round(0).to_dict())
 
+    # the two generators on the samples they share
+    other = f"{ex.REP_OUT}/{'paper' if GEN != 'paper' else 'supplier_first'}/eval.csv.gz"
+    if os.path.exists(other):
+        O = pd.read_csv(other)
+        M = E.merge(O, on=["sample_id", "k", "k_prime", "method"], suffixes=("", "_other"))
+        M = M[M.method.isin([CURRENT, PRIMARY])]
+        print(f"\n{GEN} minus the other generator, the {M.sample_id.nunique()} samples they share (paired Wilcoxon over the samples)")
+        for view, sel in (("k' = k", M[M.k_prime == M.k]), ("k' = k + 10", M[M.k_prime == M.k + 10]), ("k' = 86", M[M.k_prime == N_ALL])):
+            for m, g in sel.groupby("method"):
+                for meas in ("spearman", "regret20"):
+                    d = g[meas] - g[f"{meas}_other"]
+                    p = stats.wilcoxon(d).pvalue if len(d) > 5 and (d != 0).any() else np.nan
+                    print(f"  {view:12s} {m:36s} {meas:9s} {d.mean():+.3f}  (p = {p:.3f}, {len(d)} samples)")
+
     # the decision rule
     def count(view, meas, kind):
         t = T[(T.view == view) & (T.measure == meas) & (T.method == CURRENT)]
