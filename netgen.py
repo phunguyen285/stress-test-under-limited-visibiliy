@@ -219,6 +219,10 @@ class GenParams:
     lt_max: dict = field(default_factory=dict)  # c -> longest observed lead time (truncation)
     no_sup: frozenset = NO_SUPPLIER_CATS
 
+    sup_ibp: tuple | None = None                   # (alpha, c, sigma): supplier-first growth (grow_supplier_first);
+                                                   # None: suppliers follow from the materials (eqs. select, pidecline)
+    ibp: dict = field(default_factory=dict)        # c -> (alpha, c, sigma): exchangeable material reuse (fit_ibp);
+                                                   # empty: the reuse rule of eqs. (newmat) and (reusechoice)
     nu0: dict = field(default_factory=dict)        # declining new-material probability (see reuse_prob)
     nu_prod: dict = field(default_factory=dict)    # c -> (a, t): new-material probability a P^-t, P products so far
     rho_theta: dict = field(default_factory=dict)
@@ -271,12 +275,12 @@ def _draw_lt(prm, c, rng):
     return float(min(max(math.exp(mu), 1.0), hi))
 
 
-def _assign_supplier(net, prm, rng, m, c, serving, log, tilt=None):
+def _assign_supplier(net, prm, rng, m, c, serving, log, tilt=None, allow_new=True):
     A, pool = net.A[m], net.cat_sups[c]
     elig = [s for s in pool if s not in A] if A else pool
     n_c = len(net.cat_qual[c])
     forced = len(elig) == 0
-    new = forced or rng.random() < prm.pi(c, n_c)
+    new = forced or (allow_new and rng.random() < prm.pi(c, n_c))
     tw = None
     if tilt is not None and not new:                 # supplier tilts (verified breadths): weight multiplied by phi_s
         tw = np.array([tilt.get(x, 1.0) for x in elig], float)
@@ -300,29 +304,134 @@ def _assign_supplier(net, prm, rng, m, c, serving, log, tilt=None):
     net.add_qualification(s, m, _draw_lt(prm, c, rng))
 
 
+def supplier_bundles(net):
+    """{supplier: [bundle, ...]}: one bundle per product in which the supplier is active, bundle = {category: number
+    of the product's slots whose active supplier it is}."""
+    out = defaultdict(list)
+    for p in net.products:
+        b = defaultdict(lambda: defaultdict(int))
+        for m, _ in net.slots[p]:
+            if net.A[m]:
+                b[net.A[m][0]][net.mat_cat[m]] += 1
+        for s_, d in b.items():
+            out[s_].append(dict(d))
+    return out
+
+
+def grow_supplier_first(net, prm, rng, comp=None, demand=1.0):
+    """One product, suppliers first (prm.sup_ibp = (alpha, c, sigma)). Returns the new product id.
+    1. Supplier set. Every supplier that is active in x_s of the P products so far joins with probability
+       (x_s - sigma) / (P + c); Poisson(alpha h(P + 1)) new suppliers are created (three-parameter Indian buffet
+       process on the product-supplier incidence: the products are exchangeable, so a generated product uses a
+       supplier seen in x of the mapped products as often as a held-out mapped product would, and rarely seen
+       suppliers are discounted by sigma).
+    2. Bundles. Each supplier of the set brings a bundle of slots (how many, in which categories), drawn from its
+       own bundles in the mapped products; a new supplier draws from the bundles of the suppliers seen in one
+       mapped product. The product's bill of materials is the union of the bundles.
+    3. Materials. Each slot reuses one of the supplier's materials of that category or introduces a new one
+       (exchangeable reuse where prm.ibp has the category, the reuse rule of the paper elsewhere).
+    Categories without supplier (bare boards) follow the composition of a mapped product."""
+    if getattr(net, "act_x", None) is None:
+        net.act_x = active_incidence(net)
+        net.bundles = supplier_bundles(net)
+        net.pool1 = [b for s_, bs in net.bundles.items() if net.act_x[s_] == 1 for b in bs] or \
+                    [b for bs in net.bundles.values() for b in bs]
+    P = len(net.products)
+    al, cc, sg = prm.sup_ibp
+    p = net.new_id("P")
+    net.add_product(p, demand)
+    if comp is None:
+        comp = prm.comps[rng.integers(len(prm.comps))]
+    by_sc = defaultdict(list)                                  # (active supplier, category) -> its materials
+    for m, A in net.A.items():
+        if A:
+            by_sc[(A[0], net.mat_cat[m])].append(m)
+    in_p, reuse_p = set(), {}
+
+    def p_reuse(c):
+        if c not in reuse_p:
+            reuse_p[c] = ibp_reuse_prob(net.cat_u[c], P, *prm.ibp[c]) if c in prm.ibp else \
+                prm.reuse_prob(c, len(net.cat_u[c]), P)
+        return reuse_p[c]
+
+    def place(s, c, force_new=False):
+        """One category-c slot of p to supplier s: one of its materials (reuse) or a new one."""
+        cand = [m for m in by_sc[(s, c)] if m not in in_p]
+        m = None
+        if cand and not force_new and rng.random() < p_reuse(c):
+            w = np.array([max(net.u(x) - prm.ibp[c][2], 0.0) if c in prm.ibp else net.u(x) + prm.iota[c] for x in cand])
+            if w.sum() > 0:
+                m = cand[_choose(w, rng)]
+        if m is None:
+            m = net.new_id("M")
+            net.add_material(m, c)
+            if c not in net.sup_cats[s]:
+                net.sup_cats[s] = net.sup_cats[s] | {c}
+                net.cat_sups[c].append(s)
+            net.add_qualification(s, m, _draw_lt(prm, c, rng))
+            for _ in range(_draw_k(prm, c, rng) - 1):          # backups: existing suppliers, as in the paper
+                _assign_supplier(net, prm, rng, m, c, set(), None, allow_new=False)
+            by_sc[(s, c)].append(m)
+        net.add_slot(p, m, _draw_q(prm, c, rng))
+        in_p.add(m)
+
+    old = [s for s, x in net.act_x.items() if x > 0]
+    pr = np.array([max(net.act_x[s] - sg, 0.0) / (P + cc) for s in old]) if P > 0 else np.zeros(len(old))
+    keep = rng.random(len(old)) < pr
+    for s in [s for s, k_ in zip(old, keep) if k_]:
+        bs = net.bundles[s]
+        for c, n in bs[rng.integers(len(bs))].items():
+            for _ in range(n):
+                place(s, c)
+    for _ in range(int(rng.poisson(al * _ibp_h(P + 1, cc, sg)))):
+        b = net.pool1[rng.integers(len(net.pool1))]
+        s = net.new_id("S")
+        net.add_supplier(s, frozenset(b))
+        net.bundles[s] = [b]
+        for c, n in b.items():
+            for _ in range(n):
+                place(s, c, force_new=True)
+    for c in prm.cats:                                         # categories without supplier (bare boards)
+        if c in prm.no_sup:
+            for _ in range(comp.get(c, 0)):
+                m = net.new_id("M")
+                net.add_material(m, c)
+                net.add_slot(p, m, _draw_q(prm, c, rng))
+    for s in {net.A[m][0] for m, _ in net.slots[p] if net.A[m]}:
+        net.act_x[s] = net.act_x.get(s, 0) + 1
+    return p
+
+
 def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=False, log=None, demand=1.0,
                      tilt=None):
     """Appendix A, step 2. Returns the new product id. tilt: {supplier: phi_s} multiplies the reuse weight of the
     supplier's active materials and its weight in the supplier choice (suppliers not listed: 1); None: no tilt."""
+    if prm.sup_ibp is not None:
+        return grow_supplier_first(net, prm, rng, comp, demand)
     p = net.new_id("P")
     net.add_product(p, demand)
     if comp is None:                                   # step 2(a)
         comp = prm.comps[rng.integers(len(prm.comps))]
     serving = set()
     for c in prm.cats:
+        ibp = prm.ibp.get(c) if comp.get(c, 0) else None
+        if ibp is not None:                            # exchangeable reuse: state before this product
+            p_reuse = ibp_reuse_prob(net.cat_u[c], len(net.products) - 1, *ibp)
         for _ in range(comp.get(c, 0)):                # step 2(b)
             u = net.cat_u[c]
             used = [net.mat_idx[m] for m, _q in net.slots[p] if net.mat_cat[m] == c]
             elig = len(u) > len(used)
             m = None
-            if rng.random() < prm.reuse_prob(c, len(u), len(net.products) - 1) and elig:   # 2(b)i reuse, eq. (reusechoice)
-                wts = np.asarray(u, float) + prm.iota[c]
+            if (rng.random() < (p_reuse if ibp is not None else prm.reuse_prob(c, len(u), len(net.products) - 1))
+                    and elig):                         # 2(b)i reuse, eq. (reusechoice)
+                wts = (np.maximum(np.asarray(u, float) - ibp[2], 0.0) if ibp is not None
+                       else np.asarray(u, float) + prm.iota[c])
                 if tilt is not None:
                     wts = wts * np.fromiter((tilt.get(net.A[x][0], 1.0) if net.A[x] else 1.0 for x in net.cat_mats[c]),
                                             float, len(u))
                 if used:
                     wts[used] = 0.0
-                if tilt is None or wts.sum() > 0:
+                if (tilt is None and ibp is None) or wts.sum() > 0:
                     m = net.cat_mats[c][_choose(wts, rng)]
             if log is not None:
                 log.append(("slot", c, elig, m is not None))
@@ -336,6 +445,91 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             if net.A[m]:
                 serving.add(net.A[m][0])
     return p
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# exchangeable material reuse (three-parameter Indian buffet process, Teh and Gorur 2009)
+#   product P + 1 uses an existing category-c material m with probability (u_m - sigma) / (P + c) and brings
+#   Poisson(alpha h(P + 1)) new ones, h(i) = G(1 + c) G(i - 1 + c + sigma) / (G(i + c) G(c + sigma)).
+#   The sequence of products is exchangeable: a generated product overlaps with the mapped products as a held-out
+#   mapped product does, whatever its position. Here the number of slots is fixed by the product's composition, so
+#   each slot reuses with probability E_old / (E_old + E_new) and then picks m with weight (u_m - sigma).
+# ----------------------------------------------------------------------------------------------------------------
+def _ibp_h(i, c, sg):
+    return np.exp(math.lgamma(1 + c) + math.lgamma(i - 1 + c + sg) - math.lgamma(i + c) - math.lgamma(c + sg))
+
+
+def ibp_reuse_prob(u, P, alpha, c, sg):
+    """Probability that a slot of product P + 1 reuses an existing material (u: uses of the existing materials)."""
+    if P <= 0 or not len(u):
+        return 0.0
+    e_old = float(np.maximum(np.asarray(u, float) - sg, 0.0).sum()) / (P + c)
+    e_new = alpha * _ibp_h(P + 1, c, sg)
+    return e_old / (e_old + e_new) if e_old + e_new > 0 else 0.0
+
+
+def ibp_mle(m, N, ridge=0.01):
+    """(alpha, c, sigma) of a three-parameter Indian buffet process by maximum likelihood: m = number of customers
+    (products) holding each feature (material or supplier), N customers. alpha is profiled out."""
+    from scipy.special import gammaln
+    m = np.asarray(m, float)
+    K = len(m)
+
+    def unpack(th):
+        sg = 0.95 / (1 + math.exp(-th[0]))
+        return -sg + math.exp(min(th[1], 6.0)) + 1e-6, sg
+
+    def nll(th):
+        cc, sg = unpack(th)
+        H = sum(_ibp_h(i, cc, sg) for i in range(1, N + 1))
+        ll = K * math.log(K / H) - K + float((gammaln(m - sg) + gammaln(N - m + cc + sg)).sum()) \
+            + K * (gammaln(1 + cc) - gammaln(1 - sg) - gammaln(cc + sg) - gammaln(N + cc))
+        return -ll + ridge * (th[0] ** 2 + th[1] ** 2)
+
+    best = min((optimize.minimize(nll, x0, method="Nelder-Mead", options=dict(xatol=1e-3, fatol=1e-5))
+                for x0 in ([0.0, 0.0], [-2.0, 1.0], [1.0, -1.0])), key=lambda r: r.fun)
+    cc, sg = unpack(best.x)
+    return K / sum(_ibp_h(i, cc, sg) for i in range(1, N + 1)), cc, sg
+
+
+def active_incidence(net):
+    """{supplier: number of products in which it is the active supplier of at least one material}."""
+    x = defaultdict(int)
+    for p in net.products:
+        for s in {net.A[m][0] for m, _ in net.slots[p] if net.A[m]}:
+            x[s] += 1
+    return x
+
+
+def fit_ibp(net, cats=CATS, no_sup=NO_SUPPLIER_CATS, min_materials=5):
+    """(alpha, c, sigma) of every category by maximum likelihood on the observed products (the exchangeable feature
+    probability function; alpha profiled out). Categories with fewer than min_materials materials and the
+    categories without supplier (bare boards: always a new board) keep the reuse rule of the paper."""
+    from scipy.special import gammaln
+    N = len(net.products)
+    out = {}
+    for c in cats:
+        m = np.array([x for x in net.cat_u[c] if x > 0], float)
+        K = len(m)
+        if c in no_sup or K < min_materials or N < 2:
+            continue
+
+        def unpack(th):
+            sg = 0.95 / (1 + math.exp(-th[0]))
+            return -sg + math.exp(min(th[1], 6.0)) + 1e-6, sg
+
+        def nll(th):
+            cc, sg = unpack(th)
+            H = sum(_ibp_h(i, cc, sg) for i in range(1, N + 1))
+            ll = K * math.log(K / H) - K + float((gammaln(m - sg) + gammaln(N - m + cc + sg)).sum()) \
+                + K * (gammaln(1 + cc) - gammaln(1 - sg) - gammaln(cc + sg) - gammaln(N + cc))
+            return -ll + 0.01 * (th[0] ** 2 + th[1] ** 2)
+
+        best = min((optimize.minimize(nll, x0, method="Nelder-Mead", options=dict(xatol=1e-3, fatol=1e-5))
+                    for x0 in ([0.0, 0.0], [-2.0, 1.0], [1.0, -1.0])), key=lambda r: r.fun)
+        cc, sg = unpack(best.x)
+        out[c] = (K / sum(_ibp_h(i, cc, sg) for i in range(1, N + 1)), cc, sg)
+    return out
 
 
 def grow(net_obs, prm, n_add, seed, log=None):
@@ -1061,6 +1255,111 @@ def hidden_rate(nets, net_obs, names):
     """Share of the generated products that each supplier in names serves, mean over the networks."""
     obs = set(net_obs.products)
     return np.mean([[len(n.prods[s] - obs) / max(len(n.products) - len(obs), 1) for s in names] for n in nets], axis=0)
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# held-out calibration: an added product must relate to the mapped products as a held-out mapped product does
+# ----------------------------------------------------------------------------------------------------------------
+def _product_suppliers(net, p):
+    return {s for m, _ in net.slots[p] for s in net.A[m]}
+
+
+def heldout_targets(net, cats=CATS, floor=0.02):
+    """Leave-one-product-out statistics of the mapped products (no hidden data):
+      reuse[c]  share of a product's category-c slots whose material another mapped product uses
+      rate[s]   probability that a product uses supplier s: the share of held-out products that use a supplier seen
+                in x' of the other k - 1 products (isotonic in x'), read at the supplier's own share of products
+      unseen    suppliers of a product that no other mapped product uses (Good-Turing: N_1 / k)"""
+    from sklearn.isotonic import IsotonicRegression
+    prods, k = list(net.products), len(net.products)
+    hit, tot = defaultdict(int), defaultdict(int)
+    for p in prods:
+        for m, _ in net.slots[p]:
+            c = net.mat_cat[m]
+            tot[c] += 1
+            hit[c] += net.u(m) >= 2
+    reuse = {c: hit[c] / tot[c] for c in cats if tot[c]}
+    sup = {p: _product_suppliers(net, p) for p in prods}
+    x = defaultdict(int)
+    for p in prods:
+        for s in sup[p]:
+            x[s] += 1
+    num, den = np.zeros(k), np.zeros(k)
+    for p in prods:
+        for s, xs in x.items():
+            xo = xs - (s in sup[p])
+            if 1 <= xo <= k - 1:
+                den[xo] += 1
+                num[xo] += s in sup[p]
+    xs_ = np.arange(1, k)
+    ok = den[1:] > 0
+    iso = IsotonicRegression(y_min=0.0, y_max=1.0).fit(xs_[ok], num[1:][ok] / den[1:][ok], sample_weight=den[1:][ok])
+    rate = {}
+    for s, v in x.items():
+        xp = min(max(v * (k - 1) / k, 1.0), k - 1.0)
+        lo, hi = math.floor(xp), math.ceil(xp)
+        w = xp - lo
+        rate[s] = max(float((1 - w) * iso.predict([lo])[0] + w * iso.predict([hi])[0]), floor)
+    unseen = sum(1 for v in x.values() if v == 1) / k
+    return dict(reuse=reuse, rate=rate, unseen=unseen)
+
+
+def added_stats(nets, net_obs, cats=CATS):
+    """The same three statistics for the products added to net_obs, mean over the networks."""
+    obs_p, obs_m = set(net_obs.products), set(net_obs.mat_cat)
+    obs_s = {s for p in net_obs.products for s in _product_suppliers(net_obs, p)}
+    hit, tot, cnt, unseen, n_add = defaultdict(int), defaultdict(int), defaultdict(int), 0, 0
+    for n in nets:
+        for p in n.products:
+            if p in obs_p:
+                continue
+            n_add += 1
+            for m, _ in n.slots[p]:
+                c = n.mat_cat[m]
+                tot[c] += 1
+                hit[c] += m in obs_m
+            sp_ = _product_suppliers(n, p)
+            unseen += len(sp_ - obs_s)
+            for s in sp_ & obs_s:
+                cnt[s] += 1
+    return dict(reuse={c: hit[c] / tot[c] for c in cats if tot[c]}, rate={s: cnt[s] / max(n_add, 1) for s in obs_s},
+                unseen=unseen / max(n_add, 1))
+
+
+def calibrate_heldout(net_obs, prm, seed, P, n_nets=2, n_iter=8, step=0.8, eps=0.01, parts=("reuse", "rate", "unseen")):
+    """Tunes the generator until the products it adds reproduce the held-out statistics of the mapped products:
+    reuse  -> the rate of new materials of each category (alpha_c of the exchangeable reuse, prm.ibp)
+    rate   -> a tilt phi_s of every observed supplier (grow_one_product)
+    unseen -> one factor on the new-supplier probabilities pi0_c
+    Calibration networks use their own random numbers (r = 2000, ...). Returns (GenParams, tilt, trace)."""
+    tg = heldout_targets(net_obs)
+    tilt = {s: 1.0 for s in tg["rate"]}
+    a = {c: 1.0 for c in prm.ibp}
+    b = 1.0
+    base = prm
+    trace = []
+
+    def current():
+        return replace(base, ibp={c: (v[0] * a[c], v[1], v[2]) for c, v in base.ibp.items()},
+                       pi0={c: v * b for c, v in base.pi0.items()})
+
+    odds = lambda q: min(max(q, 1e-3), 1 - 1e-3) / (1 - min(max(q, 1e-3), 1 - 1e-3))        # noqa: E731
+    for it in range(n_iter):
+        nets = [grow_network(net_obs, current(), seed, 2000 + it * n_nets + q, P, tilt) for q in range(n_nets)]
+        g = added_stats(nets, net_obs)
+        trace.append(dict(it=it, unseen=g["unseen"], unseen_target=tg["unseen"],
+                          rate_mae=float(np.mean([abs(g["rate"][s] - tg["rate"][s]) for s in tilt])),
+                          reuse_mae=float(np.mean([abs(g["reuse"].get(c, 0) - tg["reuse"][c]) for c in a if c in tg["reuse"]] or [0]))))
+        if "reuse" in parts:
+            for c in a:
+                if c in tg["reuse"] and c in g["reuse"]:
+                    a[c] = float(np.clip(a[c] * (odds(g["reuse"][c]) / odds(tg["reuse"][c])) ** step, 1e-2, 1e2))
+        if "rate" in parts:
+            for s in tilt:
+                tilt[s] = float(np.clip(tilt[s] * ((tg["rate"][s] + eps) / (g["rate"][s] + eps)) ** step, 1e-3, 1e3))
+        if "unseen" in parts:
+            b = float(np.clip(b * ((tg["unseen"] + 0.1) / (g["unseen"] + 0.1)) ** step, 1e-2, 1e2))
+    return current(), tilt, trace
 
 
 def calibrate_tilts(net_obs, prm, seed, P, verified, extend=False, n_nets=3, n_iter=6, n_iter2=2, step=0.8, eps=0.01):
