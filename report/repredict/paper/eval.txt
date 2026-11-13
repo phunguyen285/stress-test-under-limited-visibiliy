@@ -1,0 +1,171 @@
+paper: 400 samples; samples per k: {5: 50, 10: 50, 15: 50, 20: 50, 25: 50, 30: 50, 35: 50, 40: 50}
+
+k' = k: spearman   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                          5        10       15       20       25       30       35       40
+method                                                                                                      
+benchmark + procedure (rank average)  0.780 +  0.854 +    0.893  0.913 -  0.917 -  0.925 -  0.931 -  0.937 -
+benchmark kept                        0.762 +  0.834 +  0.879 +    0.905    0.912    0.920  0.928 -  0.936 -
+no generated networks, re-predicted   0.770 +  0.847 +  0.888 +    0.907    0.913    0.919  0.924 -  0.931 -
+no generated networks, scores kept    0.762 +  0.834 +  0.879 +    0.905    0.912    0.920  0.928 -  0.936 -
+re-predicted (generated features)       0.790    0.865    0.897    0.909    0.909    0.916    0.919    0.923
+re-predicted (observed features)      0.778 +  0.855 +  0.884 +  0.900 +  0.901 +  0.904 +  0.908 +  0.916 +
+scores kept (current)                 0.777 +  0.856 +  0.889 +    0.905    0.907    0.915    0.920    0.924
+
+k' = k: top20   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                        5      10     15       20       25       30       35       40
+method                                                                                                
+benchmark + procedure (rank average)  0.742  0.822  0.855  0.874 -  0.886 -  0.905 -  0.928 -  0.946 -
+benchmark kept                        0.721  0.831  0.853    0.870    0.882    0.893    0.911  0.934 -
+no generated networks, re-predicted   0.734  0.834  0.857  0.875 -  0.894 -  0.905 -  0.927 -  0.938 -
+no generated networks, scores kept    0.721  0.831  0.853    0.870    0.882    0.893    0.911  0.934 -
+re-predicted (generated features)     0.737  0.813  0.832    0.846    0.863    0.888    0.905    0.911
+re-predicted (observed features)      0.731  0.803  0.816    0.833    0.859    0.876    0.896    0.900
+scores kept (current)                 0.750  0.819  0.844    0.857  0.874 -    0.897    0.912  0.927 -
+
+k' = k: regret10   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                        5        10       15       20       25       30       35       40
+method                                                                                                    
+benchmark + procedure (rank average)  7.091  5.915 -  4.855 -  4.121 -  3.850 -  3.130 -  2.568 -  1.919 -
+benchmark kept                        7.276    6.430  4.377 -  3.620 -  2.643 -  2.217 -  1.825 -  1.205 -
+no generated networks, re-predicted   7.572    7.135    5.242    5.127    4.176  3.928 -    3.571    3.022
+no generated networks, scores kept    7.276    6.430  4.377 -  3.620 -  2.643 -  2.217 -  1.825 -  1.205 -
+re-predicted (generated features)     7.321    7.453    6.262    5.693    5.581    5.162    4.129    3.596
+re-predicted (observed features)      7.584    7.659  7.565 +  7.577 +  6.636 +    5.953    5.085    4.525
+scores kept (current)                 7.364    6.703  5.750 -    5.427  4.771 -    4.730    3.754    3.215
+
+k' = k: regret20   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                         5        10       15       20       25       30       35       40
+method                                                                                                     
+benchmark + procedure (rank average)   8.810    6.677  3.573 -  2.260 -  1.713 -  1.421 -  0.829 -  0.720 -
+benchmark kept                        10.252  6.249 -  3.608 -  2.429 -  1.679 -  1.398 -  1.058 -  0.795 -
+no generated networks, re-predicted    9.722  6.237 -  3.809 -  2.171 -  1.344 -  1.298 -  0.771 -  0.795 -
+no generated networks, scores kept    10.252  6.249 -  3.608 -  2.429 -  1.679 -  1.398 -  1.058 -  0.795 -
+re-predicted (generated features)      9.346    7.386    5.084    3.520    2.984    2.095    2.032    1.661
+re-predicted (observed features)       9.532    7.737    5.697    4.033    3.386  3.250 +    2.399    1.983
+scores kept (current)                  8.620    7.248    4.391    3.241    2.811  1.655 -  1.772 -  1.411 -
+
+k' = k + 10: spearman   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                         5        10       15       20       25       30
+method                                                                                   
+benchmark kept                       0.688 +  0.768 +  0.816 +  0.845 +  0.861 +  0.882 +
+benchmark simulated again            0.879 -  0.905 -  0.912 -  0.920 -  0.928 -  0.936 -
+no generated networks, re-predicted  0.789 +  0.854 +  0.880 +  0.900 +  0.909 +    0.917
+no generated networks, scores kept   0.708 +  0.800 +  0.848 +  0.882 +  0.895 +  0.907 +
+re-predicted (generated features)      0.862    0.895    0.904    0.912    0.914    0.919
+re-predicted (observed features)     0.851 +  0.885 +  0.896 +  0.904 +  0.908 +  0.913 +
+scores kept (current)                0.759 +  0.836 +  0.869 +  0.885 +  0.893 +  0.902 +
+
+k' = k + 10: top20   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                         5        10       15       20       25       30
+method                                                                                   
+benchmark kept                       0.755 +    0.812    0.848    0.871    0.897    0.913
+benchmark simulated again            0.853 -  0.870 -  0.882 -  0.893 -  0.911 -  0.934 -
+no generated networks, re-predicted  0.711 +  0.792 +  0.824 +    0.869    0.891    0.909
+no generated networks, scores kept   0.698 +    0.798    0.841    0.869    0.897    0.913
+re-predicted (generated features)      0.796    0.820    0.847    0.870    0.891    0.906
+re-predicted (observed features)       0.777    0.830    0.844    0.878    0.890    0.907
+scores kept (current)                0.725 +    0.800    0.843    0.877    0.900    0.918
+
+k' = k + 10: regret10   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                          5        10       15       20       25       30
+method                                                                                    
+benchmark kept                         10.244  6.453 -  4.332 -  3.396 -  2.420 -  1.691 -
+benchmark simulated again             4.377 -  3.620 -  2.643 -  2.217 -  1.825 -  1.205 -
+no generated networks, re-predicted  11.321 +    8.721    6.592    5.236    5.214    4.489
+no generated networks, scores kept   11.817 +  6.504 -  4.424 -  3.396 -  2.420 -  1.691 -
+re-predicted (generated features)       9.421    7.832    6.505    5.056    4.780    4.409
+re-predicted (observed features)        8.896    7.659    6.561    5.509    4.674    4.048
+scores kept (current)                   9.606    7.348    5.801    5.087    4.236    3.876
+
+k' = k + 10: regret20   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                          5        10       15       20       25       30
+method                                                                                    
+benchmark kept                       10.556 +    5.710    3.911    2.543  1.740 -    1.430
+benchmark simulated again             3.608 -  2.429 -  1.679 -  1.398 -  1.058 -  0.795 -
+no generated networks, re-predicted  12.152 +  7.149 +    4.642    2.671    1.944    1.569
+no generated networks, scores kept   14.011 +  6.612 +    4.104    2.609  1.749 -    1.430
+re-predicted (generated features)       6.944    4.828    3.605    3.025    2.541    1.707
+re-predicted (observed features)        8.025    4.923    3.612    2.761    2.099    1.800
+scores kept (current)                11.378 +  6.348 +    3.868    2.673    2.360  1.349 -
+
+k' = 86: spearman   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                         5        10       15       20       25       30       35       40
+method                                                                                                     
+benchmark kept                       0.638 +  0.696 +  0.733 +  0.763 +  0.784 +  0.810 +  0.828 +  0.847 +
+no generated networks, re-predicted  0.858 +  0.918 +  0.938 +  0.950 +    0.958    0.960    0.961    0.962
+no generated networks, scores kept   0.710 +  0.779 +  0.828 +  0.864 +  0.881 +  0.896 +  0.909 +  0.922 +
+re-predicted (generated features)      0.928    0.948    0.953    0.955    0.956    0.958    0.958    0.962
+re-predicted (observed features)       0.928    0.948    0.953    0.955    0.956    0.958    0.958    0.962
+scores kept (current)                0.830 +  0.865 +  0.890 +  0.900 +  0.903 +  0.914 +  0.917 +  0.923 +
+
+k' = 86: top20   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                         5        10       15       20       25       30       35       40
+method                                                                                                     
+benchmark kept                       0.744 +  0.809 +  0.855 +  0.894 +  0.904 +  0.905 +    0.919    0.930
+no generated networks, re-predicted  0.736 +  0.826 +  0.854 +  0.871 +  0.882 +  0.902 +  0.899 +  0.903 +
+no generated networks, scores kept   0.536 +  0.685 +  0.781 +  0.852 +  0.889 +  0.900 +    0.917    0.929
+re-predicted (generated features)      0.857    0.894    0.915    0.918    0.924    0.921    0.923    0.926
+re-predicted (observed features)       0.857    0.894    0.915    0.918    0.924    0.921    0.923    0.926
+scores kept (current)                0.634 +  0.756 +  0.837 +  0.886 +  0.895 +    0.911  0.911 +    0.920
+
+k' = 86: regret10   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                          5         10       15       20       25       30       35       40
+method                                                                                                       
+benchmark kept                         10.992     6.439    4.122    2.891  1.942 -    1.781  1.270 -  1.518 -
+no generated networks, re-predicted  15.134 +  10.837 +  9.397 +  7.477 +  6.232 +  5.682 +  5.260 +  5.271 +
+no generated networks, scores kept   24.356 +  11.291 +    5.999    3.121  1.961 -    1.781  1.270 -  1.518 -
+re-predicted (generated features)       9.270     6.896    4.824    3.770    2.996    2.645    2.565    2.398
+re-predicted (observed features)        9.270     6.896    4.824    3.770    2.996    2.645    2.565    2.398
+scores kept (current)                17.000 +   9.757 +    5.842    4.345    3.404    3.417    2.836    2.546
+
+k' = 86: regret20   (+ / -: the primary method is significantly better / worse, Holm over k)
+k                                          5         10       15       20       25       30       35       40
+method                                                                                                       
+benchmark kept                       10.125 +   6.134 +  3.780 +  1.959 +  1.579 +  1.277 +    1.040    0.756
+no generated networks, re-predicted  11.682 +   5.914 +  3.989 +  3.003 +  2.417 +  1.781 +  1.690 +  1.530 +
+no generated networks, scores kept   24.205 +  12.953 +  7.034 +  3.572 +  1.969 +  1.508 +    1.119    0.814
+re-predicted (generated features)       4.134     2.185    1.306    1.135    0.909    0.911    0.944    0.676
+re-predicted (observed features)        4.134     2.185    1.306    1.135    0.909    0.911    0.944    0.676
+scores kept (current)                17.449 +   8.665 +  4.375 +  2.117 +  1.451 +    1.090    0.968    0.763
+
+Spearman, every (k, k'), mean over the samples
+k_prime                                    5      10     15     20     25     30     35     40     86
+k  method                                                                                            
+5  benchmark simulated again              NaN  0.834  0.879  0.905  0.912  0.920  0.928  0.936    NaN
+   no generated networks, re-predicted  0.770  0.773  0.789  0.789  0.794  0.796  0.798  0.806  0.858
+   re-predicted (generated features)    0.790  0.841  0.862  0.870  0.872  0.877  0.879  0.882  0.928
+   scores kept (current)                0.777  0.763  0.759  0.760  0.755  0.756  0.758  0.757  0.830
+10 benchmark simulated again              NaN    NaN  0.879  0.905  0.912  0.920  0.928  0.936    NaN
+   no generated networks, re-predicted    NaN  0.847  0.853  0.854  0.854  0.856  0.860  0.866  0.918
+   re-predicted (generated features)      NaN  0.865  0.888  0.895  0.897  0.902  0.904  0.907  0.948
+   scores kept (current)                  NaN  0.856  0.845  0.836  0.827  0.824  0.822  0.820  0.865
+15 benchmark simulated again              NaN    NaN    NaN  0.905  0.912  0.920  0.928  0.936    NaN
+   no generated networks, re-predicted    NaN    NaN  0.888  0.885  0.880  0.882  0.884  0.888  0.938
+   re-predicted (generated features)      NaN    NaN  0.897  0.904  0.904  0.908  0.910  0.913  0.953
+   scores kept (current)                  NaN    NaN  0.889  0.880  0.869  0.864  0.861  0.857  0.890
+20 benchmark simulated again              NaN    NaN    NaN    NaN  0.912  0.920  0.928  0.936    NaN
+   no generated networks, re-predicted    NaN    NaN    NaN  0.907  0.898  0.900  0.899  0.903  0.950
+   re-predicted (generated features)      NaN    NaN    NaN  0.909  0.909  0.912  0.913  0.917  0.955
+   scores kept (current)                  NaN    NaN    NaN  0.905  0.892  0.885  0.882  0.877  0.900
+25 benchmark simulated again              NaN    NaN    NaN    NaN    NaN  0.920  0.928  0.936    NaN
+   no generated networks, re-predicted    NaN    NaN    NaN    NaN  0.913  0.909  0.909  0.912  0.958
+   re-predicted (generated features)      NaN    NaN    NaN    NaN  0.909  0.913  0.914  0.918  0.956
+   scores kept (current)                  NaN    NaN    NaN    NaN  0.907  0.898  0.893  0.888  0.903
+30 benchmark simulated again              NaN    NaN    NaN    NaN    NaN    NaN  0.928  0.936    NaN
+   no generated networks, re-predicted    NaN    NaN    NaN    NaN    NaN  0.919  0.915  0.917  0.960
+   re-predicted (generated features)      NaN    NaN    NaN    NaN    NaN  0.916  0.917  0.919  0.958
+   scores kept (current)                  NaN    NaN    NaN    NaN    NaN  0.915  0.908  0.902  0.914
+35 benchmark simulated again              NaN    NaN    NaN    NaN    NaN    NaN    NaN  0.936    NaN
+   no generated networks, re-predicted    NaN    NaN    NaN    NaN    NaN    NaN  0.924  0.922  0.961
+   re-predicted (generated features)      NaN    NaN    NaN    NaN    NaN    NaN  0.919  0.921  0.958
+   scores kept (current)                  NaN    NaN    NaN    NaN    NaN    NaN  0.920  0.913  0.917
+40 no generated networks, re-predicted    NaN    NaN    NaN    NaN    NaN    NaN    NaN  0.931  0.962
+   re-predicted (generated features)      NaN    NaN    NaN    NaN    NaN    NaN    NaN  0.923  0.962
+   scores kept (current)                  NaN    NaN    NaN    NaN    NaN    NaN    NaN  0.924  0.923
+
+runs of the benchmark simulated again at k' (mean): {10: 17572.0, 15: 20223.0, 20: 22567.0, 25: 24484.0, 30: 26012.0, 35: 27443.0, 40: 28901.0}
+
+Decision rule: re-predicted (generated features) against scores kept
+  k' = k + 10: Spearman significantly better at 6 of 6 k; regret of the top 20% significantly worse at 1 k
+  k' = 86: Spearman significantly better at 8 of 8 k; regret of the top 20% significantly worse at 0 k
+  -> do not adopt (or the run is incomplete)
