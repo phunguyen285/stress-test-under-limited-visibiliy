@@ -263,8 +263,8 @@ A simulation model links the two stages; any model and performance measure can b
 \centering
 \begin{tikzpicture}[
   node distance=5mm and 5mm,
-  proc/.append style={text width=1.72cm,minimum height=1.05cm},
-  store/.append style={text width=1.72cm,minimum height=1.05cm,inner sep=5pt},
+  proc/.append style={text width=1.45cm,minimum height=0.8cm,inner sep=3pt},
+  store/.append style={text width=1.45cm,minimum height=0.8cm,inner sep=3pt},
   lbl/.style={font=\scriptsize\itshape,text=mainblue,inner sep=2.5pt,align=center},
   flowlbl/.style={font=\scriptsize\itshape,text=black!70,fill=white,inner sep=1pt,align=center},
   stage/.style={draw=mainblue!45,dashed,rounded corners=6pt,inner sep=2.5mm},
@@ -273,35 +273,38 @@ A simulation model links the two stages; any model and performance measure can b
 % main flow; the networks are drawn as a stack
 \node[store]                  (obs) {Observed\\subnetwork};
 \node[proc,right=4mm of obs]  (gen) {Network\\generator};
-\path (gen.east) ++(6mm,0) coordinate (ensW);
+\path (gen.east) ++(5mm,0) coordinate (ensW);
 \node[store,anchor=west,text=lightgray] (ens2) at ([shift={(2.4mm,2.4mm)}]ensW) {Generated\\networks};
 \node[store,anchor=west,text=lightgray] (ens1) at ([shift={(1.2mm,1.2mm)}]ensW) {Generated\\networks};
 \node[store,anchor=west]                (ens)  at (ensW) {Generated\\networks};
-\node[proc,right=26mm of ens]     (sur)  {One shared\\surrogate};
-\node[terminal,text width=1.6cm,minimum height=1.05cm,right=12mm of sur] (rank) {Supplier\\ranking};
+\node[proc,right=19mm of ens]     (sur)  {Surrogate\\model};
 \node[store,below=8mm of sur]     (sim)  {Disruption\\simulation};
+
 
 % loops
 \draw[blued] (ens.south) to[bend left=55] node[lbl,below] (grow) {add one product at a time\\until the stopping rule is met} (gen.south);
-\draw[blued] ([xshift=-3.5mm]sur.south) -- node[lbl,left]  (sel) {suppliers\\to simulate}  ([xshift=-3.5mm]sim.north);
-\draw[blued] ([xshift=3.5mm]sim.north)  -- node[lbl,right] (imp) {disruption\\impacts} ([xshift=3.5mm]sur.south);
+\draw[blued] ([xshift=-3.5mm]sur.south) -- node[lbl,left]  (sel) {selected\\suppliers}  ([xshift=-3.5mm]sim.north);
+\draw[blued] ([xshift=3.5mm]sim.north)  -- node[lbl,right] (imp) {impacts} ([xshift=3.5mm]sur.south);
 
 % stages (drawn before the flow arrows so that arrow labels mask the frame)
 \node[stage,fit=(gen)(ens)(ens2)(grow)(sim.south -| gen)]   (s1) {};
 \node[stage,fit=(sur)(sim)(sel)(imp)(ens2.north -| sur)]    (s2) {};
 \node[stagetitle] at (s1.south) {Stage 1: generate networks};
 \node[stagetitle] at (s2.south) {Stage 2: rank the suppliers};
+\node[store,text width=1.6cm,anchor=west] (score) at ([xshift=3mm]s2.east |- sur) {Impact per\\supplier\\{\tiny(mean over networks)}};
+\node[terminal,text width=1.3cm,minimum height=0.8cm,inner sep=3pt,right=3mm of score] (rank) {Supplier\\ranking};
 
 % flow arrows
 \draw[main] (obs) -- (gen);
 \draw[main] (gen) -- (ens);
 \draw[main] (ens.east -| ens2.east) -- (sur.west);
-\node[flowlbl,anchor=south east] at ([xshift=-1.5mm,yshift=0.8mm]sur.west) {suppliers and\\their features};
-\draw[main] (sur) -- (rank);
+\node[flowlbl,anchor=south east] at ([xshift=-1.5mm,yshift=0.8mm]sur.west) {supplier\\features};
+\draw[main] (sur) -- (score);
+\draw[main] (score) -- (rank);
 % update as the map grows: the features of every visible supplier go to the frozen surrogate again, no simulation
 \coordinate (upd) at ([yshift=5mm]s1.north);
 \draw[oranged] (obs.north) |- (upd) -| (sur.north);
-\node[font=\scriptsize\itshape,text=mainorange,fill=white,inner sep=1.5pt] at (upd -| ens) {recompute supplier features $\rightarrow$ trained surrogate $\rightarrow$ new ranking (no simulation)};
+\node[font=\scriptsize\itshape,text=mainorange,fill=white,inner sep=1.5pt,anchor=west] at ([xshift=-1mm]upd -| obs.west) {more products mapped: recompute supplier features, rescore with the same surrogate (no simulation)};
 % legend: the two paths
 \coordinate (leg) at ([yshift=-9mm]s1.south west);
 \draw[main] (leg) -- ++(8mm,0) node[right,font=\scriptsize,text=black!80,inner sep=2pt] (l1) {First ranking};
