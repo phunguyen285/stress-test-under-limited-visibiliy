@@ -291,16 +291,21 @@ A simulation model links the two stages; any model and performance measure can b
 \node[stage,fit=(sur)(sim)(sel)(imp)(ens2.north -| sur)]    (s2) {};
 \node[stagetitle] at (s1.south) {Stage 1: generate networks};
 \node[stagetitle] at (s2.south) {Stage 2: rank the suppliers};
-\node[terminal,text width=1.3cm,minimum height=0.8cm,inner sep=3pt,anchor=west] (rank) at ([xshift=6mm]s2.east |- sur) {Supplier\\ranking};
+\node[proc,text width=2.35cm,font=\scriptsize,anchor=west] (pred) at ([xshift=2.5mm]s2.east |- sur) {\textbf{Predict impact}\\of visible suppliers};
+\node[terminal,text width=1.3cm,minimum height=0.8cm,inner sep=3pt,right=3mm of pred] (rank) {Supplier\\ranking};
+\node[store,text width=2.1cm,anchor=south] (more) at ([yshift=7mm]pred.north) {More products\\mapped};
+\node[lbl,below=1mm of pred] {frozen surrogate:\\no retraining,\\no simulation};
 
 % flow arrows
 \draw[main] (obs) -- (gen);
 \draw[main] (gen) -- (ens);
 \draw[main] (ens.east -| ens2.east) -- (sur.west);
 \node[flowlbl,anchor=south east] at ([xshift=-1.5mm,yshift=0.8mm]sur.west) {supplier\\features};
-\draw[main] (sur) -- (rank);
+\draw[main] (sur) -- node[flowlbl,above=0.5mm] {trained} (pred);
+\draw[main] (pred) -- (rank);
+\draw[blued] (more) -- (pred);
 \end{tikzpicture}
-\caption{General approach: network generation (Stage 1) and the adaptive simulation--surrogate procedure (Stage 2). When more products are mapped later, the trained surrogate is reused without retraining or simulation (Figure~\ref{fig:surrogate}).}
+\caption{General approach. Stage 1 generates networks around the observed subnetwork; Stage 2 trains the surrogate with simulated disruptions. The trained surrogate is then frozen: it predicts the disruption impact of every visible supplier for the first ranking and again each time more products are mapped, without retraining or simulation (Figure~\ref{fig:surrogate}).}
 \label{fig:approach}
 \end{figure}
 
