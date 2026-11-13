@@ -271,31 +271,39 @@ def _draw_lt(prm, c, rng):
     return float(min(max(math.exp(mu), 1.0), hi))
 
 
-def _assign_supplier(net, prm, rng, m, c, serving, log):
+def _assign_supplier(net, prm, rng, m, c, serving, log, tilt=None):
     A, pool = net.A[m], net.cat_sups[c]
     elig = [s for s in pool if s not in A] if A else pool
     n_c = len(net.cat_qual[c])
     forced = len(elig) == 0
     new = forced or rng.random() < prm.pi(c, n_c)
+    tw = None
+    if tilt is not None and not new:                 # supplier tilts (verified breadths): weight multiplied by phi_s
+        tw = np.array([tilt.get(x, 1.0) for x in elig], float)
+        new = tw.sum() <= 0
     if new:
         s = net.new_id("S")
         spans = prm.span.get(c) or [frozenset([c])]
         net.add_supplier(s, spans[rng.integers(len(spans))] | {c})
-    elif prm.gamma == 0 and prm.zeta == 0 and prm.iota_s is None:
+    elif prm.gamma == 0 and prm.zeta == 0 and prm.iota_s is None and tw is None:
         s = elig[rng.integers(len(elig))]
     else:   # eq. (select), with the size preference (n_s + iota_s) when iota_s is set
         score = np.array([prm.gamma * (x in serving) - prm.zeta * _lt_rel(net, prm, x, c) for x in elig])
         wts = np.exp(score - score.max())
         if prm.iota_s is not None:
             wts = wts * (np.array([net.n_cat[(x, c)] for x in elig], float) + prm.iota_s)
+        if tw is not None:
+            wts = wts * tw
         s = elig[_choose(wts, rng)]
     if log is not None:
         log.append(("assign", c, n_c, forced, new))
     net.add_qualification(s, m, _draw_lt(prm, c, rng))
 
 
-def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=False, log=None, demand=1.0):
-    """Appendix A, step 2. Returns the new product id."""
+def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=False, log=None, demand=1.0,
+                     tilt=None):
+    """Appendix A, step 2. Returns the new product id. tilt: {supplier: phi_s} multiplies the reuse weight of the
+    supplier's active materials and its weight in the supplier choice (suppliers not listed: 1); None: no tilt."""
     p = net.new_id("P")
     net.add_product(p, demand)
     if comp is None:                                   # step 2(a)
@@ -309,9 +317,13 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
             m = None
             if rng.random() < prm.reuse_prob(c, len(u), len(net.products) - 1) and elig:   # 2(b)i reuse, eq. (reusechoice)
                 wts = np.asarray(u, float) + prm.iota[c]
+                if tilt is not None:
+                    wts = wts * np.fromiter((tilt.get(net.A[x][0], 1.0) if net.A[x] else 1.0 for x in net.cat_mats[c]),
+                                            float, len(u))
                 if used:
                     wts[used] = 0.0
-                m = net.cat_mats[c][_choose(wts, rng)]
+                if tilt is None or wts.sum() > 0:
+                    m = net.cat_mats[c][_choose(wts, rng)]
             if log is not None:
                 log.append(("slot", c, elig, m is not None))
             if m is None:                                         # 2(b)ii new material
@@ -319,7 +331,7 @@ def grow_one_product(net, prm, rng, comp=None, use_backups=True, skip_suppliers=
                 net.add_material(m, c)
                 if c not in prm.no_sup and not skip_suppliers:
                     for _ in range(_draw_k(prm, c, rng) if use_backups else 1):
-                        _assign_supplier(net, prm, rng, m, c, serving, log)
+                        _assign_supplier(net, prm, rng, m, c, serving, log, tilt)
             net.add_slot(p, m, _draw_q(prm, c, rng))              # 2(b)iii
             if net.A[m]:
                 serving.add(net.A[m][0])
@@ -1036,12 +1048,57 @@ def network_rng(seed, r):
     return np.random.default_rng([seed, 99, r])
 
 
-def grow_network(net_obs, prm, seed, r, P):
-    """Generated network r of a sample (seed `seed`) grown to P products: the network stop_rule holds at size P."""
+def grow_network(net_obs, prm, seed, r, P, tilt=None):
+    """Generated network r of a sample (seed `seed`) grown to P products: the network stop_rule holds at size P.
+    tilt: supplier tilts phi_s (grow_one_product); None reproduces the stage-1 networks."""
     net, rng = copy.deepcopy(net_obs), network_rng(seed, r)
     for _ in range(P - len(net_obs.products)):
-        grow_one_product(net, prm, rng)
+        grow_one_product(net, prm, rng, tilt=tilt)
     return net
+
+
+def hidden_rate(nets, net_obs, names):
+    """Share of the generated products that each supplier in names serves, mean over the networks."""
+    obs = set(net_obs.products)
+    return np.mean([[len(n.prods[s] - obs) / max(len(n.products) - len(obs), 1) for s in names] for n in nets], axis=0)
+
+
+def calibrate_tilts(net_obs, prm, seed, P, verified, extend=False, n_nets=3, n_iter=6, n_iter2=2, step=0.8, eps=0.01):
+    """Supplier tilts phi_s from verified breadths (stage 1 with partial verification).
+    verified: {supplier: breadth in the whole portfolio of P products}. A verified supplier is tilted until the share
+    of the generated products it serves matches its verified share of the unmapped products,
+    (b_s - x_s) / (P - k). The other suppliers keep 1. extend=True (only when the verified suppliers are a random
+    sample of the observed ones): the other observed suppliers get the tilt predicted from their observed breadth
+    x_s by a line log(phi) ~ log(x) fitted on the verified suppliers, x_s clipped to the verified range.
+    Calibration networks use their own random numbers (r = 1000, 1001, ...). Returns {supplier: phi_s}."""
+    k = len(net_obs.products)
+    names = sorted(net_obs.active_all)
+    x = {s: len(net_obs.prods[s]) for s in names}
+    ver = [s for s in names if s in verified]
+    target = np.array([max(verified[s] - x[s], 0) / (P - k) for s in ver])
+    tilt = {s: (1.0 if t > 0 else 0.0) for s, t in zip(ver, target)}
+
+    def iterate(n):
+        for it in range(n):
+            nets = [grow_network(net_obs, prm, seed, 1000 + it * n_nets + q, P, tilt) for q in range(n_nets)]
+            got = hidden_rate(nets, net_obs, ver)
+            for s, t, g in zip(ver, target, got):
+                if t > 0:
+                    tilt[s] = float(np.clip(tilt[s] * ((t + eps) / (g + eps)) ** step, 1e-3, 1e3))
+
+    iterate(n_iter)
+    pos = [s for s in ver if tilt[s] > 0]
+    rest = [s for s in names if s not in verified]
+    if extend and len(pos) >= 5 and len({x[s] for s in pos}) > 1:
+        lx, lp = np.log([x[s] for s in pos]), np.log([tilt[s] for s in pos])
+        b1 = np.cov(lx, lp, bias=True)[0, 1] / lx.var()
+        b0 = lp.mean() - b1 * lx.mean()
+        share0 = 1 - len(pos) / max(len(ver), 1)                      # verified suppliers with no further product
+        for s in rest:
+            tilt[s] = float(np.clip((1 - share0) * math.exp(b0 + b1 * float(np.clip(math.log(x[s]), lx.min(), lx.max()))),
+                                    1e-3, 1e3))
+        iterate(n_iter2)
+    return tilt
 
 
 def stop_rule(net_obs, prm, R, seed, lam=2.0, p_max=400, curve_to=None):
