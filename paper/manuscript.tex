@@ -268,7 +268,7 @@ A simulation model links the two stages; any model and performance measure can b
   lbl/.style={font=\scriptsize\itshape,text=mainblue,inner sep=2.5pt,align=center},
   flowlbl/.style={font=\scriptsize\itshape,text=black!70,fill=white,inner sep=1pt,align=center},
   stage/.style={draw=mainblue!45,dashed,rounded corners=6pt,inner sep=2.5mm},
-  stagetitle/.style={anchor=south,font=\scriptsize\bfseries,text=mainblue,inner sep=2pt}]
+  stagetitle/.style={anchor=north,font=\scriptsize\bfseries,text=mainblue,inner sep=3pt}]
 
 % main flow; the networks are drawn as a stack
 \node[store]                  (obs) {Observed\\subnetwork};
@@ -277,8 +277,8 @@ A simulation model links the two stages; any model and performance measure can b
 \node[store,anchor=west,text=lightgray] (ens2) at ([shift={(2.4mm,2.4mm)}]ensW) {Generated\\networks};
 \node[store,anchor=west,text=lightgray] (ens1) at ([shift={(1.2mm,1.2mm)}]ensW) {Generated\\networks};
 \node[store,anchor=west]                (ens)  at (ensW) {Generated\\networks};
-\node[proc,right=21mm of ens]     (sur)  {One shared\\surrogate};
-\node[terminal,text width=1.6cm,minimum height=1.05cm,right=17mm of sur] (rank) {Supplier\\ranking};
+\node[proc,right=26mm of ens]     (sur)  {One shared\\surrogate};
+\node[terminal,text width=1.6cm,minimum height=1.05cm,right=12mm of sur] (rank) {Supplier\\ranking};
 \node[store,below=8mm of sur]     (sim)  {Disruption\\simulation};
 
 % loops
@@ -289,17 +289,21 @@ A simulation model links the two stages; any model and performance measure can b
 % stages (drawn before the flow arrows so that arrow labels mask the frame)
 \node[stage,fit=(gen)(ens)(ens2)(grow)(sim.south -| gen)]   (s1) {};
 \node[stage,fit=(sur)(sim)(sel)(imp)(ens2.north -| sur)]    (s2) {};
-\node[stagetitle] at (s1.north) {Stage 1: generate networks};
-\node[stagetitle] at (s2.north) {Stage 2: rank the suppliers};
+\node[stagetitle] at (s1.south) {Stage 1: generate networks};
+\node[stagetitle] at (s2.south) {Stage 2: rank the suppliers};
 
 % flow arrows
 \draw[main] (obs) -- (gen);
 \draw[main] (gen) -- (ens);
 \draw[main] (ens.east -| ens2.east) -- (sur.west);
-\node[flowlbl,anchor=south east] at ([xshift=-1.5mm,yshift=0.8mm]sur.west) {all\\suppliers};
+\node[flowlbl,anchor=south east] at ([xshift=-1.5mm,yshift=0.8mm]sur.west) {suppliers and\\their features};
 \draw[main] (sur) -- (rank);
+% update as the map grows: the features of every visible supplier go to the frozen surrogate again, no simulation
+\coordinate (upd) at ([yshift=5mm]s1.north);
+\draw[oranged] (obs.north) |- (upd) -| (sur.north);
+\node[font=\scriptsize\itshape,text=mainorange,fill=white,inner sep=1.5pt] at (upd -| ens) {more products mapped: updated features of every visible supplier, no simulation};
 \end{tikzpicture}
-\caption{General approach: network generation (Stage 1) and the adaptive simulation--surrogate procedure (Stage 2).}
+\caption{General approach: network generation (Stage 1), the adaptive simulation--surrogate procedure (Stage 2), and the update of the ranking as more products are mapped (orange).}
 \label{fig:approach}
 \end{figure}
 
@@ -369,8 +373,11 @@ Because materials and suppliers are shared, a supplier that looks minor in the o
 \coordinate (r3) at ($(s2a.east)+(1.3,0)$);
 \coordinate (r4) at ($(s2a.east)+(1.7,0)$);
 %% parameters
-\node[param, left=0.8cm of d1] (p1) {Compositions;\\$a_c$, $t_c$, $\iota_c$};
-\node[param, left=0.8cm of d2] (p2) {$F_{K,c}$; $\pi_c(n_c)$; $\gamma$, $\iota_s$;\\category span};
+\node[param, left=0.8cm of s1] (p0) {Compositions};
+\node[param, left=0.8cm of d1] (p1) {$a_c$, $t_c$, $\iota_c$};
+\node[param, left=0.8cm of s2b] (p2b) {$F_{K,c}$};
+\node[param, left=0.8cm of d2] (p2) {$\pi_c(n_c)$; $\gamma$, $\iota_s$};
+\node[param, left=0.8cm of s3b] (p3b) {Category span};
 \node[param, left=0.8cm of s4] (p3) {$\mu_{L,c},\sigma_{L,c}$};
 \node[param, left=0.8cm of s5] (p4) {$r_{q,c}$, $p_{q,c}$};
 \node[param, left=0.8cm of d6] (p5) {$R$ networks;\\growth factor $\lambda$};
@@ -395,8 +402,11 @@ Because materials and suppliers are shared, a supplier that looks minor in the o
 \coordinate (top) at ($(s1.north)+(0,0.4)$);
 \draw[back=0.5] (d6.east) -- node[above,lbl,pos=0.1]{no} (r4 |- d6) -- (r4 |- top) -- (top) -- (s1.north);
 %% parameter feeds
+\draw[feed] (p0) -- (s1);
 \draw[feed] (p1) -- (d1);
+\draw[feed] (p2b) -- (s2b);
 \draw[feed] (p2) -- (d2);
+\draw[feed] (p3b) -- (s3b);
 \draw[feed] (p3) -- (s4);
 \draw[feed] (p4) -- (s5);
 \draw[feed] (p5) -- (d6);
@@ -498,22 +508,29 @@ Training starts from groups of similar suppliers, found by k-means clustering of
 \node[simbox, below=of g] (init) {Simulate a sample\\per group};
 \node[junc, below=0.4cm of init] (jt) {};
 \node[proc, below=0.4cm of jt] (fit) {Fit surrogate};
-\node[dec, below=of fit] (bud) {Budget\\spent?};
+\node[dec, below=of fit] (bud) {Training\\budget spent?};
 %% loop side
 \node[proc, right=1.2cm of bud, text width=2.8cm] (sel) {Select uncertain or novel suppliers};
-\node[simbox, text width=2.8cm] (rep) at (sel |- jt) {Simulate};
+\node[simbox, text width=2.8cm] (rep) at (sel |- jt) {Simulate selected suppliers};
 %% application phase
 \node[proc, below=0.6cm of bud] (frz) {Predict remaining observed suppliers};
 \node[dec, below=of frz] (acc) {Accept\\prediction?};
 \node[simbox, below=0.6cm of acc] (cal) {Calibrate intervals};
-\node[simbox, right=1.2cm of acc, text width=2.8cm] (rej) {Simulate};
+\node[simbox, right=1.2cm of acc, text width=2.8cm] (rej) {Simulate rejected suppliers};
 \node[endnode, below=of cal] (rank) {Rank observed suppliers};
+%% update phase: no simulation
+\node[proc, below=0.75cm of rank] (feat) {Recompute the features of every visible supplier};
+\node[proc, below=of feat] (pred) {Predict with the frozen surrogate};
+\node[endnode, below=of pred] (rank2) {Rank visible suppliers};
+\node[extern, left=1.0cm of feat] (more) {More products mapped};
 %% external simulation model
 \node[extern, left=1.0cm of init] (simm) {Simulation model\\(Appendix~\ref{app:simulation})};
 %% phase labels
 \node[phase] at ($(in.north west)+(-3.6,0.35)$) {Training};
 \node[phase] at ($(frz.north west)+(-3.6,0.35)$) {Prediction and ranking};
 \draw[black!30, dashed] ($(frz.north west)+(-3.6,0.15)$) -- ($(frz.north east)+(4.4,0.15)$);
+\node[phase] at ($(feat.north west)+(-3.6,0.4)$) {Update as the map grows};
+\draw[black!30, dashed] ($(feat.north west)+(-3.6,0.2)$) -- ($(feat.north east)+(4.4,0.2)$);
 %% flow
 \draw[main] (in) -- (g);
 \draw[main] (g) -- (init);
@@ -528,10 +545,15 @@ Training starts from groups of similar suppliers, found by k-means clustering of
 \draw[main] (acc) -- node[above,lbl]{no} (rej);
 \draw[main] (cal) -- (rank);
 \draw[main] (rej) |- (rank.east);
+\draw[main] (rank) -- (feat);
+\draw[main] (feat) -- (pred);
+\draw[main] (pred) -- (rank2);
+\draw[feed] (more) -- (feat);
+\draw[main] (rank2.east) -- ++(1.6,0) |- node[lbl,right,pos=0.25,align=left]{each time\\the map grows} (feat.east);
 %% simulation model (green boxes run it)
 \draw[feed] (simm) -- (init);
 \end{tikzpicture}
-\caption{Adaptive simulation--surrogate procedure.}
+\caption{Adaptive simulation--surrogate procedure. Green boxes run the simulation model. After the ranking, an audit simulates a random sample of the accepted suppliers and reports the coverage of the calibrated intervals. The update needs no simulation.}
 \label{fig:surrogate}
 \end{figure}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
