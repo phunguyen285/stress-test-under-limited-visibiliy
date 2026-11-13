@@ -154,7 +154,7 @@ if __name__ == "__main__":
     G.pivot_table(index=["method", "k"], columns="k_prime", values="spearman").to_csv(f"{OUT}/tab_grid_spearman.csv")
     print("\nSpearman, every (k, k'), mean over the samples")
     print(G.pivot_table(index=["k", "method"], columns="k_prime", values="spearman").round(3).to_string())
-    print("\nruns after k of the benchmark simulated again (mean):",
+    print("\nruns of the benchmark simulated again at k' (mean):",
           E[E.method == "benchmark simulated again"].groupby("k_prime").runs_after_k.mean().round(0).to_dict())
 
     # the decision rule

@@ -186,6 +186,49 @@ tmux new -d -s night3 "bash vm_night3.sh"
 tail -f report/vm_logs/night3.log              # Ctrl+C leaves it running; the VM switches off at the end
 ```
 
+## 9c. Re-prediction as the map grows (`vm_night5.sh`, about 2.5 hours, about $5)
+
+**Question.** When more products are mapped (k → k′), the main run keeps the scores of the suppliers observed at k
+and predicts only the newly visible ones. Does predicting *every* visible supplier again with the frozen surrogate,
+from its features at k′ and without simulation, rank the visible suppliers better?
+
+| step | what | simulation | time |
+|---|---|---|---|
+| A | generator of the paper, all 400 samples: the main run's procedure again, then the prediction of every supplier visible at k′ = k, k + 5, …, 40, 86 | none: the blocks are read from the main run's runs files in the bucket (a missing block is simulated) | about 1 h |
+| B | corrected generator (suppliers first), draws 0–9 (80 samples), same sizes P* | the procedure's budget | about 1.5 h |
+
+`STEP_B=0 bash vm_night5.sh` runs A only. Without the runs files step A simulates everything (about 5.5 h).
+
+**The VM must be the main run's**: machine type `c2d-highcpu-56` and the library versions of
+`report/vm_logs/pip_freeze.txt`. The simulation gives the same numbers on any machine, but the procedure's path
+(clusters, trees) does not: on another processor it asks for other blocks, which are then simulated and give other
+(equally valid) scores. On a new VM (section 4), replace the two set-up lines by:
+
+```bash
+git checkout claude/bold-faraday-lklwyq
+python3 -m venv .venv && source .venv/bin/activate
+grep == report/vm_logs/pip_freeze.txt > /tmp/freeze.txt && pip install -r /tmp/freeze.txt
+gcloud auth login --no-launch-browser          # the bucket (section 4)
+```
+
+Start:
+
+```bash
+cd ~/stress-test-under-limited-visibiliy && source .venv/bin/activate
+git checkout -- . && git pull origin claude/bold-faraday-lklwyq
+tmux new -d -s night5 "bash vm_night5.sh"
+tail -f report/vm_logs/night5.log              # Ctrl+C leaves it running; the VM switches off at the end
+```
+
+**What comes back** (git, `report/repredict/<generator>/`): `run_checks.csv` (the procedure's scores and the
+predictions of the newly visible suppliers must equal the main run's; share of blocks read from the files),
+`all_suppliers.csv.gz` (every prediction), `eval.txt` and `tab_tests.csv` (the analysis, `repredict_eval.py`).
+
+**Analysis, fixed before the run** (`repredict_eval.py`): Spearman, precision and regret of the top 10% and 20% over
+the suppliers visible at k′; paired Wilcoxon over the 50 samples of each (k, k′), Holm over the 8 k. Re-prediction is
+adopted for k′ > k if it is significantly better than keeping the scores on Spearman at 6 or more of the 8 k in the
+views k′ = k + 10 and k′ = 86, and nowhere significantly worse on the regret of the top 20%.
+
 ## 10. When finished
 
 1. Check the bucket has everything: `gcloud storage du --summarize gs://stress-test-phu-data` (about 1.5 GB).
