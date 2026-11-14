@@ -880,7 +880,7 @@ The proposed approach uses about 1.2 times the runs of the benchmark, and its ra
 
 Scored against the worst single duration, the top 20\% of the ranking of the observed suppliers contains 79 to 83\% of the suppliers critical under that duration at $k\ge10$, for both the proposed approach and the benchmark; the duration-averaged ground truth itself contains 86\% of the true top 20\% for a 4-week outage. Five suppliers are critical only in long outages (Analog Devices, KYOCERA AVX, NXP, OSRAM and TDK).
 
-A different random seed or start week leaves the results unchanged (Table~\ref{tab:robust}). Halving or doubling the budget, or halving the number of generated networks, moves the Spearman correlation by less than 0.01. Halving the budget lowers the top-10\% precision by 0.024, the only significant change at the top. Without the surrogate model, the same budget ranks the observed suppliers equally well.
+A different random seed or start week leaves the results unchanged (Table~\ref{tab:robust}). Halving or doubling the budget, or halving the number of generated networks, moves the Spearman correlation by less than 0.01. Halving the budget lowers the top-10\% precision by 0.024, the only significant change at the top. Without the surrogate model, the same budget ranks the observed suppliers equally well. When a fifth of the products carry 70\% of the volume, every method ranks less accurately, but the comparison with the benchmark is unchanged (Appendix~\ref{app:demand}).
 
 \begin{table}[htbp]
   \centering
@@ -1443,7 +1443,7 @@ The design repositories contain no lead times. They are taken from the Mouser Se
 
 \subsection*{Demand, inventory and capacity}
 
-The sources contain no demand, order history, inventories or capacities; these are assumptions. Every product has the same demand: $\hat\varrho_p=0.6$, $\hat o_p=2$, $(\hat\alpha_p,\hat\beta_p)=(2,5)$. Safety stocks, capacities and the remaining settings are those of Appendix~\ref{app:simulation}.
+The sources contain no demand, order history, inventories or capacities; these are assumptions. Every product has the same demand: $\hat\varrho_p=0.6$, $\hat o_p=2$, $(\hat\alpha_p,\hat\beta_p)=(2,5)$. Appendix~\ref{app:demand} repeats the comparison with unequal demand across products. Safety stocks, capacities and the remaining settings are those of Appendix~\ref{app:simulation}.
 
 
 
@@ -1550,6 +1550,60 @@ $c_L$; $\varepsilon$ & Lead-time variability; its standard normal draw & Alg.~\r
 $\mathrm{LS}$; $y^{(\ell)}_s$; $\ell$ & Lost sales of a run; disruption impact; replication index & eq.~(\ref{eq:sim-impact}) \\
 \end{longtable}
 }
+
+% NEW: unequal demand across products (run_demand.py, demand_eval.py; results in report/demand)
+\section*{Appendix F: Unequal demand across products}
+\refstepcounter{section}\label{app:demand}
+
+The numerical study gives every product the same demand (Appendix~\ref{app:data}). This appendix asks whether the comparison with the benchmark changes when a few products carry most of the volume.
+
+\subsection*{Demand levels}
+
+Product $p$ receives a level $w_p$ with mean 1 over the 86 products, and its order size is gamma distributed with $(\hat\alpha_p,\,w_p\hat\beta_p)$; orders stay whole units and the order probability and the number of orders are unchanged. The levels are the $n=86$ quantiles $w_{(i)}\propto\exp\{\sigma\,\Phi^{-1}((i-\tfrac12)/n)\}$ of a log-normal distribution with $\sigma=\Phi^{-1}(0.7)+\Phi^{-1}(0.8)=1.366$, so that the top 20\% of the products carry 70\% of the volume; levels below 0.1 are raised to 0.1 and the levels rescaled to mean 1. They range from 0.1 to 12.8; the top 17 products carry 68\% of the volume. The levels are deterministic; which product receives which level is drawn at random (a random permutation, the scenario c70-a0 below). A generated product receives the level of a real product that is not mapped, drawn without replacement for each generated network, so that the generated part of the network carries the demand the hidden part would carry; the benchmark simulates the observed products with their own levels.
+
+Each scenario has its own ground truth: the full network simulated with the same levels, 9 durations starting in week 53 and 100 replications; the split-half rank correlation of the even and odd replications is 0.994. Every ranking is scored against the ground truth of its own scenario, never against the ground truth of equal demand. The ground truth under unequal demand correlates 0.90 with the one under equal demand (Spearman, 139 suppliers), and the two true top-20\% sets share 86\% of their suppliers.
+
+\subsection*{Design and rule}
+
+The design runs the samples of draws 0--19 of every $k$ (160 samples) under scenario c70-a0, with the settings of the main run. Before the run we fixed the question and the rule: the gain of the proposed approach over the benchmark (difference in Spearman correlation) under unequal demand minus its gain under equal demand, paired by sample; demand counts as a reason for the gain if this difference is significantly positive (paired Wilcoxon, Holm-adjusted over the 8 values of $k$) at 5 or more of the 8 values of $k$. A further nine random assignments and two rule-based extremes (the highest levels on the most typical or the most unusual products) were planned for the case that the pilot showed a difference; it did not, and they were not run.
+
+\subsection*{Results}
+
+Table~\ref{tab:demand} compares the methods under both demand settings on the same 160 samples. Unequal demand lowers the Spearman correlation of every method by 0.04 to 0.06 and raises the regret, but leaves the comparison as it is. The proposed approach is ahead of the benchmark at $k\le20$ and behind it at $k\ge25$, significantly behind at $k=40$, as under equal demand. The rank average of the two is significantly better than the benchmark at five of the eight values of $k$, by 0.01 to 0.03. The gain of the proposed approach differs from its gain under equal demand by less than 0.005 at every $k$, and the difference is not significant at any $k$: by the rule, unequal demand is not a reason for the proposed approach to gain on the benchmark.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Spearman correlation with the ground truth of the observed suppliers under equal and unequal demand, the same 160 samples (draws 0--19 of every $k$). Each ranking is scored against the ground truth of its own demand setting.}
+  \label{tab:demand}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+    \toprule
+     & & \multicolumn{8}{c}{Products observed, $k$} \\
+    \cmidrule(l){3-10}
+    Demand & Method & 5 & 10 & 15 & 20 & 25 & 30 & 35 & 40 \\
+    \midrule
+    Equal & Benchmark & 0.760 & 0.824 & 0.873 & 0.903 & 0.913 & 0.922 & 0.933 & 0.940 \\
+     & Proposed & 0.777 & 0.847\rlap{$^{+}$} & 0.887 & 0.905 & 0.910 & 0.920 & 0.923\rlap{$^{-}$} & 0.925\rlap{$^{-}$} \\
+     & Rank average & 0.779\rlap{$^{+}$} & 0.842\rlap{$^{+}$} & 0.888\rlap{$^{+}$} & 0.912\rlap{$^{+}$} & 0.920\rlap{$^{+}$} & 0.929\rlap{$^{+}$} & 0.936\rlap{$^{+}$} & 0.940 \\
+    \addlinespace
+    Unequal, & Benchmark & 0.711 & 0.783 & 0.814 & 0.844 & 0.856 & 0.865 & 0.879 & 0.887 \\
+    c70-a0 & Proposed & 0.730 & 0.802 & 0.830 & 0.851 & 0.849 & 0.860 & 0.868 & 0.870\rlap{$^{-}$} \\
+     & Rank average & 0.738\rlap{$^{+}$} & 0.809\rlap{$^{+}$} & 0.833\rlap{$^{+}$} & 0.861\rlap{$^{+}$} & 0.864 & 0.873\rlap{$^{+}$} & 0.884 & 0.887 \\
+    \addlinespace
+    \multicolumn{2}{@{}l}{Gain, unequal minus equal} & $+0.003$ & $-0.005$ & $+0.003$ & $+0.005$ & $-0.004$ & $-0.002$ & $-0.002$ & $-0.002$ \\
+    \midrule
+    \multicolumn{10}{@{}l}{\textit{Regret of the top 20\% (\%), unequal demand}} \\
+     & Benchmark & 15.0 & 10.9 & 6.9 & 4.5 & 3.4 & 3.4 & 2.9 & 2.6 \\
+     & Proposed & 14.0 & 10.8 & 7.6 & 6.5 & 4.7 & 4.5 & 4.2 & 3.4\rlap{$^{-}$} \\
+     & Rank average & 13.3 & 10.4 & 5.8 & 4.2 & 3.8 & 3.1 & 3.3 & 2.8 \\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip
+  \raggedright\footnotesize
+  \textit{Notes.} $^{+}$/$^{-}$ significantly better/worse than the benchmark (paired Wilcoxon over the 20 samples of each $k$, Holm-adjusted over $k$). Gain: Spearman correlation of the proposed approach minus that of the benchmark, under unequal minus under equal demand; none of the differences is significant. Regret in \% of the true impact of the true top 20\%. Every run (ground truth and experiment) and every supplier score is kept; code: \texttt{run\_demand.py}, \texttt{demand\_eval.py}.
+\end{table}
+
 
 
 \if0\blind{
