@@ -24,7 +24,10 @@ finish() { [ -z "$NO_SHUTDOWN" ] && sudo shutdown -h now; exit $1; }
 
 step "set-up: $NET, notebooks $FROM to $TO, bucket $BUCKET"
 git fetch -q origin $BR && git checkout -q $BR && git pull -q --no-rebase --no-edit -X ours origin $BR || { step "FAILED: git pull"; finish 1; }
-pip install -q -r requirements.txt
+# only what the reorganisation added; installed packages are never upgraded (the procedure's replay must use the same
+# library versions as the stored runs)
+pip install -q "pyyaml>=6.0" "pytest>=8.0" "nbclient>=0.10" "nbformat>=5.10" ipykernel
+pip freeze > $RES/logs/pip_freeze.txt
 python -m pytest -q tests/test_fast.py || { step "FAILED: fast tests"; gitpush "VM ($NET): fast tests failed"; finish 1; }
 if [ "$NET" = antmicro ] && [ -d data/generated/experiment ] && [ ! -d $RUNS/experiment ]; then
   step "runs of the former layout on disk (data/generated) moved to $RUNS"; rmdir $RUNS; mv data/generated $RUNS
