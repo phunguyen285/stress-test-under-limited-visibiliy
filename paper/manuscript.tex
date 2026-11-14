@@ -139,6 +139,7 @@
         \providecommand{\dataMouserLast}{\todo{dataMouserLast: load results/antmicro/numbers.tex}}
         \providecommand{\dataLTRounded}{\todo{dataLTRounded: load results/antmicro/numbers.tex}}
         \providecommand{\dataLTBelowWeek}{\todo{dataLTBelowWeek: load results/antmicro/numbers.tex}}
+        \newtheorem{proposition}{Proposition}
         \graphicspath{{./}{../results/antmicro/figures/}{../results/antmicro/generation/}{results/antmicro/figures/}{results/antmicro/generation/}}
 
         \newcommand{\pone}{Product~1}   % XPF0004999
@@ -218,7 +219,11 @@ A firm that stress tests its supply network by simulation faces two obstacles. F
 
 We answer with a two-stage approach. First, a stochastic generator learns from the products already mapped how often products reuse materials and suppliers, and grows the map into many larger networks. Second, an adaptive simulation--surrogate procedure simulates supplier outages in these networks with a material requirements planning (MRP) model that traces each outage to lost sales. It trains a surrogate model on the simulated suppliers, accepts its predictions only where they are reliable, and simulates the rest. As mapping proceeds, the trained surrogate model updates the ranking of every visible supplier without further simulation. We test the approach on the published bills of materials of 86 Antmicro hardware products with 139 suppliers, combined with assumed demand and capacity. Because the full network is known, we can hide part of it and compare each ranking with the true one.
 
-The paper makes three contributions. First, it measures what a partial map is worth. Simulating only the mapped part is the better guide to the few suppliers whose outage causes the largest lost sales, which in the studied network serve many products and are mapped early; but it misjudges suppliers whose load is concentrated in the products already mapped and cannot rank suppliers outside the map. Second, it measures what networks built from the map add: they correct these misjudgments, rank the suppliers outside the map, are worth as much as mapping two to three times as many products when few are mapped, and make the ranking less dependent on which products are mapped. Third, it shows that the ranking can follow the map as it grows: networks grown around the larger map and the surrogate model trained once update the ranking of every visible supplier without simulation, within 0.01 to 0.02 in Spearman correlation of simulating the larger map again, which takes 20{,}000 to 29{,}000 runs per update.
+The paper makes three contributions. First, it measures what a partial map is worth, and shows formally why
+simulating the mapped part misranks suppliers: under random mapping it inflates the impact of a supplier that serves
+few products by up to $N/k$, and the map identifies only a small part of this bias (Propositions~\ref{prop:bias}
+and~\ref{prop:ident}); in the studied network, knowing each supplier's breadth would be worth 0.04 to 0.15 in Spearman
+correlation, of which the map identifies at most 0.014. Simulating only the mapped part is the better guide to the few suppliers whose outage causes the largest lost sales, which in the studied network serve many products and are mapped early; but it misjudges suppliers whose load is concentrated in the products already mapped and cannot rank suppliers outside the map. Second, it measures what networks built from the map add: they correct these misjudgments, rank the suppliers outside the map, are worth as much as mapping two to three times as many products when few are mapped, and make the ranking less dependent on which products are mapped. Third, it shows that the ranking can follow the map as it grows: networks grown around the larger map and the surrogate model trained once update the ranking of every visible supplier without simulation, within 0.01 to 0.02 in Spearman correlation of simulating the larger map again, which takes 20{,}000 to 29{,}000 runs per update.
 
 % REWRITTEN: the three subsections were empty. Structure written; content that only the authors can
 % supply is marked with \todo. Sentences MOVED from the Introduction are marked below.
@@ -596,6 +601,58 @@ Mapping continues after the first ranking. When the observed subnetwork grows fr
 \end{equation}
 with $\mathcal G'_s$ the networks grown around the observed subnetwork of $k'$ products that contain $s$. Once all products are mapped, the full network replaces the generated networks. The update simulates nothing. It replaces the scores of eq.~(\ref{eq:rankscore}), which describe the networks grown at $k$, by predictions for networks grown around the larger map, including for suppliers that were simulated at $k$.
 
+% NEW: formal result on the partial-map bias (proofs in Appendix G; checked in notebook 17)
+\subsection{What a partial map identifies}
+\label{sec:theory}
+
+Why does simulating the observed subnetwork misrank suppliers, and how much can any method correct from the map
+alone? Consider a stylised version of the setting. Supplier $s$ serves the products $\mathcal P_s$, $b_s=|\mathcal P_s|$
+of the $N$ products (its breadth), and $x_s=|\mathcal P_s\cap\mathcal P^{\mathrm{obs}}|$ of the $k$ observed ones. The
+benchmark scores an observed supplier by the losses of its observed products, $\widehat\mu^{\mathrm B}_s$.
+
+\begin{enumerate}[label=(A\arabic*), leftmargin=*, nosep]
+  \item \emph{Additive losses.} The disruption impact of $s$ is $\mu_s=\sum_{p\in\mathcal P_s}\ell_{ps}$, with
+        $\ell_{ps}\ge 0$ the loss in product $p$, and a subnetwork that contains $p$ incurs the same loss
+        $\ell_{ps}$, so $\widehat\mu^{\mathrm B}_s=\sum_{p\in\mathcal P_s\cap\mathcal P^{\mathrm{obs}}}\ell_{ps}$.
+  \item \emph{Random mapping.} The observed products are a uniform random $k$-subset of the $N$ products.
+  \item \emph{Exchangeable losses.} Given $b_s$, the losses $\ell_{ps}$ of $s$ are exchangeable over its products
+        and independent of which products are observed.
+\end{enumerate}
+
+\begin{proposition}[Partial-map bias]\label{prop:bias}
+Under (A1)--(A2), for every supplier $s$,
+\begin{equation}
+  \mathbb E\bigl[\widehat\mu^{\mathrm B}_s \bigm| x_s\ge 1\bigr]=\frac{k}{N}\,\frac{\mu_s}{\pi(b_s)},\qquad
+  \pi(b)=1-\binom{N-b}{k}\Big/\binom{N}{k}.
+  \label{eq:bias}
+\end{equation}
+\end{proposition}
+
+Since $\pi(b)$, the probability that a supplier of breadth $b$ is observed, rises from $k/N$ at $b=1$ to 1, the
+benchmark inflates the impact of a supplier that serves few products by up to $N/k$ against one that serves many:
+in expectation, a supplier serving a single product overtakes a supplier serving many with up to $N/k$ times its
+impact. The bias fades as $k$ grows, and for a given $k$ it is negligible for suppliers with
+$(1-k/N)^{b_s}\approx 0$, the broad suppliers that are almost always observed.
+
+\begin{proposition}[What the map identifies]\label{prop:ident}
+Under (A1)--(A3) and a prior distribution $f$ of breadth, the observed data inform $b_s$ only through $x_s$, and the
+conditional expectation of $\mu_s$ given the map, with the loss per product estimated by its observed mean, is
+\begin{equation}
+  \widehat\mu^{\star}_s=\frac{\widehat\mu^{\mathrm B}_s}{x_s}\,\mathbb E[b_s\mid x_s],\qquad
+  \mathbb E[b\mid x]=\frac{\sum_b b\,f(b)\binom{b}{x}\binom{N-b}{k-x}}{\sum_b f(b)\binom{b}{x}\binom{N-b}{k-x}}.
+  \label{eq:ident}
+\end{equation}
+\end{proposition}
+
+Proposition~\ref{prop:ident} separates what the map can and cannot correct. The benchmark uses $x_s$ where the best
+estimate from the map uses $\mathbb E[b_s\mid x_s]$; the rest of the bias, the difference between $\mathbb
+E[b_s\mid x_s]$ and the supplier's own breadth $b_s$, is not identified by the map. Any score computed from the map,
+including one from generated networks, whose hidden products are drawn from what the map shows, can correct the bias
+only on average over the suppliers with the same observed count, not supplier by supplier. Closing the remaining gap
+needs information from outside the map: more mapped products, or supplier-level data such as how many of the firm's
+products a supplier serves. Appendix~\ref{app:theory} gives the proofs; Section~\ref{sec:bias-res} measures both
+parts in the studied network.
+
 \section{Numerical study}
 \label{sec:numerical}
 
@@ -804,6 +861,60 @@ For the newly visible suppliers, the proposed approach reaches a Spearman correl
   \textit{Notes.} Groups and rank error as defined in Section~\ref{sec:protocol}; other observed suppliers are those outside the disputed group. $^{*}$ significant against the benchmark (paired Wilcoxon, Holm-adjusted over $k$).
 \end{table}
 
+% NEW: the propositions of Section 3.6 checked on the stored results (notebook 17)
+\subsection{The partial-map bias}
+\label{sec:bias-res}
+
+The benchmark's scores follow Proposition~\ref{prop:bias}, and most of the bias it predicts cannot be removed from
+the map (Table~\ref{tab:bias}). Averaged over the samples in which a supplier is observed, the benchmark's score is
+proportional to the prediction of eq.~(\ref{eq:bias}): the log-log slope is 0.90 to 1.00 and $R^2$ is 0.89 to 0.98
+for $k\ge10$ (0.79 and 0.66 at $k=5$). The factor of proportionality, 0.83 to 0.89, is common to all suppliers: the
+observed subnetwork sets its suppliers' capacities from its own load. Suppliers that serve a single product are
+inflated 3.5 times on average, against 3.9 predicted; those that serve 11 or more products, 0.8 times against 1.0.
+
+Knowing each supplier's true breadth would raise the benchmark's Spearman correlation by 0.04 at $k=40$ to 0.15 at
+$k=5$. The best correction from the map, eq.~(\ref{eq:ident}), recovers 0.002 to 0.014 of it, although it is given
+the full network's breadth distribution as its prior. The proposed approach gains on the benchmark by about as much
+or more at $k\le15$ (0.015, 0.022 and 0.010), as its surrogate model also uses the operating features of a supplier's
+materials, but it cannot close the gap either: a partial map leaves most of the bias unidentified.
+
+\begin{table}[htbp]
+  \centering
+  \caption{The partial-map bias: the benchmark against Proposition~\ref{prop:bias}, and how much of the bias the map
+  identifies (Proposition~\ref{prop:ident}), 50 samples of each $k$.}
+  \label{tab:bias}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{8}{r}@{}}
+    \toprule
+     & \multicolumn{8}{c}{Observed products $k$} \\
+    \cmidrule(l){2-9}
+     & 5 & 10 & 15 & 20 & 25 & 30 & 35 & 40 \\
+    \midrule
+    \multicolumn{9}{@{}l}{\textit{Benchmark against the prediction of eq.~(\ref{eq:bias}), 136 suppliers}} \\
+    \quad Log-log slope & 0.79 & 0.90 & 0.96 & 0.97 & 0.98 & 0.99 & 0.99 & 1.00 \\
+    \quad $R^2$ & 0.66 & 0.89 & 0.94 & 0.96 & 0.97 & 0.98 & 0.98 & 0.98 \\
+    \addlinespace
+    \multicolumn{9}{@{}l}{\textit{Spearman correlation with the ground truth, observed suppliers}} \\
+    \quad Benchmark & 0.762 & 0.834 & 0.879 & 0.905 & 0.912 & 0.920 & 0.928 & 0.936 \\
+    \quad Best correction from the map, eq.~(\ref{eq:ident}) & 0.766 & 0.848 & 0.889 & 0.912 & 0.917 & 0.924 & 0.931 & 0.939 \\
+    \quad Benchmark with the true breadth (oracle) & 0.911 & 0.945 & 0.960 & 0.969 & 0.971 & 0.974 & 0.976 & 0.978 \\
+    \quad Proposed approach & 0.777 & 0.856 & 0.889 & 0.905 & 0.907 & 0.915 & 0.920 & 0.924 \\
+    \addlinespace
+    \quad Cost of the bias (oracle $-$ benchmark) & 0.149 & 0.111 & 0.081 & 0.064 & 0.060 & 0.054 & 0.048 & 0.042 \\
+    \quad Identified by the map (best $-$ benchmark) & 0.004 & 0.014 & 0.010 & 0.006 & 0.005 & 0.003 & 0.003 & 0.002 \\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip
+  \raggedright\footnotesize
+  \textit{Notes.} Slope and $R^2$: regression of the logarithm of a supplier's mean benchmark score (over the samples
+  in which it is observed) on the logarithm of $(k/N)\mu_s/\pi(b_s)$; suppliers with a ground-truth impact above one
+  unit. Inflation by breadth (benchmark score over $(k/N)\mu_s$, median): 1 product 3.48 (predicted $1/\pi$ 3.87),
+  2--3 products 1.70 (2.00), 4--10 products 1.06 (1.21), 11 or more 0.80 (1.00). Best correction: the benchmark score
+  divided by $x_s$ and multiplied by $\mathbb E[b_s\mid x_s]$, with the full network's breadth distribution as prior
+  (an upper bound on what the map identifies). Oracle: multiplied by the true $b_s$ instead.
+\end{table}
+
 \subsection{Updating the ranking as mapping proceeds}
 \label{sec:update-res}
 
@@ -982,7 +1093,9 @@ A different random seed or start week leaves the results unchanged (Table~\ref{t
 
 \subsection{Theoretical implications}
 
-\textit{A partial map overrates the suppliers concentrated in it.} The observed products overstate the concentrated suppliers' share of the portfolio; the generated networks add possible products in which these suppliers play a smaller role (Section~\ref{sec:accuracy}). The value of a partial map therefore depends on which products it contains, not only on how many, and the generated networks reduce this dependence (Section~\ref{sec:order}). % MOVED from Sections 5.2 and 5.4
+\textit{A partial map overrates the suppliers concentrated in it.} Proposition~\ref{prop:bias} gives the size of
+this bias under random mapping, and Proposition~\ref{prop:ident} shows that the map itself identifies little of it
+(Section~\ref{sec:bias-res}). The observed products overstate the concentrated suppliers' share of the portfolio; the generated networks add possible products in which these suppliers play a smaller role (Section~\ref{sec:accuracy}). The value of a partial map therefore depends on which products it contains, not only on how many, and the generated networks reduce this dependence (Section~\ref{sec:order}). % MOVED from Sections 5.2 and 5.4
 
 \textit{Disruption impact is not load.} The load rule ranks the newly visible suppliers poorly, since disruption impact depends on backups, lead times and safety stock as well as on load. % MOVED from Section 5.2
 
@@ -1674,6 +1787,33 @@ Table~\ref{tab:demand} compares the methods under both demand settings on the sa
 \end{table}
 
 
+
+% NEW: proofs of Section 3.6
+\section*{Appendix G: Proofs of Propositions 1 and 2}
+\refstepcounter{section}\label{app:theory}
+
+\textit{Proposition~\ref{prop:bias}.} By (A1), $\widehat\mu^{\mathrm B}_s=\sum_{p\in\mathcal P_s}\ell_{ps}\,
+\mathbb 1[p\in\mathcal P^{\mathrm{obs}}]$, and by (A2) each product is observed with probability $k/N$, so
+$\mathbb E[\widehat\mu^{\mathrm B}_s]=(k/N)\mu_s$. The score is zero when none of the supplier's products is observed,
+$\mathbb P(x_s=0)=\binom{N-b_s}{k}/\binom{N}{k}$, hence $\mathbb E[\widehat\mu^{\mathrm B}_s]=\mathbb P(x_s\ge1)\,
+\mathbb E[\widehat\mu^{\mathrm B}_s\mid x_s\ge1]=\pi(b_s)\,\mathbb E[\widehat\mu^{\mathrm B}_s\mid x_s\ge1]$, which
+gives eq.~(\ref{eq:bias}). $\square$
+
+\textit{Proposition~\ref{prop:ident}.} Given $b_s$, (A2) makes $x_s$ hypergeometric,
+$\mathbb P(x_s=x\mid b_s=b)=\binom{b}{x}\binom{N-b}{k-x}/\binom{N}{k}$, and makes the set of observed products of $s$
+uniform among the $x_s$-subsets of $\mathcal P_s$; by (A3) the observed losses are distributed independently of
+$b_s$ given $x_s$. The likelihood of the map therefore depends on $b_s$ only through $x_s$, and Bayes' rule gives
+$\mathbb P(b_s=b\mid\text{map})\propto f(b)\binom{b}{x_s}\binom{N-b}{k-x_s}$, whose mean is $\mathbb E[b_s\mid x_s]$ of
+eq.~(\ref{eq:ident}). By (A1), $\mu_s=\widehat\mu^{\mathrm B}_s+\sum_{p\in\mathcal P_s\setminus\mathcal
+P^{\mathrm{obs}}}\ell_{ps}$, and by (A3) each of the $b_s-x_s$ hidden losses has the mean of a loss of $s$, estimated
+by the observed mean $\widehat\mu^{\mathrm B}_s/x_s$. Hence $\mathbb E[\mu_s\mid\text{map}]=\widehat\mu^{\mathrm B}_s+
+\mathbb E[b_s-x_s\mid x_s]\,\widehat\mu^{\mathrm B}_s/x_s=(\widehat\mu^{\mathrm B}_s/x_s)\,\mathbb E[b_s\mid x_s]$. $\square$
+
+\textit{The assumptions in the simulation model.} (A1) holds approximately: the MRP model couples products through
+shared stock, backups and capacity, and the observed subnetwork sets capacities from its own load; Table~\ref{tab:bias}
+shows that the benchmark's scores nevertheless follow eq.~(\ref{eq:bias}) closely for $k\ge10$, up to a factor common
+to all suppliers. (A2) is the sampling design of Section~\ref{sec:protocol}. (A3) rules out that a supplier's loss in a
+product depends on which product it is; it is what lets the observed mean stand for the hidden products.
 
 \if0\blind{
 \section*{Declaration of AI use}

@@ -39,6 +39,7 @@ notebook's output is missing, and ends with checks that must pass before its res
 | 14 | demand | unequal demand across products (Appendix F) | `demand/` |
 | 15 | paper_tables | the tables with Holm-adjusted tests, from the saved results | `tables/` |
 | 16 | inspect | opens any single run and any sample: reruns a run, traces it week by week, replays the surrogate procedure, rebuilds every reported number of the sample from its runs | nothing |
+| 17 | partial_map_bias | Propositions 1–2 (the partial-map bias, what the map identifies) checked on the stored results | `theory/` |
 
 ## Reproduce
 
