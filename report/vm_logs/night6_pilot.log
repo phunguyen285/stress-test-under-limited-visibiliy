@@ -1,0 +1,215 @@
+=== 2026-11-13 23:18 UTC set-up (pilot)
+no earlier demand runs in the bucket
+=== 2026-11-13 23:18 UTC check: all levels 1 reproduce the main run's benchmark
+equal-demand check on k05_s00: 62 suppliers, largest difference 0 -> OK
+=== 2026-11-13 23:27 UTC pilot: c70-a0, draws 0-19
+=== c70-a0: top product thunderbolt-10gbe-adapter (12.80), smallest 0.10
+  truth c70-a0: 20/100; 2 min
+  truth c70-a0: 40/100; 2 min
+  truth c70-a0: 60/100; 3 min
+  truth c70-a0: 80/100; 4 min
+  truth c70-a0: 100/100; 4 min
+  truth c70-a0: 100 replications, split-half Spearman 0.9943
+  experiment c70-a0: 0 done, 160 to run; 56 processes
+  c70-a0 1/160: k30_s12 in 69.9 min; 70 min so far
+  c70-a0 2/160: k30_s07 in 75.0 min; 75 min so far
+  c70-a0 3/160: k35_s02 in 79.6 min; 80 min so far
+  c70-a0 4/160: k30_s02 in 80.0 min; 80 min so far
+  c70-a0 5/160: k30_s00 in 80.1 min; 81 min so far
+  c70-a0 6/160: k35_s16 in 83.1 min; 84 min so far
+  c70-a0 7/160: k35_s12 in 84.3 min; 85 min so far
+  c70-a0 8/160: k30_s03 in 85.1 min; 86 min so far
+  c70-a0 9/160: k30_s05 in 85.6 min; 86 min so far
+  c70-a0 10/160: k30_s09 in 85.7 min; 86 min so far
+  c70-a0 11/160: k35_s07 in 85.9 min; 86 min so far
+  c70-a0 12/160: k30_s04 in 85.9 min; 87 min so far
+  c70-a0 13/160: k30_s11 in 86.1 min; 87 min so far
+  c70-a0 14/160: k30_s06 in 87.2 min; 88 min so far
+  c70-a0 15/160: k35_s09 in 87.8 min; 88 min so far
+  c70-a0 16/160: k40_s12 in 87.8 min; 88 min so far
+  c70-a0 17/160: k35_s06 in 89.8 min; 90 min so far
+  c70-a0 18/160: k35_s05 in 90.4 min; 91 min so far
+  c70-a0 19/160: k35_s03 in 92.1 min; 93 min so far
+  c70-a0 20/160: k40_s02 in 92.4 min; 93 min so far
+  c70-a0 21/160: k35_s17 in 92.4 min; 93 min so far
+  c70-a0 22/160: k40_s06 in 92.8 min; 93 min so far
+  c70-a0 23/160: k30_s01 in 92.9 min; 93 min so far
+  c70-a0 24/160: k40_s16 in 93.0 min; 94 min so far
+  c70-a0 25/160: k35_s00 in 93.2 min; 94 min so far
+  c70-a0 26/160: k35_s04 in 93.3 min; 94 min so far
+  c70-a0 27/160: k30_s14 in 94.2 min; 95 min so far
+  c70-a0 28/160: k30_s15 in 94.8 min; 95 min so far
+  c70-a0 29/160: k30_s08 in 96.4 min; 97 min so far
+  c70-a0 30/160: k40_s07 in 97.7 min; 98 min so far
+  c70-a0 31/160: k40_s09 in 98.1 min; 99 min so far
+  c70-a0 32/160: k35_s08 in 98.2 min; 99 min so far
+  c70-a0 33/160: k40_s00 in 99.0 min; 100 min so far
+  c70-a0 34/160: k35_s11 in 100.1 min; 101 min so far
+  c70-a0 35/160: k35_s01 in 100.1 min; 101 min so far
+  c70-a0 36/160: k40_s05 in 100.2 min; 101 min so far
+  c70-a0 37/160: k35_s18 in 100.7 min; 101 min so far
+  c70-a0 38/160: k40_s17 in 101.4 min; 102 min so far
+  c70-a0 39/160: k30_s10 in 101.7 min; 102 min so far
+  c70-a0 40/160: k40_s14 in 103.0 min; 104 min so far
+  c70-a0 41/160: k35_s14 in 103.3 min; 104 min so far
+  c70-a0 42/160: k35_s13 in 103.7 min; 104 min so far
+  c70-a0 43/160: k35_s19 in 103.7 min; 104 min so far
+  c70-a0 44/160: k40_s18 in 104.4 min; 105 min so far
+  c70-a0 45/160: k40_s11 in 105.6 min; 106 min so far
+  c70-a0 46/160: k40_s03 in 105.8 min; 106 min so far
+  c70-a0 47/160: k30_s13 in 105.8 min; 106 min so far
+  c70-a0 48/160: k35_s10 in 106.3 min; 107 min so far
+  c70-a0 49/160: k35_s15 in 106.5 min; 107 min so far
+  c70-a0 50/160: k40_s01 in 109.6 min; 110 min so far
+  c70-a0 51/160: k40_s19 in 110.0 min; 111 min so far
+  c70-a0 52/160: k40_s04 in 111.8 min; 112 min so far
+  c70-a0 53/160: k40_s15 in 112.6 min; 113 min so far
+  c70-a0 54/160: k40_s13 in 114.8 min; 116 min so far
+  c70-a0 55/160: k40_s08 in 114.9 min; 116 min so far
+  c70-a0 56/160: k40_s10 in 122.0 min; 123 min so far
+  c70-a0 57/160: k30_s16 in 77.6 min; 148 min so far
+  c70-a0 58/160: k20_s02 in 60.4 min; 155 min so far
+  c70-a0 59/160: k25_s07 in 68.6 min; 156 min so far
+  c70-a0 60/160: k15_s02 in 49.8 min; 157 min so far
+  c70-a0 61/160: k25_s05 in 70.6 min; 157 min so far
+  c70-a0 62/160: k25_s02 in 72.7 min; 158 min so far
+  c70-a0 63/160: k20_s03 in 63.6 min; 159 min so far
+  c70-a0 64/160: k15_s08 in 45.9 min; 159 min so far
+  c70-a0 65/160: k30_s17 in 84.0 min; 160 min so far
+  c70-a0 66/160: k25_s03 in 74.5 min; 160 min so far
+  c70-a0 67/160: k25_s11 in 72.2 min; 161 min so far
+  c70-a0 68/160: k25_s00 in 80.0 min; 161 min so far
+  c70-a0 69/160: k25_s12 in 70.2 min; 161 min so far
+  c70-a0 70/160: k20_s00 in 67.5 min; 162 min so far
+  c70-a0 71/160: k15_s04 in 54.5 min; 162 min so far
+  c70-a0 72/160: k25_s04 in 75.8 min; 162 min so far
+  c70-a0 73/160: k20_s12 in 61.7 min; 163 min so far
+  c70-a0 74/160: k20_s06 in 64.8 min; 164 min so far
+  c70-a0 75/160: k20_s01 in 69.7 min; 164 min so far
+  c70-a0 76/160: k20_s07 in 65.2 min; 164 min so far
+  c70-a0 77/160: k30_s19 in 83.4 min; 164 min so far
+  c70-a0 78/160: k20_s16 in 60.7 min; 165 min so far
+  c70-a0 79/160: k20_s04 in 67.8 min; 165 min so far
+  c70-a0 80/160: k15_s03 in 58.1 min; 165 min so far
+  c70-a0 81/160: k15_s06 in 54.3 min; 165 min so far
+  c70-a0 82/160: k25_s06 in 78.5 min; 165 min so far
+  c70-a0 83/160: k20_s14 in 63.2 min; 166 min so far
+  c70-a0 84/160: k25_s09 in 78.1 min; 166 min so far
+  c70-a0 85/160: k15_s05 in 56.5 min; 167 min so far
+  c70-a0 86/160: k25_s18 in 73.4 min; 167 min so far
+  c70-a0 87/160: k20_s11 in 66.6 min; 168 min so far
+  c70-a0 88/160: k25_s08 in 80.8 min; 168 min so far
+  c70-a0 89/160: k20_s18 in 63.3 min; 168 min so far
+  c70-a0 90/160: k25_s01 in 83.9 min; 168 min so far
+  c70-a0 91/160: k20_s08 in 70.1 min; 170 min so far
+  c70-a0 92/160: k25_s14 in 77.0 min; 170 min so far
+  c70-a0 93/160: k25_s16 in 76.6 min; 170 min so far
+  c70-a0 94/160: k15_s00 in 64.0 min; 171 min so far
+  c70-a0 95/160: k15_s07 in 58.9 min; 172 min so far
+  c70-a0 96/160: k20_s05 in 74.8 min; 173 min so far
+  c70-a0 97/160: k25_s19 in 79.4 min; 173 min so far
+  c70-a0 98/160: k30_s18 in 93.0 min; 174 min so far
+  c70-a0 99/160: k25_s17 in 80.5 min; 174 min so far
+  c70-a0 100/160: k15_s01 in 68.0 min; 175 min so far
+  c70-a0 101/160: k20_s10 in 76.6 min; 178 min so far
+  c70-a0 102/160: k20_s17 in 73.1 min; 178 min so far
+  c70-a0 103/160: k20_s19 in 73.9 min; 179 min so far
+  c70-a0 104/160: k25_s10 in 91.3 min; 180 min so far
+  c70-a0 105/160: k20_s09 in 79.7 min; 181 min so far
+  c70-a0 106/160: k25_s15 in 88.7 min; 182 min so far
+  c70-a0 107/160: k20_s13 in 80.4 min; 183 min so far
+  c70-a0 108/160: k15_s10 in 67.5 min; 183 min so far
+  c70-a0 109/160: k15_s11 in 61.2 min; 184 min so far
+  c70-a0 110/160: k20_s15 in 80.4 min; 184 min so far
+  c70-a0 111/160: k15_s09 in 69.5 min; 185 min so far
+  c70-a0 112/160: k25_s13 in 94.1 min; 185 min so far
+  c70-a0 113/160: k05_s02 in 22.6 min; 190 min so far
+  c70-a0 114/160: k05_s01 in 27.4 min; 195 min so far
+  c70-a0 115/160: k15_s12 in 48.5 min; 197 min so far
+  c70-a0 116/160: k05_s05 in 29.9 min; 198 min so far
+  c70-a0 117/160: k05_s04 in 30.3 min; 198 min so far
+  c70-a0 118/160: k05_s09 in 27.9 min; 199 min so far
+  c70-a0 119/160: k05_s18 in 19.3 min; 199 min so far
+  c70-a0 120/160: k05_s08 in 29.0 min; 199 min so far
+  c70-a0 121/160: k10_s17 in 34.7 min; 200 min so far
+  c70-a0 122/160: k05_s06 in 30.2 min; 200 min so far
+  c70-a0 123/160: k05_s03 in 32.4 min; 200 min so far
+  c70-a0 124/160: k10_s08 in 37.2 min; 201 min so far
+  c70-a0 125/160: k05_s17 in 23.4 min; 201 min so far
+  c70-a0 126/160: k10_s02 in 40.1 min; 201 min so far
+  c70-a0 127/160: k10_s05 in 39.8 min; 202 min so far
+  c70-a0 128/160: k05_s07 in 32.4 min; 203 min so far
+  c70-a0 129/160: k05_s13 in 29.0 min; 203 min so far
+  c70-a0 130/160: k10_s14 in 37.8 min; 203 min so far
+  c70-a0 131/160: k05_s15 in 28.4 min; 203 min so far
+  c70-a0 132/160: k05_s11 in 29.9 min; 203 min so far
+  c70-a0 133/160: k05_s10 in 32.2 min; 204 min so far
+  c70-a0 134/160: k10_s18 in 38.3 min; 204 min so far
+  c70-a0 135/160: k05_s12 in 30.8 min; 204 min so far
+  c70-a0 136/160: k05_s14 in 30.3 min; 205 min so far
+  c70-a0 137/160: k10_s06 in 42.9 min; 205 min so far
+  c70-a0 138/160: k10_s10 in 41.3 min; 206 min so far
+  c70-a0 139/160: k10_s15 in 40.2 min; 206 min so far
+  c70-a0 140/160: k10_s04 in 44.5 min; 206 min so far
+  c70-a0 141/160: k10_s12 in 41.5 min; 206 min so far
+  c70-a0 142/160: k10_s11 in 42.0 min; 206 min so far
+  c70-a0 143/160: k10_s01 in 46.8 min; 207 min so far
+  c70-a0 144/160: k10_s19 in 41.0 min; 207 min so far
+  c70-a0 145/160: k10_s00 in 47.6 min; 208 min so far
+  c70-a0 146/160: k15_s19 in 48.3 min; 208 min so far
+  c70-a0 147/160: k15_s18 in 48.8 min; 208 min so far
+  c70-a0 148/160: k05_s16 in 30.4 min; 208 min so far
+  c70-a0 149/160: k10_s03 in 47.1 min; 208 min so far
+  c70-a0 150/160: k15_s13 in 52.7 min; 208 min so far
+  c70-a0 151/160: k15_s14 in 52.7 min; 209 min so far
+  c70-a0 152/160: k15_s17 in 50.4 min; 209 min so far
+  c70-a0 153/160: k05_s00 in 41.6 min; 209 min so far
+  c70-a0 154/160: k05_s19 in 28.6 min; 209 min so far
+  c70-a0 155/160: k10_s13 in 43.9 min; 209 min so far
+  c70-a0 156/160: k15_s16 in 52.9 min; 210 min so far
+  c70-a0 157/160: k10_s16 in 45.7 min; 211 min so far
+  c70-a0 158/160: k10_s07 in 49.1 min; 212 min so far
+  c70-a0 159/160: k10_s09 in 49.3 min; 213 min so far
+  c70-a0 160/160: k15_s15 in 57.0 min; 214 min so far
+c70-a0: 160 samples, 7981263 experiment runs collected
+=== 2026-11-14 03:06 UTC analysis
+spearman (mean over samples)
+k                5      10     15     20     25     30     35     40
+method                                                              
+benchmark     0.711  0.783  0.814  0.844  0.856  0.865  0.879  0.887
+proposed      0.730  0.802  0.830  0.851  0.849  0.860  0.868  0.870
+rank average  0.738  0.809  0.833  0.861  0.864  0.873  0.884  0.887
+k                                5                      10                     15                     20    25                     30    35                    40
+method                                                                                                                                                           
+proposed                       n.s.                   n.s.                   n.s.                   n.s.  n.s.                   n.s.  n.s.  worse than benchmark
+rank average  better than benchmark  better than benchmark  better than benchmark  better than benchmark  n.s.  better than benchmark  n.s.                  n.s.
+
+regret20 (mean over samples)
+k                 5       10     15     20     25     30     35     40
+method                                                                
+benchmark     15.019  10.932  6.888  4.455  3.364  3.359  2.925  2.583
+proposed      14.011  10.795  7.578  6.474  4.714  4.468  4.180  3.427
+rank average  13.334  10.443  5.806  4.164  3.776  3.089  3.258  2.763
+k               5     10    15    20    25    30    35                    40
+method                                                                      
+proposed      n.s.  n.s.  n.s.  n.s.  n.s.  n.s.  n.s.  worse than benchmark
+rank average  n.s.  n.s.  n.s.  n.s.  n.s.  n.s.  n.s.                  n.s.
+
+=== design 1: random assignments, draws 0-4
+gain (proposed - benchmark, Spearman) per assignment
+k            5      10     15     20     25     30     35     40
+scenario                                                        
+c70-a0    0.038  0.028  0.016  0.016  0.001  0.009 -0.026 -0.006
+mean over assignments k  5     0.038  10    0.028  15    0.016  20    0.016  25    0.001  30    0.009  35   -0.026  40   -0.006
+min / max over assignments k  5     0.038  10    0.028  15    0.016  20    0.016  25    0.001  30    0.009  35   -0.026  40   -0.006 / k  5     0.038  10    0.028  15    0.016  20    0.016  25    0.001  30    0.009  35   -0.026  40   -0.006
+gain under unequal demand minus gain under equal demand (paired by sample)
+ k  samples    gain  gain_equal    diff      p  p_holm  sig
+ 5        5  0.0377      0.0241  0.0136 0.4375     1.0 n.s.
+10        5  0.0276      0.0169  0.0107 0.8125     1.0 n.s.
+15        5  0.0159      0.0282 -0.0122 0.4375     1.0 n.s.
+20        5  0.0159      0.0092  0.0067 0.6250     1.0 n.s.
+25        5  0.0011      0.0069 -0.0058 0.6250     1.0 n.s.
+30        5  0.0087      0.0067  0.0020 0.8125     1.0 n.s.
+35        5 -0.0265     -0.0099 -0.0166 0.4375     1.0 n.s.
+40        5 -0.0063     -0.0085  0.0022 0.6250     1.0 n.s.
+rule: larger gain significant at 0 of 8 k -> demand is NOT shown to be a reason
