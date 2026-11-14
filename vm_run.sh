@@ -9,7 +9,7 @@
 # copy (with its outputs and checks) to results/<network>/notebooks/, pushes results to git and the new runs to the
 # bucket. A failed notebook (an error or a failed check) stops the run, its executed copy and the log are pushed.
 # The VM switches off at the end unless NO_SHUTDOWN=1.
-NET=${1:?network}; FROM=${2:-01}; TO=${3:-16}
+NET=${1:?network}; FROM=${2:-01}; TO=${3:-17}
 cd ~/stress-test-under-limited-visibiliy && source .venv/bin/activate
 BR=claude/bold-faraday-lklwyq
 RES=results/$NET; RUNS=runs/$NET

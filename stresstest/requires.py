@@ -16,6 +16,7 @@ NEEDS = {   # notebook: [(file relative to cfg.results, notebook that writes it)
     "14": [("experiment/scores.csv.gz", "09"), ("ground_truth/impacts.csv", "06")],
     "15": [("experiment/comparisons.csv.gz", "11"), ("robustness/variants_eval.csv.gz", "13")],
     "16": [("experiment/scores.csv.gz", "09")],
+    "17": [("experiment/scores.csv.gz", "09"), ("ground_truth/impacts.csv", "06")],
 }
 
 
