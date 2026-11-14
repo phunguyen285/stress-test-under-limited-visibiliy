@@ -11,8 +11,8 @@ RENAMES = [   # (old prefix, new prefix), longest first
     ("report/figures/", "results/antmicro/figures/"),
     ("report/paper/", "results/antmicro/tables/"),
     ("report/walkthrough/", "results/antmicro/walkthrough/"),
-    ("report/numbers.", "results/antmicro/tables/numbers."),
-    ("report/manifest.csv", "results/antmicro/network/manifest_old.csv"),
+    ("report/numbers.", "results/antmicro/numbers."),
+    ("report/manifest.csv", "results/antmicro/manifest.csv"),
     ("data/", "results/antmicro/network/"),
 ]
 DROPPED = ("report/repredict/supplier_first/", "report/vm_logs/", "report/bias/")   # exploratory, deleted in phase 5

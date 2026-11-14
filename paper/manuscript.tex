@@ -126,19 +126,19 @@
         % REWRITTEN: the number macros of the notebooks were not loaded (the \input was commented out),
         % so \genValCoverageMin, \dataHOverallMin, \dataMouserFirst etc. were undefined.
         % They are loaded here if the report folder is found; otherwise each prints a TODO.
-        \IfFileExists{../results/antmicro/tables/numbers.tex}{\input{../results/antmicro/tables/numbers.tex}}{%
-          \IfFileExists{results/antmicro/tables/numbers.tex}{\input{results/antmicro/tables/numbers.tex}}{}}
+        \IfFileExists{../results/antmicro/numbers.tex}{\input{../results/antmicro/numbers.tex}}{%
+          \IfFileExists{results/antmicro/numbers.tex}{\input{results/antmicro/numbers.tex}}{}}
         \IfFileExists{../results/antmicro/generation/numbers_generation.tex}{\input{../results/antmicro/generation/numbers_generation.tex}}{%
           \IfFileExists{results/antmicro/generation/numbers_generation.tex}{\input{results/antmicro/generation/numbers_generation.tex}}{}}
         \providecommand{\genValCoverageMin}{\todo{genValCoverageMin: load results/antmicro/generation/numbers\_generation.tex}}
         \providecommand{\genValCoverageMax}{\todo{genValCoverageMax: load results/antmicro/generation/numbers\_generation.tex}}
-        \providecommand{\dataHOverallMin}{\todo{dataHOverallMin: load results/antmicro/tables/numbers.tex}}
-        \providecommand{\dataHOverallMax}{\todo{dataHOverallMax: load results/antmicro/tables/numbers.tex}}
-        \providecommand{\dataHAllSuppliers}{\todo{dataHAllSuppliers: load results/antmicro/tables/numbers.tex}}
-        \providecommand{\dataMouserFirst}{\todo{dataMouserFirst: load results/antmicro/tables/numbers.tex}}
-        \providecommand{\dataMouserLast}{\todo{dataMouserLast: load results/antmicro/tables/numbers.tex}}
-        \providecommand{\dataLTRounded}{\todo{dataLTRounded: load results/antmicro/tables/numbers.tex}}
-        \providecommand{\dataLTBelowWeek}{\todo{dataLTBelowWeek: load results/antmicro/tables/numbers.tex}}
+        \providecommand{\dataHOverallMin}{\todo{dataHOverallMin: load results/antmicro/numbers.tex}}
+        \providecommand{\dataHOverallMax}{\todo{dataHOverallMax: load results/antmicro/numbers.tex}}
+        \providecommand{\dataHAllSuppliers}{\todo{dataHAllSuppliers: load results/antmicro/numbers.tex}}
+        \providecommand{\dataMouserFirst}{\todo{dataMouserFirst: load results/antmicro/numbers.tex}}
+        \providecommand{\dataMouserLast}{\todo{dataMouserLast: load results/antmicro/numbers.tex}}
+        \providecommand{\dataLTRounded}{\todo{dataLTRounded: load results/antmicro/numbers.tex}}
+        \providecommand{\dataLTBelowWeek}{\todo{dataLTBelowWeek: load results/antmicro/numbers.tex}}
         \graphicspath{{./}{../results/antmicro/figures/}{../results/antmicro/generation/}{results/antmicro/figures/}{results/antmicro/generation/}}
 
         \newcommand{\pone}{Product~1}   % XPF0004999

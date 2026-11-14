@@ -50,7 +50,7 @@ def collect(gen):
               ("blocks simulated", int(per.blocks_simulated.sum()), ""),
               ("predictions finite", bool(np.isfinite(A[["pred_gen", "pred_obs"]].to_numpy()).all()), ""),
               ("every k' of every sample present", bool((A.groupby("sample_id").k_prime.nunique()
-                                                         == A.groupby("sample_id").k.first().map(lambda k: (40 - k) // 5 + 2)).all()), "")]
+                                                         == A.groupby("sample_id").k.first().map(lambda k: (max(ex.STOP_K) - k) // 5 + 2)).all()), "")]
     if gen == "paper" and os.path.exists(f"{ex.EXP_OUT}/scores.csv.gz"):
         M = pd.read_csv(f"{ex.EXP_OUT}/scores.csv.gz")[["sample_id", "supplier", "procedure"]]
         d = C.merge(M, on=["sample_id", "supplier"], suffixes=("", "_main"))

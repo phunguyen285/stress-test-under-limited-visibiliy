@@ -33,7 +33,7 @@ from stresstest import mrp_sim as ms
 from stresstest import surrogate as sg
 
 GEN, OUT = "paper", None          # set by evaluate()
-N_ALL = 86
+N_ALL = None                      # products of the full network; set by evaluate()
 PRIMARY, CURRENT = "re-predicted (generated features)", "scores kept (current)"
 MEASURES = ("spearman", "top10", "top20", "regret10", "regret20")
 HIGHER = {"spearman": 1, "top10": 1, "top20": 1, "regret10": -1, "regret20": -1}
@@ -73,8 +73,10 @@ def holm(p):
 
 def evaluate(generator="paper"):
     """The analysis of update.run(): every table of the update, the tests and the decision rule."""
-    global GEN, OUT
+    global GEN, OUT, N_ALL
     GEN, OUT = generator, f"{ex.REP_OUT}/{generator}"
+    N_ALL = ng.load_data(ex.DATA_DIR)[0]["product"].nunique()
+    FULL = f"k' = {N_ALL}"
     A = pd.read_csv(f"{OUT}/all_suppliers.csv.gz")
     PR = pd.read_csv(f"{OUT}/procedure.csv.gz")
     SC = pd.read_csv(f"{ex.EXP_OUT}/scores.csv.gz")[["sample_id", "supplier", "benchmark", "benchmark_runs"]]
@@ -110,7 +112,7 @@ def evaluate(generator="paper"):
                      "benchmark kept": bk}
             runs = {m: 0 for m in ranks}
             tid = ex.sample_id(int(k2), j)
-            if k < k2 <= 40 and tid in BENCH and set(g.index) <= set(BENCH[tid].index):
+            if k < k2 <= max(ex.STOP_K) and tid in BENCH and set(g.index) <= set(BENCH[tid].index):
                 ranks["benchmark simulated again"] = BENCH[tid].benchmark.reindex(g.index).to_numpy()
                 runs["benchmark simulated again"] = int(BENCH[tid].benchmark_runs.sum())
             if k2 == k:                               # no growth: the rank average of the benchmark and the procedure
@@ -126,7 +128,7 @@ def evaluate(generator="paper"):
     print(f"{GEN}: {E.sample_id.nunique()} samples; samples per k: {E.groupby('k').sample_id.nunique().to_dict()}")
 
     # tests of the primary method against every other method, by view
-    VIEWS = {"k' = k": E[E.k_prime == E.k], "k' = k + 10": E[E.k_prime == E.k + 10], "k' = 86": E[E.k_prime == N_ALL]}
+    VIEWS = {"k' = k": E[E.k_prime == E.k], "k' = k + 10": E[E.k_prime == E.k + 10], FULL: E[E.k_prime == N_ALL]}
     T = []
     for view, sel in VIEWS.items():
         for meas in MEASURES:
@@ -166,7 +168,7 @@ def evaluate(generator="paper"):
         M = E.merge(O, on=["sample_id", "k", "k_prime", "method"], suffixes=("", "_other"))
         M = M[M.method.isin([CURRENT, PRIMARY])]
         print(f"\n{GEN} minus the other generator, the {M.sample_id.nunique()} samples they share (paired Wilcoxon over the samples)")
-        for view, sel in (("k' = k", M[M.k_prime == M.k]), ("k' = k + 10", M[M.k_prime == M.k + 10]), ("k' = 86", M[M.k_prime == N_ALL])):
+        for view, sel in (("k' = k", M[M.k_prime == M.k]), ("k' = k + 10", M[M.k_prime == M.k + 10]), (FULL, M[M.k_prime == N_ALL])):
             for m, g in sel.groupby("method"):
                 for meas in ("spearman", "regret20"):
                     d = g[meas] - g[f"{meas}_other"]
@@ -179,7 +181,7 @@ def evaluate(generator="paper"):
         return int((t.sig == kind).sum()), int(t.k.nunique())
     print("\nDecision rule: re-predicted (generated features) against scores kept")
     ok = True
-    for view in ("k' = k + 10", "k' = 86"):
+    for view in ("k' = k + 10", FULL):
         b, n = count(view, "spearman", "primary better")
         w, _ = count(view, "regret20", "primary worse")
         print(f"  {view}: Spearman significantly better at {b} of {n} k; regret of the top 20% significantly worse at {w} k")

@@ -26,7 +26,6 @@ from scipy import stats
 
 from stresstest import experiments as ex
 
-K = (5, 10, 15, 20, 25, 30, 35, 40)
 
 
 def measures(v, t):

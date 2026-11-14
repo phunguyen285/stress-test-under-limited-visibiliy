@@ -28,7 +28,7 @@ macro,text,value,description
 \dataMaterialsSupplied,"1,585",1585,Materials with a supplier (excluding bare boards)
 \dataSlots,"4,539",4539,Product-material slots (including bare boards)
 \dataSlotsSupplied,"4,453",4453,Product-material slots with a supplier
-\dataSuppliers,139,139,"Suppliers (active suppliers, after notebook 2's name rules)"
+\dataSuppliers,139,139,"Suppliers (active suppliers, after notebook 02's name rules)"
 \dataBomSpellings,217,217,Manufacturer spellings in the BOMs
 \dataSuppliersByRules,139,139,"Suppliers after the name rules, before the Mouser check"
 \dataHSCodedPartsPct,99.4,0.9936830938373999,Share of placed parts with an HS heading (%)

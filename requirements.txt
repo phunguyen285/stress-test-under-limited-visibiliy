@@ -1,4 +1,4 @@
-# Notebooks, run in this order: 1, 2, 3.0, 3.1, 4, 5, 5.1, 6.0, 6, 6.1 (see README.md)
+# Notebooks: notebooks/01..16, run in this order (README.md)
 # Python >= 3.9. Tested with Python 3.13 and the versions in brackets.
 # Also needed outside pip: git (notebook 1 clones the Antmicro repositories).
 
@@ -14,3 +14,7 @@ jinja2>=3.1          #           tables shown without index in notebook 3 (panda
 python-dotenv>=1.0    #           reads the Mouser keys from .env (notebook 2)
 ipykernel>=6.25      # [7.4.0]   runs the notebooks (IPython.display)
 jupyterlab>=4.0      #           opens the notebooks; skip if you use VS Code
+pyyaml>=6.0          #           configs/<network>.yaml
+pytest>=8.0          #           tests/test_fast.py
+nbclient>=0.10       #           tests/run_notebook.py and vm_run.sh run the notebooks headless
+nbformat>=5.10

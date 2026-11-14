@@ -1,6 +1,16 @@
 # Reorganisation plan: one code base, reproducible notebooks, verifiable results
 
-Status: plan, not started. Nothing is moved before step 0 (the reference) is frozen.
+Status (implemented, pending the VM check of phase 4):
+- Done: phase 0 (reference + fast tests, 5 pass), phase 1 (package, configs, results/<network>), phase 2 (replay and
+  trace of the procedure, checks, storage), phase 3 (16 notebooks in run order), vm_run.sh.
+- Notebook list as implemented (16, one per former notebook, plus 12 update and 14 demand): see README.md.
+- Deviation: the data steps (notebooks 01-02) keep their code in the notebooks (with config switches for licence
+  files, LCSC numbers and merged products) instead of a stresstest/data package.
+- Machine dependence found: simulation runs reproduce on any machine; everything fitted with gradient-boosted trees
+  reproduces exactly only on the VM type that produced it, so those checks run on the VM.
+- Pending: phase 4 (`bash vm_run.sh antmicro 03 16` on the VM), phase 5 deletions (old exploratory scripts and
+  pilots: checks/, report/, second_network/, vm_night*.sh, PROJECT_SUMMARY.md, VERIFICATION.md), phase 6 (Electronic
+  Cats).
 
 ## 1. Goals
 
