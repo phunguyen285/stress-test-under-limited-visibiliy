@@ -21,6 +21,9 @@ DROPPED = ("report/repredict/supplier_first/", "report/vm_logs/", "report/bias/"
 def new_path(old):
     if old.startswith(DROPPED):
         return None
+    if old.startswith("report/experiment/") and ("_check." in old or old.endswith("check_run_checks.csv")) \
+            and not old.endswith("runs_sample_check.csv"):
+        return None                               # outputs of the one-sample check run before the main run: not results
     for a, b in RENAMES:
         if old.startswith(a):
             return b + old[len(a):]
