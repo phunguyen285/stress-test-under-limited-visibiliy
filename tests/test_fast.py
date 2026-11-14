@@ -49,6 +49,25 @@ def _normal(text):
     return t
 
 
+def _same_values(a, b, name, rtol=1e-9):
+    """Two CSV files with the same table up to floating-point noise (other machine or library build)."""
+    import io
+    if not name.endswith((".csv", ".csv.gz")):
+        return False
+    A, B = (pd.read_csv(io.BytesIO(x), dtype=str, keep_default_na=False) for x in (a, b))
+    if A.shape != B.shape or list(A.columns) != list(B.columns):
+        return False
+    for c in A.columns:
+        if (A[c] == B[c]).all():
+            continue
+        x, y = pd.to_numeric(A[c], errors="coerce"), pd.to_numeric(B[c], errors="coerce")
+        if x.isna().ne(y.isna()).any() or (A[c][x.isna()] != B[c][y.isna()]).any():
+            return False
+        if not np.allclose(x.dropna(), y.dropna(), rtol=rtol, atol=1e-12):
+            return False
+    return True
+
+
 def test_every_reference_file_unchanged(cfg):
     """Every result file of the reference is at its new place with identical content (or was dropped on purpose)."""
     bad = []
@@ -66,7 +85,7 @@ def test_every_reference_file_unchanged(cfg):
             old_text = subprocess.run(["git", "show", f"{REF['commit']}:{old}"], cwd=ROOT, capture_output=True).stdout
             if old.endswith(".gz"):
                 old_text = gzip.decompress(old_text)
-            if _normal(_text(p)) != _normal(old_text):
+            if _normal(_text(p)) != _normal(old_text) and not _same_values(_text(p), old_text, new):
                 bad.append(f"changed {new} (was {old})")
     assert not bad, "\n".join(bad[:30])
 
