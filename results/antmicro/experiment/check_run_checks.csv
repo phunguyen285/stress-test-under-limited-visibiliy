@@ -1,11 +1,11 @@
 check,result,detail
-the network belongs to the sample,PASS,k25_s10_r03 in k25_s10
-"the seed is the one derived from (network, q)",PASS,507177889
-"the level-1 scenario is the one derived from (network, q)",PASS,T53_D07
-start week and duration as in the scenario id,PASS,"t0 = 53, duration 7"
+the network belongs to the sample,PASS,k05_s36_obs in k05_s36
+"the seed is the one derived from (network, q)",PASS,2251707245
+"the level-1 scenario is the one derived from (network, q)",PASS,T53_D11
+start week and duration as in the scenario id,PASS,"t0 = 53, duration 11"
 simulated with the current model,PASS,backup capacity shared
 the supplier is in the network,PASS,
-"same lost sales, undisrupted and disrupted",PASS,4150 / 4150 (stored 4150 / 4150)
-same impact,PASS,y = 0 (stored 0)
+"same lost sales, undisrupted and disrupted",PASS,547 / 562 (stored 547 / 562)
+same impact,PASS,y = 15 (stored 15)
 the disrupted supplier ships nothing during the outage,PASS,0 units
 20 random runs simulated again: the same impact,PASS,20 of 20
