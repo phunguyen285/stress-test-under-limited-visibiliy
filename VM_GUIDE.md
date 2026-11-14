@@ -1,5 +1,8 @@
 # Running the notebooks on the Google Cloud VM
 
+The complete instructions (one run, several runs overnight, reading the results, validation and verification) are in
+`README.md`, sections "Running on the VM" and "Validation and verification". This file keeps the step-specific notes.
+
 One script runs any range of notebooks for one network: `vm_run.sh`. It pulls the network's runs from the bucket
 (only files not on disk), runs the notebooks in order, writes each executed notebook to
 `results/<network>/notebooks/`, pushes the results to git and the new runs to the bucket after every notebook, stops
