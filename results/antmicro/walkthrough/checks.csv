@@ -26,17 +26,27 @@ disrupted: no supplier ships more than its capacity in any week,PASS,
 orders go to the backups only from t0 + 2 to the end of the outage,PASS,backup orders in weeks 55-64
 Murata ships nothing during the outage,PASS,
 impact y = LS disrupted - LS undisrupted,PASS,4287 - 2126 = 2161
+replay: acceptance of every item equals the stored items,PASS,2009 items
+replay: predictions and intervals equal the stored items,PASS,largest difference 0.00e+00
+replay: procedure scores equal the stored scores,PASS,largest relative difference 0.00e+00
+replay: no block simulated in the replay,PASS,3014 blocks from the runs file
+same scores as the main run (this machine ran notebook 09),PASS,
 w_rel = load / mean load of the active suppliers,PASS,16.977
 r_switch = share of its load with a backup,PASS,0.012
 its percentile = rank among the network's suppliers / their number,PASS,0.990
 each item's group = the frozen k-means' prediction,PASS,
 training uses at most 50% of the budget,PASS,1507 of 3014
 the frozen models reproduce the recorded predictions,PASS,
-novelty of one item = mean of its 5 smallest distances to the training items,PASS,"item 0: [0.071, 0.08, 0.091, 0.091, 0.105] -> 0.088"
-accepted = never simulated & width <= tau & novelty <= kappa of its group,PASS,1558 of 2009 items
-q+ per group recomputed = the procedure's,PASS,[0.703 0.318 0.      inf 0.008 0.   ]
+novelty of one item = mean of its 5 smallest distances to the training items,PASS,"item 0: [0.034, 0.071, 0.082, 0.091, 0.095] -> 0.075"
+accepted = never simulated & width <= tau & novelty <= kappa of its group,PASS,1577 of 2009 items
+q+ per group recomputed = the procedure's,PASS,[0.    0.448 0.368   inf 0.    1.245]
 every supplier's score = mean over its trusted items,PASS,
-audit coverage recomputed,PASS,0.95 of 37 audited items inside their calibrated interval (target 0.90)
+audit coverage recomputed,PASS,0.92 of 37 audited items inside their calibrated interval (target 0.90)
 blocks of all phases = total used <= budget,PASS,3014 of 3014 blocks
 "runs = 9 x blocks, every block complete",PASS,"27,126 runs"
-prediction of one new supplier = exp(mean model) - 1,PASS,AMD: 11.5
+prediction of one new supplier = exp(mean model) - 1,PASS,AMD: 16.0
+D1 benchmark score = mean of its runs,PASS,"270 runs, mean 1276.256, reported 1276.256"
+D1 every scenario 30 times,PASS,
+"D2 ground-truth impact = mean of its replications, every scenario",PASS,Bourns: 4929.4 over 9 scenarios x 100 replications; largest difference 0.00e+00
+D3 procedure score = mean of the trusted item scores,PASS,1037.153 (reported 1037.153)
+D4 updated score = mean of the frozen surrogate's predictions at k + 10,PASS,"1039.405 (reported 1039.405), 20 generated networks"
