@@ -28,6 +28,9 @@ class Config:
     samples_per_k: int = 50
     trace: list = field(default_factory=list)
     inspect: dict = field(default_factory=dict)        # notebook 16: the sample and the run it opens by default
+    network_dir: str = ""                              # read the network from here instead of results/<network>/network
+    overrides: dict = field(default_factory=dict)      # settings of stresstest.experiments changed for this config only
+                                                       # (the smoke test: tiny sizes); empty for the real networks
 
     # folders of results (git) and runs (bucket), one per step
     def out(self, step):
@@ -39,7 +42,7 @@ class Config:
     @property
     def data(self):
         """The network itself (notebooks 01-02): slots, qualified, products, ..."""
-        return self.out("network")
+        return self.network_dir or self.out("network")
 
 
 def setup(network, chdir=True):
@@ -68,6 +71,15 @@ def setup(network, chdir=True):
     ex.STOP_K = tuple(cfg.k)
     ex.STOP_SAMPLES = cfg.samples_per_k
     ex.GT_TRACE = tuple(tuple(t) for t in cfg.trace)
+    for name, value in cfg.overrides.items():          # smoke test only
+        if not hasattr(ex, name):
+            raise KeyError(f"configs/{network}.yaml overrides unknown setting {name}")
+        setattr(ex, name, tuple(value) if isinstance(value, list) else value)
+    if cfg.overrides:
+        import pandas as pd
+        ex.SCENARIOS_L1 = pd.DataFrame([dict(scenario_l1=ex.scenario_l1(t0, td), t0=t0, duration=td)
+                                        for t0 in ex.GT_STARTS for td in ex.GT_DURATIONS])
+        ex.EXP_SCENARIOS = tuple(ex.scenario_l1(53, td) for td in ex.GT_DURATIONS)
     for d in (cfg.results, cfg.runs, ex.STAGE1_OUT, ex.GT_OUT, ex.EXP_OUT, ex.REP_OUT, ex.VAR_OUT, ex.DEM_OUT):
         os.makedirs(d, exist_ok=True)
     return cfg

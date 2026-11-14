@@ -19,9 +19,13 @@ NEEDS = {   # notebook: [(file relative to cfg.results, notebook that writes it)
 }
 
 
+def _path(cfg, f):
+    return f"{cfg.data}/{f[len('network/'):]}" if f.startswith("network/") else f"{cfg.results}/{f}"
+
+
 def require(cfg, notebook):
-    missing = [(f, nb) for f, nb in NEEDS.get(notebook, []) if not os.path.exists(f"{cfg.results}/{f}")]
+    missing = [(f, nb) for f, nb in NEEDS.get(notebook, []) if not os.path.exists(_path(cfg, f))]
     if missing:
-        raise RuntimeError("run these notebooks first: " + "; ".join(f"notebook {nb} (writes {cfg.results}/{f})"
+        raise RuntimeError("run these notebooks first: " + "; ".join(f"notebook {nb} (writes {_path(cfg, f)})"
                                                                      for f, nb in missing))
     print(f"notebook {notebook} ({cfg.network}): every input present")

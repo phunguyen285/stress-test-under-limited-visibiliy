@@ -1,0 +1,25 @@
+# Smoke test: the Antmicro network with tiny sizes, so that every notebook runs end to end in minutes on any machine
+# (tests/smoke.sh). Its results and runs stay in runs/smoke/ (not in git). The numbers mean nothing; the code paths,
+# file formats, the order of the notebooks and every check section are those of the real runs.
+network: smoke
+org: antmicro
+network_dir: results/antmicro/network
+results: runs/smoke/results
+runs: runs/smoke/runs
+bucket: ""
+licence_rule: repository
+lcsc: false
+merge_products: {}
+k: [5, 10, 15]                 # three k, so that the view k' = k + 10 exists
+samples_per_k: 2
+trace: [[Murata, T53_D08]]
+inspect: {sample: k05_s00, runs_file: runs_sample.csv, supplier: null, q: null}
+overrides:
+  GT_STARTS: [53, 58]           # 58: the robustness variant "start week 58"
+  GT_REPS: 4
+  GT_DETAIL_REPS: 1
+  EXP_PER_SCENARIO: 2
+  GEN_R: 3
+  DEV_DRAWS: [2]
+  VAR_DRAWS: [0]
+  TAU_GRID: [2.0, 4.0]

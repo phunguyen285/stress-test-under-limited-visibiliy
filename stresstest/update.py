@@ -75,7 +75,7 @@ def run(generator="paper", draws=None, k=None, collect_only=False):
     if not collect_only:
         slots, links = ng.load_data(ex.DATA_DIR)
         S = pd.read_csv(f"{ex.STAGE1_OUT}/samples.csv")
-        draws = parse_draws(draws or ("0-49" if generator == "paper" else "0-9")) if isinstance(draws, (str, type(None))) else draws
+        draws = parse_draws(draws or (f"0-{ex.STOP_SAMPLES - 1}" if generator == "paper" else "0-9")) if isinstance(draws, (str, type(None))) else draws
         sel = S[S.j.isin(list(draws))]
         if k:
             sel = sel[sel.k.isin(list(k))]

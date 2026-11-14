@@ -657,8 +657,11 @@ def _benchmark_runs(sid, nid, net, names, scenarios, per_scenario):
     return rows
 
 
-def procedure_budget(n_items, per_scenario=EXP_PER_SCENARIO, share=EXP_BUDGET_SHARE):
-    """Budget of the procedure in blocks (S runs each): share of simulating every item per_scenario blocks."""
+def procedure_budget(n_items, per_scenario=None, share=None):
+    """Budget of the procedure in blocks (S runs each): share of simulating every item per_scenario blocks (defaults:
+    EXP_PER_SCENARIO and EXP_BUDGET_SHARE, read when called)."""
+    per_scenario = EXP_PER_SCENARIO if per_scenario is None else per_scenario
+    share = EXP_BUDGET_SHARE if share is None else share
     return int(math.ceil(share * n_items * per_scenario))
 
 

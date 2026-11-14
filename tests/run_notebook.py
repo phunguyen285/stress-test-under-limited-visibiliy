@@ -30,6 +30,16 @@ def run(path, settings=(), inplace=False, timeout=None, out=None):
     return nb
 
 
+def failed_checks(nb):
+    """Every printed check line that failed ('FAIL  <check>') in the executed notebook."""
+    out = []
+    for c in nb.cells:
+        for o in c.get("outputs", []):
+            text = o.get("text", "") if o.get("output_type") == "stream" else ""
+            out += [l for l in text.splitlines() if l.startswith("FAIL")]
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("notebook")
@@ -37,4 +47,9 @@ if __name__ == "__main__":
     ap.add_argument("--inplace", action="store_true")
     ap.add_argument("--out", default=None, help="write the executed notebook here")
     a = ap.parse_args()
-    run(a.notebook, a.set, a.inplace, out=a.out)
+    nb = run(a.notebook, a.set, a.inplace, out=a.out)
+    bad = failed_checks(nb)
+    print(f"checks: {sum(l.startswith('PASS') for c in nb.cells for o in c.get('outputs', []) if o.get('output_type') == 'stream' for l in o.get('text', '').splitlines())} passed, {len(bad)} failed")
+    for l in bad:
+        print("  " + l)
+    sys.exit(2 if bad else 0)

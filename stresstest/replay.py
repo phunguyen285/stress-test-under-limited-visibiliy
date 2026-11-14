@@ -15,7 +15,7 @@ import pandas as pd
 from stresstest import experiments as ex
 from stresstest import surrogate as sg
 
-TRACE = ("rounds", "calibration", "audit")
+TRACE = ("rounds", "calibration", "audit", "replay_checks")
 
 
 def trace_paths(sid):
@@ -61,6 +61,8 @@ def replay_sample(sid, slots, links, samples, save=False, allow_simulation=False
     if save:
         for key, df in (("rounds", res["rounds_log"]), ("calibration", res["calibration"]), ("audit", res["audit"])):
             ex._write_gz(pd.DataFrame(df).assign(sample_id=sid), trace_paths(sid)[key])
+        ex._write_gz(pd.DataFrame(checks, columns=["check", "result", "detail"]).assign(sample_id=sid),
+                     trace_paths(sid)["replay_checks"])
     return dict(res=res, items=tab, X=X, mnets=mnets, gen_ng=gen_ng, obs_ng=obs_ng, observed=observed, cfg=cfg,
                 oracle=oracle, checks=pd.DataFrame(checks, columns=["check", "result", "detail"]).assign(sample_id=sid))
 
