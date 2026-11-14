@@ -120,3 +120,6 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 
 1. Level-1 scenarios of the experiment: all 90 (mapped to replications) or a subset (after step 3).
 2. Ground truth for newly visible suppliers (step 4 of the design): their impact in the full network (to confirm).
+
+## Author decisions (do not revisit)
+- Do NOT propose the Willems (2008) MSOM data set, for any purpose (second network, benchmark or otherwise).
