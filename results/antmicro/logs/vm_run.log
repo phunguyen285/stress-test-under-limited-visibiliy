@@ -1,0 +1,15 @@
+=== 2026-11-14 18:24 UTC set-up: antmicro, notebooks 03 to 16, bucket gs://stress-test-phu-data/data/generated
+.....                                                                    [100%]
+5 passed in 39.26s
+=== 2026-11-14 18:25 UTC runs of the former layout on disk (data/generated) moved to runs/antmicro
+=== 2026-11-14 18:25 UTC runs from the bucket (only files not on disk)
+=== 2026-11-14 18:25 UTC notebook 03: notebooks/03_network_report.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/03_network_report.ipynb: ran in 0.2 min
+checks: 0 passed, 0 failed
+At file://runs/antmicro/**, worker process 2759 thread 132837370783552 listed 7427...
+At gs://stress-test-phu-data/data/generated/**, worker process 2759 thread 132837370783552 listed 7427...
+  
+
