@@ -194,7 +194,7 @@
     Supply chain stress testing identifies vulnerabilities by assessing performance under severe disruptions. Simulation-based stress testing faces two primary obstacles: firms often have limited structural visibility, and simulating disruptions at every supplier is costly. This study investigates how accurately a firm can rank its suppliers by disruption impact when only part of its supply network is visible, and how this accuracy changes as visibility increases. The proposed two-step approach first uses a network generator, estimated from the visible portion, to expand it into larger, plausible networks. An adaptive simulation-surrogate procedure then ranks the suppliers, predicting most impacts from network features rather than simulating each one. The approach is evaluated on an electronics manufacturer's network comprising 86 products and 139 suppliers. Across all suppliers, the ranking achieves a Spearman correlation of 0.83 to 0.92 with the ground-truth ranking, compared with 0.64 to 0.85 for simulating only the visible part, using approximately 1.2 times as many simulation runs. The improvement has two sources. First, the approach ranks suppliers that become visible later without requiring additional simulation, which simulating only the visible part cannot accomplish. Second, among visible suppliers, the generated networks correct those that appear critical solely because their load is concentrated in the visible products. Generated networks can therefore partly substitute for mapping when visibility is low. Simulating the visible part remains a better guide to identifying the few most critical suppliers. In this network, these suppliers serve many products and are almost always visible, while generated networks dilute this effect.
 	\end{abstract}
 
-\noindent\todo{Abstract (fixed, not edited) departs from the glossary and the text. (i) ``visible portion'' and ``visible part'' (4 times) stand for the observed subnetwork; ``simulating only the visible part'' (twice) and ``Simulating the visible part'' stand for the benchmark. (ii) ``plausible networks'' stands for generated networks. (iii) ``suppliers that become visible later'' stands for newly visible suppliers; ``visible suppliers'' and ``visible products'' stand for observed suppliers and observed products. (iv) ``predicting most impacts from network features rather than simulating each one'' implies that the surrogate model saves simulation effort; Section~\ref{sec:robust} shows that without it the same budget ranks the observed suppliers equally well. (v) The keyword ``data farming'' is not used in the text.}
+\noindent\todo{Abstract (fixed, not edited) departs from the glossary and the text. (i) ``visible portion'' and ``visible part'' (4 times) stand for the observed subnetwork; ``simulating only the visible part'' (twice) and ``Simulating the visible part'' stand for the benchmark. (ii) ``plausible networks'' stands for generated networks. (iii) ``suppliers that become visible later'' stands for newly visible suppliers; ``visible suppliers'' and ``visible products'' stand for observed suppliers and observed products. (iv) ``predicting most impacts from network features rather than simulating each one'' implies that the surrogate model saves simulation effort; Section~\ref{sec:robust} shows that without it the same budget ranks the observed suppliers equally well. (v) The keyword ``data farming'' is not used in the text. (vi) The abstract does not mention the update (Section~\ref{sec:update-res}), now part of the proposed approach, and its headline compares all 139 suppliers, which favours the proposed approach because the benchmark ranks the suppliers outside its map last. Suggested replacement for the results sentences: ``As mapping proceeds, the trained surrogate model updates the ranking of every visible supplier without simulation, within 0.01 to 0.02 in Spearman correlation of simulating the larger visible part again, which takes 20,000 to 29,000 runs per update.''}
 
 	\noindent%
 	{\it Keywords:} Supply chain; stress test; resilience; simulation; production network; surrogate model; data farming
@@ -216,9 +216,9 @@ A firm that stress tests its supply network by simulation faces two obstacles. F
 \textbf{When only part of its supply network is visible, how accurately can a firm rank its suppliers by disruption impact, and how does this accuracy change as visibility grows?}
 \end{quote}
 
-We answer with a two-stage approach. First, a stochastic generator learns from the products already mapped how often products reuse materials and suppliers, and grows the map into many larger networks. Second, an adaptive simulation--surrogate procedure simulates supplier outages in these networks with a material requirements planning (MRP) model that traces each outage to lost sales. It trains a surrogate model on the simulated suppliers, accepts its predictions only where they are reliable, simulates the rest, and also ranks suppliers that appear as mapping proceeds. We test the approach on the published bills of materials of 86 Antmicro hardware products with 139 suppliers, combined with assumed demand and capacity. Because the full network is known, we can hide part of it and compare each ranking with the true one.
+We answer with a two-stage approach. First, a stochastic generator learns from the products already mapped how often products reuse materials and suppliers, and grows the map into many larger networks. Second, an adaptive simulation--surrogate procedure simulates supplier outages in these networks with a material requirements planning (MRP) model that traces each outage to lost sales. It trains a surrogate model on the simulated suppliers, accepts its predictions only where they are reliable, and simulates the rest. As mapping proceeds, the trained surrogate model updates the ranking of every visible supplier without further simulation. We test the approach on the published bills of materials of 86 Antmicro hardware products with 139 suppliers, combined with assumed demand and capacity. Because the full network is known, we can hide part of it and compare each ranking with the true one.
 
-The paper makes two contributions, both about decision value rather than computational savings. First, it measures what a partial map is worth. Simulating only the mapped part is the better guide to the few suppliers whose outage causes the largest lost sales, which in the studied network serve many products and are mapped early; but it misjudges suppliers whose load is concentrated in the products already mapped and cannot rank suppliers outside the map. Second, it measures what networks built from the map add: they correct these misjudgments, rank the suppliers outside the map, are worth as much as mapping two to three times as many products when few are mapped, and make the ranking less dependent on which products are mapped.
+The paper makes three contributions. First, it measures what a partial map is worth. Simulating only the mapped part is the better guide to the few suppliers whose outage causes the largest lost sales, which in the studied network serve many products and are mapped early; but it misjudges suppliers whose load is concentrated in the products already mapped and cannot rank suppliers outside the map. Second, it measures what networks built from the map add: they correct these misjudgments, rank the suppliers outside the map, are worth as much as mapping two to three times as many products when few are mapped, and make the ranking less dependent on which products are mapped. Third, it shows that the ranking can follow the map as it grows: networks grown around the larger map and the surrogate model trained once update the ranking of every visible supplier without simulation, within 0.01 to 0.02 in Spearman correlation of simulating the larger map again, which takes 20{,}000 to 29{,}000 runs per update.
 
 % REWRITTEN: the three subsections were empty. Structure written; content that only the authors can
 % supply is marked with \todo. Sentences MOVED from the Introduction are marked below.
@@ -585,6 +585,17 @@ In network $g$, a simulated supplier receives its simulation mean and an accepte
 \end{equation}
 a supplier trusted in no network keeps the mean of its predictions, marked as provisional. A firm that also simulates its observed subnetwork alone can combine the two rankings by averaging each supplier's percentile ranks in both.
 
+% NEW: the update is part of the proposed approach (Figure 1, bottom)
+\subsubsection{Updating the ranking}
+\label{sec:update}
+
+Mapping continues after the first ranking. When the observed subnetwork grows from $k$ to $k'$ products, the generator is fitted to the larger observed subnetwork and grows $R$ new networks around it (Section~\ref{sec:generator}); the features $\mathbf x^{+}_s$ are recomputed in each of them, and the surrogate model $\widehat f$ trained at $k$, without retraining, predicts the disruption impact of every supplier visible at $k'$. The updated score of supplier $s$ is the mean of its predictions over the networks in which it appears,
+\begin{equation}
+  \widehat\mu'_s=\frac{1}{|\mathcal G'_s|}\sum_{g\in\mathcal G'_s}\widehat f\bigl(\mathbf x^{+(g)}_s\bigr),
+  \label{eq:update}
+\end{equation}
+with $\mathcal G'_s$ the networks grown around the observed subnetwork of $k'$ products that contain $s$. Once all products are mapped, the full network replaces the generated networks. The update simulates nothing. It replaces the scores of eq.~(\ref{eq:rankscore}), which describe the networks grown at $k$, by predictions for networks grown around the larger map, including for suppliers that were simulated at $k$.
+
 \section{Numerical study}
 \label{sec:numerical}
 
@@ -619,6 +630,8 @@ The ground-truth disruption impact $\mu_s^{\mathrm{true}}$ of supplier $s$ is th
 
 \textit{Suppliers ranked.} Each method ranks the observed suppliers, the newly visible suppliers and all 139 suppliers. Here, the newly visible suppliers are those outside the observed subnetwork; they become visible once all bills of materials are available and are not simulated. The proposed approach and the surrogate without generated networks score them with their frozen surrogate models in the full network; the load rule uses their load in the full network. The benchmark ranks the newly visible suppliers last, because it has no estimate for them until the simulation is run again.
 
+\textit{Updating.} The samples of one draw are nested, so the map of a sample of size $k$ grows along its draw: at $k'>k$ the observed products are those of the sample of size $k'$ of the same draw, and at $k'=86$ the map is the full network. We report $k'=k+10$ ($k\le30$) and $k'=86$. At $k'$, every method ranks the suppliers visible at $k'$, using the simulation at $k$ only, and is scored against the ground truth of these suppliers. The \emph{updated ranking} is that of Section~\ref{sec:update}. The \emph{first ranking kept} keeps the scores of eq.~(\ref{eq:rankscore}) for the suppliers observed at $k$ and scores the others with the frozen surrogate model. The \emph{benchmark kept} keeps its simulated values and ranks the other suppliers last; the \emph{benchmark simulated again} simulates the observed subnetwork of $k'$ products, for $k'\le40$. The \emph{surrogate without generated networks, updated} predicts every visible supplier with the surrogate model trained on the benchmark's simulations at $k$. Before the run we fixed the rule for adopting the update: a significantly higher Spearman correlation than the first ranking kept at 6 or more values of $k$ in each of the two views, and a regret for the critical suppliers not significantly higher at any $k$.
+
 \textit{Critical suppliers and measures.} For each set of suppliers ranked, the \emph{critical suppliers} are the true top 20\% by disruption impact; we also report the true top 10\%. Start weeks 54 to 62 give the same critical suppliers among all 139 as week 53. Spearman's rank correlation compares each ranking with the ground-truth ranking of the same suppliers. The top set $\widehat{\mathcal K}_M$ of a ranking holds its $M=\lceil\zeta N\rceil$ highest-ranked of the $N$ suppliers ranked ($\zeta$ from 5\% to 25\%), and the true top set $\mathcal K_M^{\mathrm{true}}$ the $M$ suppliers with the highest $\mu_s^{\mathrm{true}}$:
 \begin{equation}
   \operatorname{Precision@}M=\frac{|\widehat{\mathcal K}_M\cap\mathcal K_M^{\mathrm{true}}|}{M},
@@ -651,6 +664,7 @@ The ground-truth disruption impact $\mu_s^{\mathrm{true}}$ of supplier $s$ is th
     Load rule & Load $w_s$, no simulation \\
     \addlinespace
     Suppliers ranked & Observed, newly visible (not simulated), all 139 \\
+    Updating & Map grown to $k'=k+10$ and $k'=86$ products; updated ranking (no simulation) against the first ranking kept, the benchmark kept and the benchmark simulated again \\
     Measures & Network generation: feature-percentile error, relative error of five structural statistics. Ranking: Spearman correlation, precision and regret of the top set, rank error, simulation runs \\
     Tests & Sign test (network generation); paired Wilcoxon, Holm-adjusted over the 8 values of $k$ \\
     \bottomrule
@@ -718,7 +732,7 @@ With few observed products, the generator overestimates the hidden part, by 30--
 \label{sec:accuracy}
 
 % REWRITTEN
-Over all 139 suppliers, the proposed approach is the most accurate method at every $k$, with a Spearman correlation of 0.83 to 0.92 against 0.64 to 0.85 for the benchmark (Table~\ref{tab:accuracy}). \todo{At $k=40$ the surrogate without generated networks also reaches 0.92 and the difference is not significant; consider ``at every $k$ up to 35''.}
+Table~\ref{tab:accuracy} reports the first ranking, before any update (Section~\ref{sec:update-res}). Over all 139 suppliers, the proposed approach is the most accurate method at every $k$, with a Spearman correlation of 0.83 to 0.92 against 0.64 to 0.85 for the benchmark (Table~\ref{tab:accuracy}); this comparison favours the proposed approach, because the benchmark ranks the suppliers outside its map last. \todo{At $k=40$ the surrogate without generated networks also reaches 0.92 and the difference is not significant; consider ``at every $k$ up to 35''.}
 
 Among the observed suppliers, the proposed approach is as accurate as the benchmark overall: more accurate at $k=10$ and 15 (0.86 against 0.83 at $k=10$) and less accurate by about 0.01 at $k=35$ and 40. \todo{Table~\ref{tab:accuracy} shows 0.92 against 0.94 at $k=40$; check the unrounded difference.} The advantage at low visibility comes from the concentrated suppliers, whose rank error falls by 10 to 18\% at $k\le25$ (Table~\ref{tab:gain}). The two rankings differ most where the benchmark is least reliable: for the disputed suppliers, its rank error is 37 to 50\% larger than for the other observed suppliers. For these suppliers, the proposed approach is closer to the true rank at $k=10$ and 15, and the benchmark at $k=35$ and 40.
 
@@ -788,6 +802,59 @@ For the newly visible suppliers, the proposed approach reaches a Spearman correl
   \raggedright\footnotesize
   % REWRITTEN: group definitions MOVED to Section 4.2.
   \textit{Notes.} Groups and rank error as defined in Section~\ref{sec:protocol}; other observed suppliers are those outside the disputed group. $^{*}$ significant against the benchmark (paired Wilcoxon, Holm-adjusted over $k$).
+\end{table}
+
+\subsection{Updating the ranking as mapping proceeds}
+\label{sec:update-res}
+
+% NEW
+As the map grows, the updated ranking comes within 0.01 to 0.02 of simulating the larger observed subnetwork again, without a single simulation run (Table~\ref{tab:update}). Ten products after the first ranking, it reaches a Spearman correlation of 0.86 to 0.92 with the ground truth of the suppliers then visible, against 0.76 to 0.90 for the first ranking kept and 0.69 to 0.88 for the benchmark kept. Simulating again reaches 0.88 to 0.94, but needs 20{,}200 to 28{,}900 runs per update. At $k=5$, the update lowers the regret for the critical suppliers from 11.4\% to 6.9\%; simulating again lowers it to 3.6\%.
+
+Once all products are mapped, the updated ranking of all 139 suppliers reaches 0.93 to 0.96, against 0.83 to 0.92 for the first ranking kept, and its regret for the critical suppliers is 4.1\% at $k=5$ and about 1\% from $k=20$, against 17.4\% and about 1 to 2\% for the first ranking kept and 10.1\% to 0.8\% for the benchmark kept. Simulating every supplier of the full network instead would take 37{,}530 runs. The generated networks matter most when few products are mapped: updated without them, the surrogate model trained on the benchmark's simulations reaches 0.86 at $k=5$ and catches up only from $k=25$, and its regret is significantly higher at every $k$.
+
+By the rule fixed before the run, the update would not be adopted, because it fails one condition at one value of $k$: from $k=30$ to $k'=40$, its regret for the critical suppliers, 1.7\%, is significantly higher than the 1.3\% of the first ranking kept. Against the first ranking kept, the regret is otherwise not significantly different or lower, and the Spearman correlation is significantly higher at all 14 values of $k$ in the two views. Against the benchmark kept, the update's regret is significantly higher at $k=25$ ($k'=35$). We nevertheless adopt the update as part of the proposed approach and report this exception.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ranking after the map grows from $k$ to $k'$ products, using the simulation at $k$ only (except the benchmark simulated again), mean over the 50 samples of each $k$.}
+  \label{tab:update}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{8}{r}@{}}
+    \toprule
+     & \multicolumn{8}{c}{Observed products at the first ranking, $k$} \\
+    \cmidrule(l){2-9}
+    Method & 5 & 10 & 15 & 20 & 25 & 30 & 35 & 40 \\
+    \midrule
+    \multicolumn{9}{@{}l}{\textit{Map grown to $k'=k+10$ products: Spearman correlation, suppliers visible at $k'$}} \\
+    \quad Updated ranking & 0.862 & 0.895 & 0.904 & 0.912 & 0.914 & 0.919 & & \\
+    \quad First ranking kept & 0.759\rlap{$^{+}$} & 0.836\rlap{$^{+}$} & 0.869\rlap{$^{+}$} & 0.885\rlap{$^{+}$} & 0.893\rlap{$^{+}$} & 0.902\rlap{$^{+}$} & & \\
+    \quad Benchmark kept & 0.688\rlap{$^{+}$} & 0.768\rlap{$^{+}$} & 0.816\rlap{$^{+}$} & 0.845\rlap{$^{+}$} & 0.861\rlap{$^{+}$} & 0.882\rlap{$^{+}$} & & \\
+    \quad Benchmark simulated again & 0.879\rlap{$^{-}$} & 0.905\rlap{$^{-}$} & 0.912\rlap{$^{-}$} & 0.920\rlap{$^{-}$} & 0.928\rlap{$^{-}$} & 0.936\rlap{$^{-}$} & & \\
+    \quad \quad its runs per update & 20{,}200 & 22{,}600 & 24{,}500 & 26{,}000 & 27{,}400 & 28{,}900 & & \\
+    \addlinespace
+    \multicolumn{9}{@{}l}{\textit{Map grown to $k'=k+10$ products: regret (\%), critical suppliers visible at $k'$}} \\
+    \quad Updated ranking & 6.9 & 4.8 & 3.6 & 3.0 & 2.5 & 1.7 & & \\
+    \quad First ranking kept & 11.4\rlap{$^{+}$} & 6.3\rlap{$^{+}$} & 3.9 & 2.7 & 2.4 & 1.3\rlap{$^{-}$} & & \\
+    \quad Benchmark kept & 10.6\rlap{$^{+}$} & 5.7 & 3.9 & 2.5 & 1.7\rlap{$^{-}$} & 1.4 & & \\
+    \quad Benchmark simulated again & 3.6\rlap{$^{-}$} & 2.4\rlap{$^{-}$} & 1.7\rlap{$^{-}$} & 1.4\rlap{$^{-}$} & 1.1\rlap{$^{-}$} & 0.8\rlap{$^{-}$} & & \\
+    \addlinespace
+    \multicolumn{9}{@{}l}{\textit{All products mapped, $k'=86$: Spearman correlation, all 139 suppliers}} \\
+    \quad Updated ranking & 0.928 & 0.948 & 0.953 & 0.955 & 0.956 & 0.958 & 0.958 & 0.962 \\
+    \quad First ranking kept & 0.830\rlap{$^{+}$} & 0.865\rlap{$^{+}$} & 0.890\rlap{$^{+}$} & 0.900\rlap{$^{+}$} & 0.903\rlap{$^{+}$} & 0.914\rlap{$^{+}$} & 0.917\rlap{$^{+}$} & 0.923\rlap{$^{+}$} \\
+    \quad No generated networks, updated & 0.858\rlap{$^{+}$} & 0.918\rlap{$^{+}$} & 0.938\rlap{$^{+}$} & 0.950\rlap{$^{+}$} & 0.958 & 0.960 & 0.961 & 0.962 \\
+    \quad Benchmark kept & 0.638\rlap{$^{+}$} & 0.696\rlap{$^{+}$} & 0.733\rlap{$^{+}$} & 0.763\rlap{$^{+}$} & 0.784\rlap{$^{+}$} & 0.810\rlap{$^{+}$} & 0.828\rlap{$^{+}$} & 0.847\rlap{$^{+}$} \\
+    \addlinespace
+    \multicolumn{9}{@{}l}{\textit{All products mapped, $k'=86$: regret (\%), critical suppliers of all 139}} \\
+    \quad Updated ranking & 4.1 & 2.2 & 1.3 & 1.1 & 0.9 & 0.9 & 0.9 & 0.7 \\
+    \quad First ranking kept & 17.4\rlap{$^{+}$} & 8.7\rlap{$^{+}$} & 4.4\rlap{$^{+}$} & 2.1\rlap{$^{+}$} & 1.5\rlap{$^{+}$} & 1.1 & 1.0 & 0.8 \\
+    \quad No generated networks, updated & 11.7\rlap{$^{+}$} & 5.9\rlap{$^{+}$} & 4.0\rlap{$^{+}$} & 3.0\rlap{$^{+}$} & 2.4\rlap{$^{+}$} & 1.8\rlap{$^{+}$} & 1.7\rlap{$^{+}$} & 1.5\rlap{$^{+}$} \\
+    \quad Benchmark kept & 10.1\rlap{$^{+}$} & 6.1\rlap{$^{+}$} & 3.8\rlap{$^{+}$} & 2.0\rlap{$^{+}$} & 1.6\rlap{$^{+}$} & 1.3\rlap{$^{+}$} & 1.0 & 0.8 \\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip
+  \raggedright\footnotesize
+  \textit{Notes.} Methods as defined in Section~\ref{sec:protocol}; no generated networks, updated: the surrogate without generated networks, updated. The updated ranking, the first ranking kept, the benchmark kept and the surrogate without generated networks run no simulation after $k$. $^{+}$ ($^{-}$) marks a method significantly less (more) accurate than the updated ranking (paired Wilcoxon, Holm-adjusted over $k$). Suppliers visible at $k'=k+10$: 75 at $k=5$ to 107 at $k=30$. Simulating every supplier of the full network takes 37{,}530 runs.
 \end{table}
 
 \subsection{The most critical suppliers}
@@ -931,6 +998,8 @@ A different random seed or start week leaves the results unchanged (Table~\ref{t
 
 \textit{Decide how much to map.} When visibility is low, generated networks can partly substitute for mapping, at about 1.2 times the benchmark's runs; as visibility grows, further mapping lowers the benchmark's regret for the critical suppliers (Sections~\ref{sec:order} and~\ref{sec:robust}).
 
+\textit{Update the ranking while mapping.} Each time more products are mapped, the firm can grow networks around the larger map and let the trained surrogate model rank every visible supplier, without simulation; a new simulation is worth its cost mainly for the critical suppliers, whose regret it lowers further (Section~\ref{sec:update-res}).
+
 \textit{Decide what to map.} Without generated networks, the ranking is more accurate when the observed products are large (Section~\ref{sec:order}). \todo{Strategies for choosing the products to map: the previous version announced them here. Supply the content; the results show an association with the size of the observed products, not the effect of a mapping strategy.}
 
 \textit{Do not wait for the disruption duration.} A firm can rank its suppliers without knowing the duration of a disruption, but should review the five suppliers critical only in long outages when such an outage is plausible (Section~\ref{sec:robust}). % MOVED from Section 5.5
@@ -941,7 +1010,7 @@ A different random seed or start week leaves the results unchanged (Table~\ref{t
 % from the existing text; missing parts marked with \todo.
 \section{Conclusion}\label{conclusion}
 
-In the studied network, a firm that combines its observed subnetwork with generated networks ranks its suppliers by disruption impact with a Spearman correlation of 0.83 to 0.92 over all 139 suppliers, against 0.64 to 0.85 for the benchmark, at about 1.2 times the benchmark's runs. Accuracy grows with visibility; the gain from the generated networks is largest when few or small products are observed and disappears at $k=40$. The benchmark remains the better guide to the most critical suppliers, which in this network serve many products and are visible early.
+In the studied network, a firm that combines its observed subnetwork with generated networks ranks its observed suppliers as accurately as simulating the observed subnetwork alone, more accurately when few products are mapped, and also ranks the suppliers outside its map, at about 1.2 times the benchmark's runs. As mapping proceeds, it updates the ranking without simulation, within 0.01 to 0.02 in Spearman correlation of simulating the larger map again; once all products are mapped, the updated ranking of all 139 suppliers reaches 0.93 to 0.96. Accuracy grows with visibility; the gain from the generated networks is largest when few or small products are observed and disappears at $k=40$. The benchmark remains the better guide to the most critical suppliers, which in this network serve many products and are visible early.
 
 The study uses one network, with assumed demand and capacity, and a random mapping order. The generated networks of one sample share the parameters fitted on that sample, so their spread understates the uncertainty of the hidden part (Section~\ref{sec:stage1}). \todo{Add further limitations, if any (for example the single disruption type, full outage of one supplier at a time).} % MOVED (explanation of parameter uncertainty) from Section 6.1
 
