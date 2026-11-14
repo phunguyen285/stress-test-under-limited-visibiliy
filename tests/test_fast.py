@@ -85,7 +85,7 @@ def test_every_reference_file_unchanged(cfg):
             old_text = subprocess.run(["git", "show", f"{REF['commit']}:{old}"], cwd=ROOT, capture_output=True).stdout
             if old.endswith(".gz"):
                 old_text = gzip.decompress(old_text)
-            if _normal(_text(p)) != _normal(old_text) and not _same_values(_text(p), old_text, new):
+            if _normal(_text(p)) != _normal(old_text) and not _same_values(_normal(_text(p)).encode(), _normal(old_text).encode(), new):
                 bad.append(f"changed {new} (was {old})")
     assert not bad, "\n".join(bad[:30])
 
