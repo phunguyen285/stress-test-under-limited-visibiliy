@@ -711,5 +711,32 @@
    "lines": 31,
    "header": "week,oh_1,oh_2,oh_3,Y_A,Y_B,lost,ship_m1_active,ship_m2_active,ship_m3_active,ship_m2_backup"
   }
+ },
+ "rebaselined": {
+  "report/experiment/comparisons.csv.gz": {
+   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "path": "results/antmicro/experiment/comparisons.csv.gz",
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+  },
+  "report/experiment/tab_comparisons.csv": {
+   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "path": "results/antmicro/experiment/tab_comparisons.csv",
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+  },
+  "report/experiment/tab_comparisons_wins.csv": {
+   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "path": "results/antmicro/experiment/tab_comparisons_wins.csv",
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+  },
+  "report/paper/T1_rq1.csv": {
+   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "path": "results/antmicro/tables/T1_rq1.csv",
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+  },
+  "report/paper/T1_rq1_summary.csv": {
+   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "path": "results/antmicro/tables/T1_rq1_summary.csv",
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+  }
  }
 }

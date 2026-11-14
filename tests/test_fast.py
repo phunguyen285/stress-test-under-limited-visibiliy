@@ -82,7 +82,9 @@ def test_every_reference_file_unchanged(cfg):
             if new.endswith("manifest.csv") or os.path.basename(new).startswith(("checks", "run_checks", "check_run")):
                 continue                                   # manifests and check records are rewritten by every run
             import subprocess
-            old_text = subprocess.run(["git", "show", f"{REF['commit']}:{old}"], cwd=ROOT, capture_output=True).stdout
+            rb = REF.get("rebaselined", {}).get(old)          # re-baselined on purpose (reason in reference.json)
+            src = f"{rb['commit']}:{rb['path']}" if rb else f"{REF['commit']}:{old}"
+            old_text = subprocess.run(["git", "show", src], cwd=ROOT, capture_output=True).stdout
             if old.endswith(".gz"):
                 old_text = gzip.decompress(old_text)
             if _normal(_text(p)) != _normal(old_text) and not _same_values(_normal(_text(p)).encode(), _normal(old_text).encode(), new):
