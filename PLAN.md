@@ -123,3 +123,4 @@ Comparison with the ground truth joins on ids only (`scenario_l1`, `supplier`), 
 
 ## Author decisions (do not revisit)
 - Do NOT propose the Willems (2008) MSOM data set, for any purpose (second network, benchmark or otherwise).
+- Second network (Electronic Cats): run the experiment only for k <= 30 (author decision).

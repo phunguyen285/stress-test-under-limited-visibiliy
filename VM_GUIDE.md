@@ -269,3 +269,14 @@ In git (`report/demand/<tag>/`): truth, demand levels, scores, newly visible sup
 3. To use the data on any machine: `gcloud storage rsync --recursive gs://stress-test-phu-data/data/generated
    data/generated` (download about $0.12 per GB); an older version: `gcloud storage ls --all-versions
    gs://stress-test-phu-data/data/generated/...`.
+
+## 10. Second network (Electronic Cats), stage A: build the network
+
+Screening (done, `second_network/ec_screen.py`): 57 products in 37 repositories with an open hardware licence.
+Stage A looks up the LCSC part numbers, runs notebook 1 (cells 4-6) and notebook 2 unchanged with
+`DATA = second_network/data_ec`. It needs the Mouser key in `.env` on the VM:
+
+    echo 'MOUSER_API_KEY_HWR=<your key>' >> ~/stress-test-under-limited-visibiliy/.env
+    cd ~/stress-test-under-limited-visibiliy && git pull && tmux new -d -s eca "bash second_network/ec_vm_a.sh"
+
+Log: `second_network/ec_vm_a.log` (pushed at the end). Stage B (stage 1, ground truth, experiment) runs only k <= 30.
