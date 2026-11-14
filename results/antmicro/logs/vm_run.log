@@ -1771,3 +1771,49 @@ At file://runs/antmicro/**, worker process 105983 thread 136851276617536 listed 
 At gs://stress-test-phu-data/data/generated/**, worker process 105983 thread 136851276617536 listed 9027...
   
 
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+_____________________ test_every_reference_file_unchanged ______________________
+
+cfg = Config(network='antmicro', org='antmicro', results='results/antmicro', runs='runs/antmicro', bucket='gs://stress-test-...ample': 'k20_s00', 'runs_file': 'runs_sample_check.csv', 'supplier': 'Murata', 'q': 238}, network_dir='', overrides={})
+
+    def test_every_reference_file_unchanged(cfg):
+        """Every result file of the reference is at its new place with identical content (or was dropped on purpose)."""
+        bad = []
+        for old, ref in REF["files"].items():
+            new = new_path(old)
+            if new is None:
+                continue
+            p = os.path.join(ROOT, new)
+            if not os.path.exists(p):
+                bad.append(f"missing {new} (was {old})")
+            elif hashlib.sha256(_text(p)).hexdigest() != ref["sha256"]:
+                if new.endswith("manifest.csv") or os.path.basename(new).startswith(("checks", "run_checks", "check_run")):
+                    continue                                   # manifests and check records are rewritten by every run
+                import subprocess
+                old_text = subprocess.run(["git", "show", f"{REF['commit']}:{old}"], cwd=ROOT, capture_output=True).stdout
+                if old.endswith(".gz"):
+                    old_text = gzip.decompress(old_text)
+                if _normal(_text(p)) != _normal(old_text) and not _same_values(_normal(_text(p)).encode(), _normal(old_text).encode(), new):
+                    bad.append(f"changed {new} (was {old})")
+>       assert not bad, "\n".join(bad[:30])
+E       AssertionError: changed results/antmicro/experiment/comparisons.csv.gz (was report/experiment/comparisons.csv.gz)
+E         changed results/antmicro/experiment/tab_comparisons.csv (was report/experiment/tab_comparisons.csv)
+E         changed results/antmicro/experiment/tab_comparisons_wins.csv (was report/experiment/tab_comparisons_wins.csv)
+E         changed results/antmicro/tables/T1_rq1.csv (was report/paper/T1_rq1.csv)
+E         changed results/antmicro/tables/T1_rq1_summary.csv (was report/paper/T1_rq1_summary.csv)
+E         changed results/antmicro/tables/T2_combined.csv (was report/paper/T2_combined.csv)
+E         changed results/antmicro/tables/T4_variants.csv (was report/paper/T4_variants.csv)
+E       assert not ['changed results/antmicro/experiment/comparisons.csv.gz (was report/experiment/comparisons.csv.gz)', 'changed results.../paper/T1_rq1_summary.csv)', 'changed results/antmicro/tables/T2_combined.csv (was report/paper/T2_combined.csv)', ...]
+
+tests/test_fast.py:90: AssertionError
+=============================== warnings summary ===============================
+tests/test_fast.py: 12 warnings
+  /home/suresuite_support/stress-test-under-limited-visibiliy/stresstest/netgen.py:619: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+    t = {k: pd.read_csv(f"{prefix}.{k}.csv.gz", keep_default_na=False, na_values=[""], float_precision="round_trip",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_fast.py::test_every_reference_file_unchanged - AssertionErr...
+1 failed, 4 passed, 12 warnings in 57.83s
+=== 2026-11-14 19:58 UTC all done
