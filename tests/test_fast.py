@@ -60,8 +60,8 @@ def test_every_reference_file_unchanged(cfg):
         if not os.path.exists(p):
             bad.append(f"missing {new} (was {old})")
         elif hashlib.sha256(_text(p)).hexdigest() != ref["sha256"]:
-            if new.endswith("manifest.csv"):
-                continue                                   # rewritten by notebook 03 with the new paths: not a result
+            if new.endswith("manifest.csv") or os.path.basename(new).startswith(("checks", "run_checks", "check_run")):
+                continue                                   # manifests and check records are rewritten by every run
             import subprocess
             old_text = subprocess.run(["git", "show", f"{REF['commit']}:{old}"], cwd=ROOT, capture_output=True).stdout
             if old.endswith(".gz"):
