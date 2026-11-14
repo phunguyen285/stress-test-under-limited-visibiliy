@@ -1,0 +1,18 @@
+# Electronic Cats network (second case): same notebooks and settings; only these values differ.
+network: electroniccats
+org: ElectronicCats
+results: results/electroniccats
+runs: runs/electroniccats
+bucket: gs://stress-test-phu-data/electroniccats
+licence_rule: hardware_files           # the hardware licence files decide (firmware is often GPL, hardware CERN-OHL)
+lcsc: true                             # parts named by LCSC number; resolved to manufacturer + MPN in notebook 01
+merge_products:                        # one badge design in five versions with identical parts: one product
+  Bsides_2024_Sponsor: Bsides_2024
+  Bsides_2024_Speaker: Bsides_2024
+  Bsides_2024_Community: Bsides_2024
+  Bsides_2024_Staff: Bsides_2024
+  Bsides_2024_Guest: Bsides_2024
+k: [5, 10, 15, 20, 25, 30]             # author decision: k <= 30
+samples_per_k: 50
+trace: []                              # set after the network is built (three suppliers of the largest impact)
+inspect: {sample: k20_s00, runs_file: runs_sample.csv, supplier: null, q: null}   # null: the first benchmark run of the sample

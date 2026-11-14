@@ -1,0 +1,715 @@
+{
+ "commit": "5966b68585abacd708af4638be3179c287cb3701",
+ "files": {
+  "data/alternatives_view.csv": {
+   "sha256": "533259792a9acad572b9f20681158e6f847ed6b2fcf8a6c12016ff00b30d2291",
+   "lines": 1586,
+   "header": "material,category,k,active_supplier,active_part,active_link_source,active_mouser_status,active_lead_time_weeks,active_price_qty100,active_currency,backup1_supplier,backup1_part,backup1_link_source,backup1_mouser_status,backup1_lead_time_weeks,backup1_price_qty100,backup1_currency,backup2_supplier,ba"
+  },
+  "data/antmicro_network.csv": {
+   "sha256": "616e731297915cd9e071176a1e5807a1b9aa5a08c04dd7d64a3d09b393cd0bbe",
+   "lines": 6662,
+   "header": "product,repo,board,commit,material,category,q,role,supplier,part,link_source,fff_class,lead_time_weeks,lead_time_source,price_qty100,price_source,price_best,price_best_qty,price_best_source,currency,manual_note,bom_value,bom_footprint,bom_voltage,bom_dielectric,bom_tolerance,bom_current,bom_descript"
+  },
+  "data/audit_sample.csv": {
+   "sha256": "e664f5aa191b9e774572192c9fcb15b6965952cdfe1c48060f78397b47679fa3",
+   "lines": 51,
+   "header": "supplier,part,mouser_match,mouser_manufacturer,mouser_part_number,mouser_lead_time_text,mouser_price_qty100,mouser_currency,mouser_url,ok_maker,ok_part,ok_lead_time,ok_price,note"
+  },
+  "data/bom_materials.csv": {
+   "sha256": "36c368721160371e26c02b23b226cde76f9270f815cfb8e3e6a738a09b454e8e",
+   "lines": 1713,
+   "header": "material,category,manufacturer,mpn,value,footprint,voltage,dielectric,tolerance,current,description"
+  },
+  "data/bom_parts.csv": {
+   "sha256": "9446407aea544f0bba08f625d5e98f294a9516b49b58f043974ecd9063c781b5",
+   "lines": 20741,
+   "header": "ref,manufacturer,mpn,value,footprint,voltage,dielectric,tolerance,current,description,board,source,repo,product,manufacturer_raw,mpn_raw,category"
+  },
+  "data/bom_slots.csv": {
+   "sha256": "6dab5a2ae64877391ecd20d1450a6d28aa07bebae77d8d3c0adf69ca75b85078",
+   "lines": 4540,
+   "header": "product,material,category,supplier,q"
+  },
+  "data/fff_classes.csv": {
+   "sha256": "0b919959283f056cb060ebd4545df8cf80ad5c4562c2f43d632b5f5ff8b23ec9",
+   "lines": 654,
+   "header": "material,category,manufacturer,mpn,val,case,volt,diel,tol,cls_loose,k_loose,cls_strict,k_strict"
+  },
+  "data/file_errors.csv": {
+   "sha256": "47c6ced67887ac5c70f155256c67f8efe3afa95f27cc67226df828c3a0e84def",
+   "lines": 5,
+   "header": "repo,file,error"
+  },
+  "data/generated/stage1/networks.csv": {
+   "sha256": "3d0368027b2819818ca0b3fc8f0f6f12b6114b4f65e76619f716576fac2fbf9f",
+   "lines": 8001,
+   "header": "network_id,sample_id,k,j,r,seed,r_8542,share2_8542,S_8542,r_8541,share2_8541,S_8541,r_8532,share2_8532,S_8532,r_8533,share2_8533,S_8533,r_8504,share2_8504,S_8504,r_8536,share2_8536,S_8536,r_7318,share2_7318,S_7318,r_Other,share2_Other,S_Other,r_None,share2_None,S_None,r_8534,share2_8534,S_8534,n_pro"
+  },
+  "data/generated/stage1/params.csv": {
+   "sha256": "f4ccb86be99f1a6163bd5143b7b7a4ed031430fb79f74c7a70da5a59edffbaa7",
+   "lines": 4001,
+   "header": "category,rho,nu0,rho_theta,nu_a,nu_t,iota,pi0,theta,nb_r,nb_p,mean_k,lt_median,lt_sigma,lt_max,gamma,zeta,iota_s,sample_id"
+  },
+  "data/generated/stage1/samples.csv": {
+   "sha256": "abc3f97d98d6c009527cf6cc952e15f49b72b0cc2c18efa6454e7fcf36d519a8",
+   "lines": 401,
+   "header": "sample_id,strategy,k,j,seed,n_products,n_visible_suppliers,visible_supplier_share,P_star,capped,products"
+  },
+  "data/generated/stage1/samples_dev.csv": {
+   "sha256": "88e476249d90f32931574a33a83626d3c9e69996af53525cbab60e567b511374",
+   "lines": 41,
+   "header": "sample_id,strategy,k,j,seed,P_star,capped,products"
+  },
+  "data/leadtime_price.csv": {
+   "sha256": "dc9702ce54f3623dcac24ebcd8fd8338af867acc98383d3d9d0a4f2e2fd85b5a",
+   "lines": 1636,
+   "header": "supplier,part,mouser_status,mouser_match,mouser_found,mouser_query_note,mouser_manufacturer,mouser_part_number,mouser_lead_time_weeks,mouser_lead_time_text,mouser_lead_time_status,mouser_price_qty100,mouser_currency,mouser_price_above,mouser_price_above_qty,mouser_min_order,mouser_order_multiple,mou"
+  },
+  "data/mapping_info.json": {
+   "sha256": "4603ec04b7b772dc8d55e0a31876aeb65698ddcc598c48b291392681148074e2",
+   "lines": 10,
+   "header": "{"
+  },
+  "data/materials.csv": {
+   "sha256": "c96c18bb65a3a1b5016c81a59b941ec63a6496f643a7908e91e38fee9b28f4e8",
+   "lines": 1672,
+   "header": "material,category,manufacturer,mpn,value,footprint,voltage,dielectric,tolerance,current,description"
+  },
+  "data/mouser_check.csv": {
+   "sha256": "8c49011af84560b7c94f4e041de7d4188ae13a63ad0731b6c003a2ab4c600844",
+   "lines": 489,
+   "header": "supplier,part,materials,issue,mouser_query_note,mouser_manufacturer,mouser_part_number,lead_time_weeks,lead_time_source,price_qty100,price_source,mouser_search"
+  },
+  "data/products.csv": {
+   "sha256": "bf3c70796fd0f9c4b2fb8568f75ee493a61c1e7d80119ed2fd39344ac22bbecd",
+   "lines": 87,
+   "header": "product,repo,board,commit"
+  },
+  "data/qualified.csv": {
+   "sha256": "54aa5dcd949cf900a010e5bc1729beef025bbb2b92a53dba960e5a7fbee215a2",
+   "lines": 1906,
+   "header": "material,category,role,supplier,part,link_source,fff_class,lead_time_weeks,lead_time_source,price_qty100,price_source,price_best,price_best_qty,price_best_source,currency,manual_note,bom_value,bom_footprint,bom_voltage,bom_dielectric,bom_tolerance,bom_current,bom_description,mouser_status,mouser_mat"
+  },
+  "data/repo_screening.csv": {
+   "sha256": "16665ff2cee8b8c64bf05a109aee7f1da60c0bdb728a7cb7b2b3385742118efe",
+   "lines": 898,
+   "header": "repo,license,fork,archived,default_branch,pushed_at,description,commit,kicad_pcb_files,bom_files,decision,reason,boards,parts,with_mpn,bom_source,read_error"
+  },
+  "data/repos_used.csv": {
+   "sha256": "7daf62c28bd80730d87e9538875bd10c8f156af1127cf2da5fde9b1205b1e013",
+   "lines": 87,
+   "header": "repo,commit"
+  },
+  "data/slots.csv": {
+   "sha256": "f25ba1eb4d19ec927fc85d29063d1b74b36c8724b8ef41fe158b2ffe1758c824",
+   "lines": 4540,
+   "header": "product,material,category,supplier,q"
+  },
+  "data/supplier_mapping.csv": {
+   "sha256": "f6f55b3a9b352e68809c4a5c8ef41242ea0d2f6c9f1b84080b26cdac74753b6d",
+   "lines": 1629,
+   "header": "material_nb1,mpn,bom_name,rule_name,mouser_manufacturer,mouser_match,mouser_name,confirmed,bom_error,supplier,rule,new_material"
+  },
+  "data/supplier_review.csv": {
+   "sha256": "4cfa47fabe18fde3629e548553a8f23df2f84daee77bc54ae49eaaf751820d62",
+   "lines": 60,
+   "header": "name,issue,detail"
+  },
+  "data/supplier_span.csv": {
+   "sha256": "1ee4bb9df98987080a650dda4e59efeb8ecdafebb480dbdb2616ede3453973a8",
+   "lines": 315,
+   "header": "supplier,category,span_source"
+  },
+  "data/suppliers.csv": {
+   "sha256": "0d5828f28442ebd7101ac7a3e49e8a55588f3f4841ef009021b6b86a32721639",
+   "lines": 140,
+   "header": "supplier,categories,materials,products,backup_links"
+  },
+  "report/demand/c70-a0/demand_levels_networks.csv.gz": {
+   "sha256": "45c0ab744af4c3318906ea49c1bdf169e27fd94b339521281fc8ea1fa2b3a741",
+   "lines": 115301,
+   "header": "sample_id,network_id,product,generated,level"
+  },
+  "report/demand/c70-a0/levels.csv": {
+   "sha256": "d53bc5af8b4241e12d73ae14a5c4433a7ad7ccf94ae8452043983966ef4bbc13",
+   "lines": 87,
+   "header": "product,level"
+  },
+  "report/demand/c70-a0/new.csv.gz": {
+   "sha256": "de84c27d34aefd9a5d55daa2164bd06ed361e5f5bb8f4209b741ba84bbba095f",
+   "lines": 21913,
+   "header": "supplier,pred,accepted,sample_id,k,j,k_prime,target"
+  },
+  "report/demand/c70-a0/run_index.csv": {
+   "sha256": "9ece19aee294912bf55535259466546807f65a883a6960870923ec3c9f88a1c2",
+   "lines": 948,
+   "header": "part,files,runs,suppliers,replications,sample_id,networks"
+  },
+  "report/demand/c70-a0/scores.csv.gz": {
+   "sha256": "d4a6fe1947a56bed8d6e8432e4ee89d0a7e2525985a88310d7b6cd8ba063e87f",
+   "lines": 13458,
+   "header": "sample_id,k,j,supplier,benchmark,benchmark_runs,procedure,procedure_runs_total,procedure_budget_runs,items,accepted,procedure_trusted_items,full_simulation_runs,seconds_benchmark,seconds_procedure,seconds_procedure_simulation,seconds_procedure_models,seconds_new,host"
+  },
+  "report/demand/c70-a0/truth.csv": {
+   "sha256": "2a2fbdcc9d1b520c67ccb24d3f8d60b4ce2401eef858b94462f9fd6849a46c7b",
+   "lines": 140,
+   "header": "supplier,mean,h0,h1,reps,split_half"
+  },
+  "report/demand/eval_samples.csv.gz": {
+   "sha256": "4281335ceb2f0a48ceb8eb2994fa76debd7de6ecd6c479c81689c3f9b238ad10",
+   "lines": 1681,
+   "header": "scenario,sample_id,k,j,method,suppliers,spearman,top10,regret10,top20,regret20"
+  },
+  "report/demand/eval_suppliers.csv.gz": {
+   "sha256": "b80e3120f99079839adc3eed29155a282a2a97d6e757d64f9ca518fe18bb605e",
+   "lines": 46864,
+   "header": "sample_id,k,j,supplier,benchmark,procedure,scenario,truth"
+  },
+  "report/demand/eval_tables.txt": {
+   "sha256": "90f3921a64b82e911b52bf5a286ed99136dfd02da8b5aaf7a61682579052d303",
+   "lines": 66,
+   "header": "Every number is computed within its demand scenario, against that scenario's own ground truth."
+  },
+  "report/demand/eval_tests.csv": {
+   "sha256": "7f784fba5ca687be79c29a051bc35cbbeb0fa2768fd0ec495ba960457f1a2ea5",
+   "lines": 65,
+   "header": "scenario,measure,method,k,samples,diff,p,p_holm,sig"
+  },
+  "report/experiment/check_run_checks.csv": {
+   "sha256": "16c36ef946c742db142eae5825b75ed616637fe6a230e8b239cc41ee00de2912",
+   "lines": 11,
+   "header": "check,result,detail"
+  },
+  "report/experiment/checks.csv": {
+   "sha256": "2630c40c1e487f30d32ce6e6168285ea7e5569f213f8e7b665f0b85dbc635171",
+   "lines": 9,
+   "header": "check,result,detail"
+  },
+  "report/experiment/checks_check.csv": {
+   "sha256": "389e11bbd4b957fe2ba7f74748616cf022a5c39877deeb806db53e4d153b1e32",
+   "lines": 9,
+   "header": "check,result,detail"
+  },
+  "report/experiment/comparisons.csv.gz": {
+   "sha256": "02bcbe58d4bbacb6232593ef779ca6748643df821f48833b5d3ad6db7f8f6ecc",
+   "lines": 2199,
+   "header": "sample_id,k,j,k_prime,suppliers,new_suppliers,proposed|spearman,proposed|kendall,proposed|ndcg,proposed|top10,proposed|top20,old benchmark|spearman,old benchmark|kendall,old benchmark|ndcg,old benchmark|top10,old benchmark|top20,load rule|spearman,load rule|kendall,load rule|ndcg,load rule|top10,loa"
+  },
+  "report/experiment/new_suppliers.csv.gz": {
+   "sha256": "0e14403e8af5df8375d0f88073a02c4e01314d571606381be83c6a1e5ba31b84",
+   "lines": 55269,
+   "header": "supplier,pred,accepted,sample_id,k,j,k_prime,target"
+  },
+  "report/experiment/new_suppliers_check.csv.gz": {
+   "sha256": "475bc86f07740f1f771092c80ea4633912779692253decdff6c768085ebc69b9",
+   "lines": 131,
+   "header": "supplier,pred,accepted,sample_id,k,j,k_prime,target"
+  },
+  "report/experiment/plan.csv": {
+   "sha256": "e59642a36177bc84342154173f5783f3b4ccf921c220ebb221c59d12ecbfd210",
+   "lines": 401,
+   "header": "sample_id,k,j,P_star,observed_suppliers,benchmark_runs"
+  },
+  "report/experiment/plan_check.csv": {
+   "sha256": "241394a47f1da2b59688289f4037abcbb36f0e9208b381bfa61146409611d34d",
+   "lines": 2,
+   "header": "sample_id,k,j,P_star,observed_suppliers,benchmark_runs"
+  },
+  "report/experiment/rq1_combined.csv.gz": {
+   "sha256": "4b0e5fbe7ab4ca8811978b8bbae597e8cb7fd1c6487e4fcd25ac072ed9b9acbc",
+   "lines": 2199,
+   "header": "sample_id,k,j,k_prime,suppliers,new_suppliers,extra_runs_resimulated,proposed|spearman,proposed|kendall,proposed|ndcg,proposed|top20,old benchmark|spearman,old benchmark|kendall,old benchmark|ndcg,old benchmark|top20,re-simulated benchmark|spearman,re-simulated benchmark|kendall,re-simulated benchma"
+  },
+  "report/experiment/rq1_combined_check.csv.gz": {
+   "sha256": "adb04b6b7de80c90d05dfcd07d66994945de493bc95c11792df346ce671818bc",
+   "lines": 7,
+   "header": "sample_id,k,j,k_prime,suppliers,new_suppliers,extra_runs_resimulated,proposed|spearman,proposed|kendall,proposed|ndcg,proposed|top20,old benchmark|spearman,old benchmark|kendall,old benchmark|ndcg,old benchmark|top20"
+  },
+  "report/experiment/rq1a_precision.csv": {
+   "sha256": "20faf3b23ff620cf32fab542125b46463b4c5138b0ddf084d6b08ca15f3ba54c",
+   "lines": 1201,
+   "header": "sample_id,k,j,share,benchmark,proposed"
+  },
+  "report/experiment/rq1a_precision_check.csv": {
+   "sha256": "a10031d8f2206efadb5a5b4e7ec2658c66f6e71a25d05e177d842f7901b2b308",
+   "lines": 4,
+   "header": "sample_id,k,j,share,benchmark,proposed"
+  },
+  "report/experiment/rq1b.csv": {
+   "sha256": "b622f1b13dd2d6903de54f05c80edb2b5c5baf1953da248c140991a6b10f1d6d",
+   "lines": 1799,
+   "header": "sample_id,k,k_prime,new_suppliers,precision,spearman,accepted"
+  },
+  "report/experiment/rq1b_check.csv": {
+   "sha256": "89d9cafa928d38c2dec1c6a16cd439be08163115cb24dbf4c70d6b89d4b30363",
+   "lines": 6,
+   "header": "sample_id,k,k_prime,new_suppliers,precision,spearman,accepted"
+  },
+  "report/experiment/rq2.csv": {
+   "sha256": "4a95b94d099993a3ea2f84c1dc8555d00800d7175bf069ccf104b5ade9452b25",
+   "lines": 401,
+   "header": "sample_id,k,procedure_runs_total,full_simulation_runs,audit,calibration,leftover,rejected,training,share_of_full"
+  },
+  "report/experiment/rq2_check.csv": {
+   "sha256": "7164de5453cead3b2ca26cd91a32caef484ecbd16706947583b897a954e89ef7",
+   "lines": 2,
+   "header": "sample_id,k,procedure_runs_total,full_simulation_runs,audit,calibration,leftover,rejected,training,share_of_full"
+  },
+  "report/experiment/runs_sample.csv": {
+   "sha256": "c8b127c668a7c24e7ac4a8b0b072e56f23e25980c410b65e774522650ba1f564",
+   "lines": 2001,
+   "header": "model,sample_id,network_id,supplier,scenario_l1,t0,duration,q,seed,LS0,LS,y,phase,block"
+  },
+  "report/experiment/runs_sample_check.csv": {
+   "sha256": "b8a155859d723e81344c91da65d6745bab6e0150b8482f89828944f89b939515",
+   "lines": 2001,
+   "header": "model,sample_id,network_id,supplier,scenario_l1,t0,duration,q,seed,LS0,LS,y,phase,block"
+  },
+  "report/experiment/scores.csv.gz": {
+   "sha256": "de395b4b1fdaeacf1a849da5a4c5d162bf5c43ce59577de6fe788e9ab8f3169b",
+   "lines": 33407,
+   "header": "sample_id,k,j,supplier,benchmark,benchmark_runs,procedure,procedure_runs_total,procedure_budget_runs,items,accepted,procedure_trusted_items,full_simulation_runs,seconds_benchmark,seconds_procedure,seconds_procedure_simulation,seconds_procedure_models,seconds_new,host"
+  },
+  "report/experiment/scores_check.csv.gz": {
+   "sha256": "09f522c969d193c26b454298e7afece033fe1e7b59c8445b9114be1aa480a691",
+   "lines": 83,
+   "header": "sample_id,k,j,supplier,benchmark,benchmark_runs,procedure,procedure_runs_total,procedure_budget_runs,items,accepted,procedure_trusted_items,full_simulation_runs,seconds_benchmark,seconds_procedure,seconds_procedure_simulation,seconds_procedure_models,seconds_new,host"
+  },
+  "report/experiment/tab_comparisons.csv": {
+   "sha256": "295062992a28f7f686ef81671bd7f263c70036d55988761e913bc8a9d61a5da9",
+   "lines": 89,
+   "header": "k,suppliers,proposed,old benchmark,p vs old benchmark,load rule,p vs load rule,unbacked-load rule,p vs unbacked-load rule,observed-network surrogate,p vs observed-network surrogate,view,measure,re-simulated benchmark,p vs re-simulated benchmark"
+  },
+  "report/experiment/tab_comparisons_wins.csv": {
+   "sha256": "e99e836faeac1411a12367d37cd452b3cc4ce19058740ea0a3a1e035579a217e",
+   "lines": 53,
+   "header": "view,measure,against,better,same,worse,mean_gain"
+  },
+  "report/experiment/tab_rq1a.csv": {
+   "sha256": "6ecd372f601fc814ad35f763be62270677f42dccae9fca8783c32430a1d59da0",
+   "lines": 25,
+   "header": "share,k,samples,benchmark,proposed,gain,gain_lo,gain_hi,p"
+  },
+  "report/experiment/tab_rq1a_check.csv": {
+   "sha256": "4e8cac6143965197bdd7c879fa53ea37d3eaf33470d3b648db7441c893d4f3cb",
+   "lines": 4,
+   "header": "share,k,samples,benchmark,proposed,gain,gain_lo,gain_hi,p"
+  },
+  "report/experiment/tau_choice.csv": {
+   "sha256": "6f3c6242a8791b8c2bb0b18afafe7dc22e685d3326c969241ed6a074c8398d6e",
+   "lines": 2,
+   "header": "tau,coverage,precision,accepted,scenarios"
+  },
+  "report/experiment/tau_development.csv": {
+   "sha256": "11278ec152cba2e40fe42cc187860d49db68d5f9a330f53ae1239bbd37ab1665",
+   "lines": 241,
+   "header": "sample_id,k,tau,precision,accepted,audited,covered"
+  },
+  "report/experiment/timing.csv": {
+   "sha256": "a833ad981ddec6f60ed54d8428fc1d1d015beec0ce59a42f99a677c4d712fc16",
+   "lines": 401,
+   "header": "sample_id,k,seconds_benchmark,seconds_procedure,seconds_procedure_simulation,seconds_procedure_models,seconds_new"
+  },
+  "report/experiment/timing_check.csv": {
+   "sha256": "689af196d692650f71b51a73ce67465077f7413c77413724a2799e0780bfbde5",
+   "lines": 2,
+   "header": "sample_id,k,seconds_benchmark,seconds_procedure,seconds_procedure_simulation,seconds_procedure_models,seconds_new"
+  },
+  "report/figures/figure_generation.tex": {
+   "sha256": "78c4c202d355797f15af7c4b7e6c7a8e7c9770f8977e39e9b8cb4b8fa275ddce",
+   "lines": 88,
+   "header": "\\begin{figure}[htbp]"
+  },
+  "report/generation/numbers_generation.csv": {
+   "sha256": "cbe622268d8f24182916d1398d274acd89bc08caca6fee2e8e59528f8fead940",
+   "lines": 117,
+   "header": "macro,tex,value,description"
+  },
+  "report/generation/numbers_generation.tex": {
+   "sha256": "94e1baeab278b60001bc9d9b8bd592b979fe5906eccb799486acca4df7a114b7",
+   "lines": 117,
+   "header": "% Generated by 3_1_network_generation.ipynb; do not edit, re-run the notebook."
+  },
+  "report/generation/stage1_match.csv": {
+   "sha256": "0a6fa4cb794dfc998e06d6c1049b7fc0f5e05b298e54f68195ff41200feb5312",
+   "lines": 401,
+   "header": "sample_id,n_visible,spread,error_visible,within10_visible,within20_visible,order_visible,error_stage1,within10_stage1,within20_stage1,order_stage1,k,P_star"
+  },
+  "report/generation/stage1_verify.csv": {
+   "sha256": "10bb0a8b0ccd515df73d2655ef8300b7c9dae02d0c48f92898ca582ea97c988b",
+   "lines": 401,
+   "header": "sample_id,networks,identical,k"
+  },
+  "report/generation/stop_curves.csv": {
+   "sha256": "a7e58827ac15d3199e7a4e60a10e712003764d9be7b6f21eedfc7b3435314d5d",
+   "lines": 49701,
+   "header": "P,U,shift,ratio,suppliers,active,order,k,error"
+  },
+  "report/generation/tab_gen_paired.csv": {
+   "sha256": "f69388b3d1a9ea2ae19afe66455971dac2d59b87eeaf0c18aacf910ff10c87f1",
+   "lines": 36,
+   "header": "statistic,k_from,k_to,median_change,p"
+  },
+  "report/generation/tab_gen_stage1.csv": {
+   "sha256": "d6a80b737362accb9fbc824562e1ce0195ef64518cc2f2dbbbf62a67bc0e5291",
+   "lines": 15,
+   "header": ",5,10,15,20,25,30,35,40"
+  },
+  "report/generation/tab_gen_stage1.tex": {
+   "sha256": "c7e1d2760d591fb2290fc61b1decf492fb520b0f6b849d5a1e624b858a352867",
+   "lines": 45,
+   "header": "% Generated by 3_1_network_generation.ipynb; do not edit, re-run the notebook."
+  },
+  "report/generation/tab_gen_stopeval.csv": {
+   "sha256": "753e8d1e8a584cdc39f5cef6f2469358df449937c59b93d3a8f3dd9faa2be07a",
+   "lines": 9,
+   "header": "$k$,Observed subnetwork,At $P^*$,At the size of the full network (86),Best $P$ in hindsight,Improved,Sign test $p$,Gain captured"
+  },
+  "report/generation/tab_gen_stopeval.tex": {
+   "sha256": "1df4673538bb0c6d1daabf65ed38a9c30b131467b1e5e81c01bbd829eaeb72cf",
+   "lines": 24,
+   "header": "% Generated by 3_1_network_generation.ipynb; do not edit, re-run the notebook."
+  },
+  "report/generation/tab_gen_stoprule.csv": {
+   "sha256": "803b4002d73f6460850dcab4d97ed8b437aed6d63f59b4c60799479c1eeaee6a",
+   "lines": 9,
+   "header": "$k$,Active observed suppliers,$P^*$,$P^*/k$,$U(P^*)$,$\\Delta(P^*)$,Active suppliers at $P^*$,Capped"
+  },
+  "report/generation/tab_gen_stoprule.tex": {
+   "sha256": "73d69ca21e0012524fd0e8b819766b7fa661043baf9b1b350f4ff0623f6999ce",
+   "lines": 24,
+   "header": "% Generated by 3_1_network_generation.ipynb; do not edit, re-run the notebook."
+  },
+  "report/generation/tab_gen_validation.csv": {
+   "sha256": "c673d90cb1002888e343c1fe0c0240ee6b8a415b62bceed7d71f41f4c626f2e9",
+   "lines": 11,
+   "header": ",5,10,15,20,25,30,35,40"
+  },
+  "report/generation/tab_gen_validation.tex": {
+   "sha256": "6f7ac503c6a8ec21ae6025f0a77ad1a3211d0d5bbfc8ccd3f9fde17f6d1c38a1",
+   "lines": 31,
+   "header": "% Generated by 3_1_network_generation.ipynb; do not edit, re-run the notebook."
+  },
+  "report/generation/validation_stats.csv": {
+   "sha256": "b2ca777874a5a2f4bbb027ca31551de41a49dc494fccaeca833f38df1014f4a7",
+   "lines": 8001,
+   "header": "sample_id,strategy,k,j,r,n_suppliers,n_materials,repetition,sup_per_product,share_sup_2plus,gini_breadth,h_cont,backup_share"
+  },
+  "report/ground_truth/baseline_flow.csv": {
+   "sha256": "0ad90f357823022a772aa01e4578a1f482b14fb6dd82270121033bcaa6419864",
+   "lines": 6,
+   "header": "q,shipped,received,arrival_gap,arrival_gap_rel,received_min,oh_min"
+  },
+  "report/ground_truth/baseline_materials.csv": {
+   "sha256": "55de529bd3bdc94e21b9c2ce2c538dde7e53ba1f5809eec45fe8b7964b9f604d",
+   "lines": 1586,
+   "header": "material,supplier,d,SS,L,oh_over_SS,oh_min,short_weeks,orders_over_consumption"
+  },
+  "report/ground_truth/baseline_products.csv": {
+   "sha256": "6126ef07674d2ffeb3c72fa9fa6ad2caf00b85287f0519243165c8f63cfa3b45",
+   "lines": 87,
+   "header": "product,FR"
+  },
+  "report/ground_truth/baseline_suppliers.csv": {
+   "sha256": "b0af1af486104b70cf39a2af7360be3602d122d71d13a1efeb77dd640724a97c",
+   "lines": 140,
+   "header": "supplier,capacity,utilisation,at_capacity"
+  },
+  "report/ground_truth/baseline_weekly.csv": {
+   "sha256": "b01af59a62d0337c12f81f98e7d52d10c54c019155e608ccd3ec90ff034f5a35",
+   "lines": 24201,
+   "header": "network_id,q,seed,model,z,cap_factor,week,demand,lost,FR"
+  },
+  "report/ground_truth/checks.csv": {
+   "sha256": "7fbc0546e983c1a1d30bb095afea2a1668bfe98df1ef75d8236eee442beeec4f",
+   "lines": 18,
+   "header": "check,result,detail"
+  },
+  "report/ground_truth/ground_truth_suppliers.csv": {
+   "sha256": "87f0944893c311c133e2d08d4caa83fd0e0750d60f25ae145ca66ccd44f112c7",
+   "lines": 140,
+   "header": "supplier,mean_impact,mean_rank,top20_share"
+  },
+  "report/ground_truth/impacts.csv": {
+   "sha256": "6a77230e83aee9d7b0561e18036ddbe43aaaa9eac59a8b57d89b10d455f51f3f",
+   "lines": 12511,
+   "header": "scenario_l1,t0,duration,network_id,supplier,mean,sd,n,cut_short,negative,mean_h0,mean_h1,rank"
+  },
+  "report/ground_truth/rerun_check.csv": {
+   "sha256": "e67fed5c4fd0a76ac95120218d3c0d3eb119d0e8bd9a962d7ce277169429f7e9",
+   "lines": 21,
+   "header": "scenario_l1,network_id,supplier,q,seed,y,y_rerun"
+  },
+  "report/ground_truth/timing.csv": {
+   "sha256": "9b9fbfad0b9c00996879e6dba8949e9554e4530eaf1fe79eae9e95e0debbb710",
+   "lines": 101,
+   "header": "network_id,q,seconds,processes,host"
+  },
+  "report/manifest.csv": {
+   "sha256": "b7eb9ba2c883793400031cd13158134fbc809ad2f050cb4f0855352448f1aa04",
+   "lines": 65,
+   "header": "role,file,sha256"
+  },
+  "report/numbers.csv": {
+   "sha256": "a5cdfb5cf850126277ccfe9ebc5867f4c66683390e1741b521be0e300c4e93bc",
+   "lines": 89,
+   "header": "macro,text,value,description"
+  },
+  "report/numbers.tex": {
+   "sha256": "8385ccaf509ed974cddb95ecd0d18ff711b8ecef29056913d4ac8599672c5cff",
+   "lines": 90,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/paper/T1_rq1.csv": {
+   "sha256": "4012f07fc1e7e574090190be013ac6a822b19f258ba2c78693e26758c8664792",
+   "lines": 431,
+   "header": "view,measure,method,k,samples,proposed,other,diff,p,p_holm,sig"
+  },
+  "report/paper/T1_rq1_summary.csv": {
+   "sha256": "1cb6f023a8e3d4958a9cfb8c8bc2482ba347c8531c053a7c144d17dbe14a90e4",
+   "lines": 61,
+   "header": "view,measure,method,better,same,worse,mean_diff,raw_sig,holm_sig"
+  },
+  "report/paper/T2_combined.csv": {
+   "sha256": "779aaf58ae933f328c68bc0ccd418d17d4c3a7d09c8ac9ba4257256f7af4e15c",
+   "lines": 97,
+   "header": "view,measure,method,k,samples,combined,other,diff,p,p_holm,sig"
+  },
+  "report/paper/T3_rq2.csv": {
+   "sha256": "c58d7a8e1742074b4442feedaddddec6a9580c353715532f16f83acdeb397045",
+   "lines": 9,
+   "header": "k,procedure_runs,benchmark_runs,full_simulation_runs,share_of_full,procedure_over_benchmark,resimulation_runs_k+10"
+  },
+  "report/paper/T4_variants.csv": {
+   "sha256": "099fce6d0b0576cdd8adbcc50af685a340cd81f61f099d10e291856416c34271",
+   "lines": 61,
+   "header": "view,measure,method,samples,variant,main,diff,p,p_holm,sig"
+  },
+  "report/repredict/paper/all_suppliers.csv.gz": {
+   "sha256": "1dd29ab5b755b89fb534b6f70dd0bcea0da1bdd8676e596936fe5aea9d917f3c",
+   "lines": 222465,
+   "header": "generator,sample_id,k,j,k_prime,supplier,observed_at_k,pred_gen,accepted_gen,pred_obs,accepted_obs"
+  },
+  "report/repredict/paper/eval.csv.gz": {
+   "sha256": "57aaf56caf4c184af884ecc4386a1154884b978e0adbd3c743b65d374109b25a",
+   "lines": 15001,
+   "header": "sample_id,k,j,k_prime,suppliers,new,method,runs_after_k,spearman,top10,regret10,top20,regret20"
+  },
+  "report/repredict/paper/eval.txt": {
+   "sha256": "bdad6cf60eb7860682b5dff8b8ce0ca5bda688df8d35fdbde3cc5449992e830c",
+   "lines": 171,
+   "header": "paper: 400 samples; samples per k: {5: 50, 10: 50, 15: 50, 20: 50, 25: 50, 30: 50, 35: 50, 40: 50}"
+  },
+  "report/repredict/paper/procedure.csv.gz": {
+   "sha256": "685d39b40c4813839b2881f5c97760ecec2ba95f78efde1135eebc6c66d42b76",
+   "lines": 33407,
+   "header": "generator,sample_id,k,j,supplier,procedure,blocks_used,blocks_cached,blocks_simulated,budget_blocks,items,accepted,seconds_procedure,seconds_simulation,seconds,host"
+  },
+  "report/repredict/paper/run_checks.csv": {
+   "sha256": "f4959a4ad0726446cc8f31d55ea2b609403d802a1956f63e1a62b057f9d7c277",
+   "lines": 8,
+   "header": "check,result,detail"
+  },
+  "report/repredict/paper/tab_grid_spearman.csv": {
+   "sha256": "40d6774e978d29dc082668d703f03af01931fd8d324536bd18e698db8a032a6a",
+   "lines": 32,
+   "header": "method,k,5,10,15,20,25,30,35,40,86"
+  },
+  "report/repredict/paper/tab_tests.csv": {
+   "sha256": "1b11ef3af7754a779f9dae19b4aeb2c5e4e18a2b02a3fd7bf62f9f836553de45",
+   "lines": 731,
+   "header": "view,measure,method,k,samples,mean,diff,p,p_holm,sig"
+  },
+  "report/repredict/supplier_first/all_suppliers.csv.gz": {
+   "sha256": "42a5240d60e379ed1c7d1f739da30451c76472bb5a5b36f0563d6e2782ed9b04",
+   "lines": 44447,
+   "header": "generator,sample_id,k,j,k_prime,supplier,observed_at_k,pred_gen,accepted_gen,pred_obs,accepted_obs"
+  },
+  "report/repredict/supplier_first/eval.csv.gz": {
+   "sha256": "1eeb93fb7401e0569a96213ed1efa197155f076308616e3a5c26e62c9a5f19db",
+   "lines": 3001,
+   "header": "sample_id,k,j,k_prime,suppliers,new,method,runs_after_k,spearman,top10,regret10,top20,regret20"
+  },
+  "report/repredict/supplier_first/eval.txt": {
+   "sha256": "8242bab74f968d4154c7c61bee6280c61eae875b252a97906aa24e42585c7836",
+   "lines": 185,
+   "header": "supplier_first: 80 samples; samples per k: {5: 10, 10: 10, 15: 10, 20: 10, 25: 10, 30: 10, 35: 10, 40: 10}"
+  },
+  "report/repredict/supplier_first/procedure.csv.gz": {
+   "sha256": "aaa3a279abafeb4da48890c4889fb2eb4e07dab2fdb5ad4d53cd928838051135",
+   "lines": 6689,
+   "header": "generator,sample_id,k,j,supplier,procedure,blocks_used,blocks_cached,blocks_simulated,budget_blocks,items,accepted,seconds_procedure,seconds_simulation,seconds,host"
+  },
+  "report/repredict/supplier_first/run_checks.csv": {
+   "sha256": "3585b3df90d1b28c7130f13eb4f704de84f46c9f6320f61a080f67242fcd5790",
+   "lines": 6,
+   "header": "check,result,detail"
+  },
+  "report/repredict/supplier_first/tab_grid_spearman.csv": {
+   "sha256": "7ca5691926652df24433aca582771da993188b86d022d580f4cd80c0c52ec0d0",
+   "lines": 32,
+   "header": "method,k,5,10,15,20,25,30,35,40,86"
+  },
+  "report/repredict/supplier_first/tab_tests.csv": {
+   "sha256": "69fe8824f660f2946314372f386092cc30c6d737feb4f284e5c69d0db483b0f9",
+   "lines": 731,
+   "header": "view,measure,method,k,samples,mean,diff,p,p_holm,sig"
+  },
+  "report/tables/fk_by_category.csv": {
+   "sha256": "4099d8fada78628d7df5d16dfc0e6f2536436a7142f0c51a1176f5ee5bcc73e6",
+   "lines": 10,
+   "header": "category,1,2,3,4,5,6,9,12"
+  },
+  "report/tables/tab_accum.csv": {
+   "sha256": "b28881c7ac08b3a60f5bdd949f71f7299e947d4579893c1ca42aaf9ae6053180",
+   "lines": 87,
+   "header": "P,suppliers_mean,p05,p95,slots_per_supplier"
+  },
+  "report/tables/tab_accum.tex": {
+   "sha256": "c7eb511b713daa82d574745586ef113c75264e6c920aabd49c00b7d345d4ebb3",
+   "lines": 20,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_backup.csv": {
+   "sha256": "63dd82ac0ed8d2af2488f0ee8b2be485d5a34430a68256060a23d08dda8de527",
+   "lines": 6,
+   "header": "category,level,materials,in_class,k1,k2,k3,k4plus,mean_k,backup_share"
+  },
+  "report/tables/tab_backup.tex": {
+   "sha256": "522f5e5969735340544b9f51304a4b694054a3230bab58c850117fa6a09c2310",
+   "lines": 22,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_bom.csv": {
+   "sha256": "08aa2823f7bfd3e123125447e7a34f20884e136428c3a86206206ac105ec6e5e",
+   "lines": 11,
+   "header": "category,mean_per_product,slots,materials"
+  },
+  "report/tables/tab_bom.tex": {
+   "sha256": "db76439757b09452102ed86a50a45d06688cfb2373aee84b6628aae64936e465",
+   "lines": 17,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_breadth.csv": {
+   "sha256": "b20e438f66cf3417be0c748e1f1d332f1ed3269c2b128726ff20c2eea52a4d55",
+   "lines": 10,
+   "header": "category,n,b1,b2,b3_4,b5_9,b10_19,b20_49,b50,median,share_2plus,h,h_lo,h_hi,h_overall"
+  },
+  "report/tables/tab_breadth.tex": {
+   "sha256": "ac9d2177a7bd601c6795fadbf0bca76694fc3a0d662ec0d56ae97cd26334bb06",
+   "lines": 30,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_hs.csv": {
+   "sha256": "553c2d651107941b38ca1ee878ffa4a459bf602f04f967bec5eb3b513b7c37d7",
+   "lines": 11,
+   "header": "category,materials,slots,parts_share,products,suppliers"
+  },
+  "report/tables/tab_hs.tex": {
+   "sha256": "4ea75030621795d2a721f6eb5396dbf8dc66eab204552995a7a9d92d55712daa",
+   "lines": 29,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_ltmoq.csv": {
+   "sha256": "cdad4f294279b35f5271caa2c8b7785e485cd7da4299a412ce0fa9b93c03175a",
+   "lines": 10,
+   "header": "category,materials,matched,median,mu,mu_lo,mu_hi,sigma,censored"
+  },
+  "report/tables/tab_ltmoq.tex": {
+   "sha256": "480ad07d3099998a8083882be58ceaa70c6f33f6d6f9e95f0efc2c831e5cad26",
+   "lines": 30,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_mouser.csv": {
+   "sha256": "b2e8e0c19c16073d17a05396bf1cd1b505bc99be1e6c543c46ab13698b4296f1",
+   "lines": 11,
+   "header": "category,materials,found,not_sold,lead_time,price,obsolete_eol_nrnd"
+  },
+  "report/tables/tab_mouser.tex": {
+   "sha256": "5f1251dd48a6e04dd937dd02e86a3a6f2f7f47bacc0dde011831664869e94e80",
+   "lines": 28,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_qbom.csv": {
+   "sha256": "fd4d3af0d8812f43891832a95293edff399a13b6a84e92bb73a2efbc67880baa",
+   "lines": 11,
+   "header": "category,slots,mean,median,max,share_q1,r,p,reliable"
+  },
+  "report/tables/tab_qbom.tex": {
+   "sha256": "49ef800422e396656e2e41b24fe820118b6ab5177ea64abf6ab7dd534b73bf25",
+   "lines": 26,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/tab_reuse.csv": {
+   "sha256": "0a936e74cddf0ba77f3f7dd23f1b4b4d1e21ddcdbb6a26b58abfd28bacd9eaf5",
+   "lines": 11,
+   "header": "category,I,D,r,r_lo,r_hi,suppliers,pairs,pi,pi_lo,pi_hi,pairs_per_slot"
+  },
+  "report/tables/tab_reuse.tex": {
+   "sha256": "f20b15ea958a926eceaf7b0b74aaef855cae126176065770c2951c1f29aff1d2",
+   "lines": 29,
+   "header": "% Generated by 3_0_network_report.ipynb; do not edit, re-run the notebook."
+  },
+  "report/tables/zeta_gamma.csv": {
+   "sha256": "8bb561937b8fe95e900d1ea1de3fb99b84b3acf4175ed265ea64cbe721ee5ed6",
+   "lines": 3,
+   "header": ",estimate,se,z,n_choices"
+  },
+  "report/variants/checks.csv": {
+   "sha256": "835f71dae6064dff7cebd2929d5d24e4d86fd0bf83ab738910d7d44a4cbcb599",
+   "lines": 9,
+   "header": "check,result,detail"
+  },
+  "report/variants/combined_eval.csv.gz": {
+   "sha256": "5bda23aa242a50b648526c45fa0bfd5853f006c0144f79e62a19f393c9cec76f",
+   "lines": 2001,
+   "header": "method,view,sample_id,k,spearman,ndcg,top10,top20"
+  },
+  "report/variants/tab_combined.csv": {
+   "sha256": "be95009b6a6bc6a93d81bb28a569e1d5ae1c05643063958bab1ff4a50f4fbb25",
+   "lines": 17,
+   "header": "view,k,spearman: combined,spearman: proposed,spearman: p vs proposed,ndcg: combined,ndcg: proposed,ndcg: p vs proposed,top10: combined,top10: proposed,top10: p vs proposed,top20: combined,top20: proposed,top20: p vs proposed,spearman: benchmark,spearman: p vs benchmark,ndcg: benchmark,ndcg: p vs ben"
+  },
+  "report/variants/tab_tau.csv": {
+   "sha256": "d8adb1b21bd637c07908d4525164015033792c938550cda198157c6f0668247b",
+   "lines": 7,
+   "header": "tau,precision_top20,accepted,coverage"
+  },
+  "report/variants/tab_variants.csv": {
+   "sha256": "1142b2529096dfdaa608c3f4d6af9fff687a227dab2034ee6284ce3775b61e5f",
+   "lines": 20,
+   "header": "view,method,samples,spearman,spearman vs main,p spearman,ndcg,ndcg vs main,p ndcg,top10,top10 vs main,p top10,top20,top20 vs main,p top20"
+  },
+  "report/variants/variants_eval.csv.gz": {
+   "sha256": "92a6d2112359bcef6c9882f02beda0f9729205f76c1759448d3ed069be12cdac",
+   "lines": 1521,
+   "header": "method,view,sample_id,k,spearman,ndcg,top10,top20"
+  },
+  "report/variants/variants_runs.csv": {
+   "sha256": "4435341be106b13c898ae88774da167dcfb4c4618b760023b751b3e04476ada6",
+   "lines": 721,
+   "header": "variant,sample_id,k,procedure_runs_total,full_simulation_runs,accepted,items,seconds,share_of_full,accepted_share"
+  },
+  "report/walkthrough/checks.csv": {
+   "sha256": "059a2bd3e316f6031eb5dd4b78e9cabc4809505448018c78e152692c2f5e6694",
+   "lines": 42,
+   "header": "check,result,detail"
+  },
+  "report/walkthrough/real_run_material.csv": {
+   "sha256": "90cacf4794eca254ca5b1a61c030eb2f18af1d763e6f7ba2c7164748a097ca8d",
+   "lines": 243,
+   "header": "week,Murata down,undisrupted: receipts,undisrupted: usage,undisrupted: on hand,undisrupted: order,undisrupted: shipped by Murata,undisrupted: shipped by backup,undisrupted: lost sales (all products),disrupted: receipts,disrupted: usage,disrupted: on hand,disrupted: order,disrupted: shipped by Murata"
+  },
+  "report/walkthrough/real_run_weeks.csv": {
+   "sha256": "093431ba5277c32d902f4cee6349a86a09ac63f81b310d56754c94b39633c5ee",
+   "lines": 243,
+   "header": "week,due,produced,lost,due_undisrupted,produced_undisrupted,lost_undisrupted"
+  },
+  "report/walkthrough/toy_disrupted.csv": {
+   "sha256": "abb1ef60e4d2b8b3c0aff614e302a925d5f923c532df49b30e8623ab090ece4f",
+   "lines": 31,
+   "header": "week,oh_1,oh_2,oh_3,Y_A,Y_B,lost,ship_m1_active,ship_m2_active,ship_m3_active,ship_m2_backup"
+  }
+ }
+}

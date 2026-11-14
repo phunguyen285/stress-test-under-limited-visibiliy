@@ -1,0 +1,13 @@
+# Antmicro network (the paper's main case). Every path and setting the notebooks need; nothing else is hard-coded.
+network: antmicro
+org: antmicro                          # GitHub organisation screened by notebook 01
+results: results/antmicro              # small results, in git (inputs of later notebooks, reported tables)
+runs: runs/antmicro                    # every single run (not in git), mirrored in the bucket
+bucket: gs://stress-test-phu-data/data/generated   # this network's runs were stored here before the reorganisation
+licence_rule: repository               # licence decided by GitHub's repository licence (as in the paper)
+lcsc: false                            # part numbers come with manufacturer + MPN
+merge_products: {}                     # board -> product, for boards sold as one product
+k: [5, 10, 15, 20, 25, 30, 35, 40]     # observed products per sample
+samples_per_k: 50                      # draws j = 0..49 (reported); development draws 50..54 choose tau
+trace: [[Murata, T53_D08], [Bourns, T53_D08], [Texas Instruments, T53_D08]]   # disruptions traced week by week
+inspect: {sample: k20_s00, runs_file: runs_sample_check.csv, supplier: Murata, q: 238}

@@ -24,3 +24,7 @@ data/generated/walkthrough/
 data/generated/repredict/
 data/generated/demand/
 second_network/ec_repos/
+
+# reorganisation: single runs (bucket) and cloned repositories
+runs/
+*_repos/

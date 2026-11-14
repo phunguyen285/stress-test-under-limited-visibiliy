@@ -1,0 +1,27 @@
+"""Where each file of the reference (paths before the reorganisation) lives now."""
+RENAMES = [   # (old prefix, new prefix), longest first
+    ("data/generated/stage1/", "results/antmicro/stage1/"),
+    ("report/repredict/paper/", "results/antmicro/update/paper/"),
+    ("report/generation/", "results/antmicro/generation/"),
+    ("report/ground_truth/", "results/antmicro/ground_truth/"),
+    ("report/experiment/", "results/antmicro/experiment/"),
+    ("report/variants/", "results/antmicro/robustness/"),
+    ("report/demand/", "results/antmicro/demand/"),
+    ("report/tables/", "results/antmicro/tables/"),
+    ("report/figures/", "results/antmicro/figures/"),
+    ("report/paper/", "results/antmicro/tables/"),
+    ("report/walkthrough/", "results/antmicro/walkthrough/"),
+    ("report/numbers.", "results/antmicro/tables/numbers."),
+    ("report/manifest.csv", "results/antmicro/network/manifest_old.csv"),
+    ("data/", "results/antmicro/network/"),
+]
+DROPPED = ("report/repredict/supplier_first/", "report/vm_logs/", "report/bias/")   # exploratory, deleted in phase 5
+
+
+def new_path(old):
+    if old.startswith(DROPPED):
+        return None
+    for a, b in RENAMES:
+        if old.startswith(a):
+            return b + old[len(a):]
+    return old

@@ -1,0 +1,85 @@
+"""Fast checks that the reorganised code reproduces the reference (tests/reference/reference.json, made from the
+code before the reorganisation). Run after every change:  python -m pytest -q tests/test_fast.py
+Slow and machine-dependent checks (ground truth, the procedure) run on the VM in the notebooks' check sections."""
+import gzip, hashlib, json, os, sys
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+from paths import new_path                                     # noqa: E402
+
+REF = json.load(open(os.path.join(ROOT, "tests", "reference", "reference.json")))
+
+
+@pytest.fixture(scope="module")
+def cfg():
+    from stresstest.config import setup
+    return setup("antmicro")
+
+
+@pytest.fixture(scope="module")
+def data(cfg):
+    from stresstest import netgen as ng
+    return ng.load_data(cfg.data)
+
+
+def _text(path):
+    raw = open(path, "rb").read()
+    return gzip.decompress(raw) if path.endswith(".gz") else raw
+
+
+def test_every_reference_file_unchanged(cfg):
+    """Every result file of the reference is at its new place with identical content (or was dropped on purpose)."""
+    bad = []
+    for old, ref in REF["files"].items():
+        new = new_path(old)
+        if new is None:
+            continue
+        p = os.path.join(ROOT, new)
+        if not os.path.exists(p):
+            bad.append(f"missing {new} (was {old})")
+        elif hashlib.sha256(_text(p)).hexdigest() != ref["sha256"]:
+            bad.append(f"changed {new} (was {old})")
+    assert not bad, "\n".join(bad[:30])
+
+
+def test_network_loads(cfg, data):
+    slots, links = data
+    assert slots["product"].nunique() == 86 and slots.supplier.replace("", np.nan).nunique() >= 139
+
+
+def test_stage1_parameters_reproduced(cfg, data):
+    """The generator fitted on sample k05_s00 gives the stored parameters exactly."""
+    from stresstest import experiments as ex, netgen as ng
+    slots, links = data
+    _, _, prm = ex.fit_sample(slots, links, 5, 0)
+    mine = ng.param_table(prm).reset_index()
+    P = pd.read_csv(f"{ex.STAGE1_OUT}/params.csv", dtype={"category": str}, keep_default_na=False, na_values=[""])
+    P = P[P.sample_id == "k05_s00"].reset_index(drop=True)
+    mine["category"] = mine["category"].astype(str)
+    num = [c for c in mine.columns if c in P.columns and c != "category" and pd.api.types.is_numeric_dtype(P[c])]
+    assert list(mine.category) == list(P.category.astype(str))
+    np.testing.assert_allclose(mine[num].to_numpy(float), P[num].to_numpy(float), rtol=1e-12, atol=1e-12, equal_nan=True)
+
+
+@pytest.mark.parametrize("n", [4])
+def test_stored_runs_reproduced(cfg, data, n):
+    """Benchmark runs of the stored random sample of runs, simulated again from their ids alone, are identical."""
+    from stresstest import experiments as ex
+    slots, links = data
+    RS = pd.read_csv(f"{ex.EXP_OUT}/runs_sample.csv")
+    RS = RS[RS.network_id.str.endswith("_obs")]
+    S = pd.read_csv(f"{ex.STAGE1_OUT}/samples.csv")
+    for _, row in RS.iloc[np.random.default_rng(1).permutation(len(RS))[:n]].iterrows():
+        assert ex.rerun_experiment(slots, links, S, row) == row.y, (row.network_id, row.supplier, row.q)
+
+
+def test_ids_and_seeds_unchanged(cfg):
+    from stresstest import experiments as ex
+    RS = pd.read_csv(f"{ex.EXP_OUT}/runs_sample.csv").head(200)
+    assert all(ex.run_seed(r.network_id, int(r.q)) == r.seed for r in RS.itertuples())
+    assert all(ex.scenario_of(r.network_id, int(r.q)) == r.scenario_l1 for r in RS.itertuples())

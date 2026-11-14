@@ -126,20 +126,20 @@
         % REWRITTEN: the number macros of the notebooks were not loaded (the \input was commented out),
         % so \genValCoverageMin, \dataHOverallMin, \dataMouserFirst etc. were undefined.
         % They are loaded here if the report folder is found; otherwise each prints a TODO.
-        \IfFileExists{../report/numbers.tex}{\input{../report/numbers.tex}}{%
-          \IfFileExists{report/numbers.tex}{\input{report/numbers.tex}}{}}
-        \IfFileExists{../report/generation/numbers_generation.tex}{\input{../report/generation/numbers_generation.tex}}{%
-          \IfFileExists{report/generation/numbers_generation.tex}{\input{report/generation/numbers_generation.tex}}{}}
-        \providecommand{\genValCoverageMin}{\todo{genValCoverageMin: load report/generation/numbers\_generation.tex}}
-        \providecommand{\genValCoverageMax}{\todo{genValCoverageMax: load report/generation/numbers\_generation.tex}}
-        \providecommand{\dataHOverallMin}{\todo{dataHOverallMin: load report/numbers.tex}}
-        \providecommand{\dataHOverallMax}{\todo{dataHOverallMax: load report/numbers.tex}}
-        \providecommand{\dataHAllSuppliers}{\todo{dataHAllSuppliers: load report/numbers.tex}}
-        \providecommand{\dataMouserFirst}{\todo{dataMouserFirst: load report/numbers.tex}}
-        \providecommand{\dataMouserLast}{\todo{dataMouserLast: load report/numbers.tex}}
-        \providecommand{\dataLTRounded}{\todo{dataLTRounded: load report/numbers.tex}}
-        \providecommand{\dataLTBelowWeek}{\todo{dataLTBelowWeek: load report/numbers.tex}}
-        \graphicspath{{./}{../report/figures/}{../report/generation/}{report/figures/}{report/generation/}}
+        \IfFileExists{../results/antmicro/tables/numbers.tex}{\input{../results/antmicro/tables/numbers.tex}}{%
+          \IfFileExists{results/antmicro/tables/numbers.tex}{\input{results/antmicro/tables/numbers.tex}}{}}
+        \IfFileExists{../results/antmicro/generation/numbers_generation.tex}{\input{../results/antmicro/generation/numbers_generation.tex}}{%
+          \IfFileExists{results/antmicro/generation/numbers_generation.tex}{\input{results/antmicro/generation/numbers_generation.tex}}{}}
+        \providecommand{\genValCoverageMin}{\todo{genValCoverageMin: load results/antmicro/generation/numbers\_generation.tex}}
+        \providecommand{\genValCoverageMax}{\todo{genValCoverageMax: load results/antmicro/generation/numbers\_generation.tex}}
+        \providecommand{\dataHOverallMin}{\todo{dataHOverallMin: load results/antmicro/tables/numbers.tex}}
+        \providecommand{\dataHOverallMax}{\todo{dataHOverallMax: load results/antmicro/tables/numbers.tex}}
+        \providecommand{\dataHAllSuppliers}{\todo{dataHAllSuppliers: load results/antmicro/tables/numbers.tex}}
+        \providecommand{\dataMouserFirst}{\todo{dataMouserFirst: load results/antmicro/tables/numbers.tex}}
+        \providecommand{\dataMouserLast}{\todo{dataMouserLast: load results/antmicro/tables/numbers.tex}}
+        \providecommand{\dataLTRounded}{\todo{dataLTRounded: load results/antmicro/tables/numbers.tex}}
+        \providecommand{\dataLTBelowWeek}{\todo{dataLTBelowWeek: load results/antmicro/tables/numbers.tex}}
+        \graphicspath{{./}{../results/antmicro/figures/}{../results/antmicro/generation/}{results/antmicro/figures/}{results/antmicro/generation/}}
 
         \newcommand{\pone}{Product~1}   % XPF0004999
         \newcommand{\ptwo}{Product~2}   % 069-E49677AAA
@@ -1620,7 +1620,7 @@ $\mathrm{LS}$; $y^{(\ell)}_s$; $\ell$ & Lost sales of a run; disruption impact; 
 \end{longtable}
 }
 
-% NEW: unequal demand across products (run_demand.py, demand_eval.py; results in report/demand)
+% NEW: unequal demand across products (stresstest/demand.py, demand_eval.py; notebook 10; results in results/antmicro/demand)
 \section*{Appendix F: Unequal demand across products}
 \refstepcounter{section}\label{app:demand}
 
