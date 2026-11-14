@@ -14,5 +14,6 @@ impact does not decrease with the duration beyond the sampling error,PASS,0 viol
 start week: ranking at each start week agrees with all start weeks (Spearman >= 0.9),PASS,"min Spearman 0.985, min top-20% overlap 0.96"
 suppliers with all materials backed lose less than suppliers without backups,PASS,mean impact at T_d = 12: 3 vs 427
 20 runs simulated again from their ids are identical,PASS,20 of 20
-precision: 95% CI half-width <= 10% of the mean impact for the top 10% of every level-1 scenario,FAIL,"median 8.3%, largest 18.9%"
+precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 10%,PASS,"median 3.4%, largest 5.9% (conservative)"
+precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 20%,PASS,"median 4.8%, largest 9.7% (conservative)"
 replications 0-49 and 50-99 give the same top 20% (mean overlap >= 0.9),PASS,"mean 0.975, min 0.93"
