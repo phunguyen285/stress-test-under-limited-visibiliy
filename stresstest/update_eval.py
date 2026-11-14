@@ -25,6 +25,8 @@ from multiprocessing import Pool
 import numpy as np
 import pandas as pd
 from scipy import stats
+
+from stresstest.stats_tests import zeroed
 from sklearn.ensemble import GradientBoostingRegressor
 
 from stresstest import netgen as ng
@@ -138,7 +140,7 @@ def evaluate(generator="paper"):
                     o = dict(view=view, measure=meas, method=m, k=k, samples=int(g[m].notna().sum()), mean=g[m].mean())
                     if m != PRIMARY and PRIMARY in g:
                         d = (g[PRIMARY] - g[m]).dropna()
-                        o.update(diff=d.mean(), p=stats.wilcoxon(d).pvalue if len(d) > 5 and (d != 0).any() else np.nan)
+                        o.update(diff=d.mean(), p=stats.wilcoxon(zeroed(d)).pvalue if len(d) > 5 and (zeroed(d) != 0).any() else np.nan)
                     T.append(o)
     T = pd.DataFrame(T)
     T["p_holm"] = T.groupby(["view", "measure", "method"], group_keys=False)["p"].transform(
@@ -172,7 +174,7 @@ def evaluate(generator="paper"):
             for m, g in sel.groupby("method"):
                 for meas in ("spearman", "regret20"):
                     d = g[meas] - g[f"{meas}_other"]
-                    p = stats.wilcoxon(d).pvalue if len(d) > 5 and (d != 0).any() else np.nan
+                    p = stats.wilcoxon(zeroed(d)).pvalue if len(d) > 5 and (zeroed(d) != 0).any() else np.nan
                     print(f"  {view:12s} {m:36s} {meas:9s} {d.mean():+.3f}  (p = {p:.3f}, {len(d)} samples)")
 
     # the decision rule

@@ -24,6 +24,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from stresstest.stats_tests import zeroed
+
 from stresstest import experiments as ex
 
 
@@ -86,7 +88,7 @@ def tests_vs_benchmark(E, tag, measure="spearman"):
     for k, g in h.groupby(level="k"):
         for m in ("proposed", "rank average"):
             d = g[m] - g["benchmark"]
-            p = stats.wilcoxon(d).pvalue if (d != 0).any() and len(d) >= 5 else 1.0
+            p = stats.wilcoxon(zeroed(d)).pvalue if (zeroed(d) != 0).any() and len(d) >= 5 else 1.0
             res.append(dict(scenario=tag, measure=measure, method=m, k=k, samples=len(d), diff=d.mean(), p=p))
     R = pd.DataFrame(res)
     for m, g in R.groupby("method"):
@@ -107,7 +109,7 @@ def gain_vs_equal(E, tags):
     D["diff"] = D.gain - D.gain_equal
     res = []
     for k, g in D.groupby("k"):
-        p = stats.wilcoxon(g["diff"]).pvalue if len(g) >= 5 else 1.0
+        p = stats.wilcoxon(zeroed(g["diff"])).pvalue if len(g) >= 5 else 1.0
         res.append(dict(k=k, samples=len(g), gain=g.gain.mean(), gain_equal=g.gain_equal.mean(), diff=g["diff"].mean(),
                         p=p))
     R = pd.DataFrame(res)
