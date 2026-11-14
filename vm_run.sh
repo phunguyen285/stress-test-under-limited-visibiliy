@@ -28,7 +28,9 @@ git fetch -q origin $BR && git checkout -q $BR && git pull -q --no-rebase --no-e
 # library versions as the stored runs)
 pip install -q "pyyaml>=6.0" "pytest>=8.0" "nbclient>=0.10" "nbformat>=5.10" ipykernel
 pip freeze > $RES/logs/pip_freeze.txt
-python -m pytest -q tests/test_fast.py || { step "FAILED: fast tests"; gitpush "VM ($NET): fast tests failed"; finish 1; }
+# at the start only the tests of the code; the comparison of the results with the reference runs at the end, after the
+# notebooks have written their results (before, the files are those of the previous run)
+python -m pytest -q tests/test_fast.py -k "not reference" || { step "FAILED: fast tests"; gitpush "VM ($NET): fast tests failed"; finish 1; }
 if [ "$NET" = antmicro ] && [ -d data/generated/experiment ] && [ ! -d $RUNS/experiment ]; then
   step "runs of the former layout on disk (data/generated) moved to $RUNS"; rmdir $RUNS; mv data/generated $RUNS
 fi
@@ -51,7 +53,7 @@ for nb in $(ls notebooks/*.ipynb | sort); do
   fi
   gitpush "VM ($NET): notebook $id"
 done
-python -m pytest -q tests/test_fast.py && step "fast tests pass after the run"
+python -m pytest -q tests/test_fast.py && step "fast tests pass after the run (results = reference)" || step "results differ from the reference: see the test output above"
 step "all done"
 gitpush "VM ($NET): notebooks $FROM-$TO done"
 finish 0
