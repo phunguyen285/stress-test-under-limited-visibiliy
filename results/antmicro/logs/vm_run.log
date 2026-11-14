@@ -45,3 +45,43 @@ At gs://stress-test-phu-data/data/generated/**, worker process 3697 thread 12676
   
 
 === 2026-11-14 18:26 UTC FAILED: notebook 06 (executed copy with the error: results/antmicro/notebooks/06_ground_truth.ipynb)
+=== 2026-11-14 18:38 UTC set-up: antmicro, notebooks 06 to 16, bucket gs://stress-test-phu-data/data/generated
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+tests/test_fast.py: 12 warnings
+  /home/suresuite_support/stress-test-under-limited-visibiliy/stresstest/netgen.py:619: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+    t = {k: pd.read_csv(f"{prefix}.{k}.csv.gz", keep_default_na=False, na_values=[""], float_precision="round_trip",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 12 warnings in 58.42s
+=== 2026-11-14 18:39 UTC runs from the bucket (only files not on disk)
+=== 2026-11-14 18:40 UTC notebook 06: notebooks/06_ground_truth.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/06_ground_truth.ipynb: ran in 0.2 min
+checks: 18 passed, 0 failed
+At file://runs/antmicro/**, worker process 2569 thread 134586822063936 listed 7427...
+At gs://stress-test-phu-data/data/generated/**, worker process 2569 thread 134586822063936 listed 7427...
+  
+
+=== 2026-11-14 18:40 UTC notebook 07: notebooks/07_ground_truth_verification.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/07_ground_truth_verification.ipynb: ran in 0.2 min
+checks: 19 passed, 0 failed
+At file://runs/antmicro/**, worker process 2885 thread 135398820484928 listed 7427...
+At gs://stress-test-phu-data/data/generated/**, worker process 2885 thread 135398820484928 listed 7427...
+  
+
+=== 2026-11-14 18:40 UTC notebook 08: notebooks/08_tau_development.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/08_tau_development.ipynb: ran in 3.3 min
+checks: 0 passed, 0 failed
+At file://runs/antmicro/**, worker process 3214 thread 137236779816768 listed 7427...
+At gs://stress-test-phu-data/data/generated/**, worker process 3214 thread 137236779816768 listed 7427...
+  
+
