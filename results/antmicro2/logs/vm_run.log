@@ -44,3 +44,140 @@ notebooks/03_network_report.ipynb: ran in 0.2 min
 checks: 0 passed, 0 failed
   
 
+=== 2026-11-15 10:50 UTC notebook 04: notebooks/04_network_generation.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/tests/run_notebook.py", line 50, in <module>
+    nb = run(a.notebook, a.set, a.inplace, out=a.out)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/tests/run_notebook.py", line 23, in run
+    NotebookClient(nb, timeout=timeout, kernel_name="python3", resources={"metadata": {"path": "notebooks"}}).execute()
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 709, in async_execute
+    await self.async_execute_cell(
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+if RUN_GENERATION:
+    STOP_MASKS = []
+    for i in range(N_STOP):
+        order = ex.sample_order(slots, i)
+        for k in K_STOP:
+            STOP_MASKS.append(dict(sample_id=ex.sample_id(k, i), order=i, k=k, seed=ex.sample_seed(k, i),
+                                   prods=ng.mask_from_order(order, k)))
+    # curve_to: for the figure and the evaluation only (the curves run past the full size); P* does not depend on it
+    os.makedirs(ex.STAGE1_DIR, exist_ok=True)
+    SJOBS = [dict(slots=slots, links=links, prods=m["prods"], R=R, seed=m["seed"], n_rep=N_REP_EST,
+                  reuse_decline=ex.REUSE_DECLINE, reuse=ex.REUSE_FIT, lam=ex.STOP_LAMBDA, p_max=ex.STOP_P_MAX,
+                  curve_to=max(3 * m["k"], P_FULL // 2 + 1), out_prefix=ex.stage1_prefix(m["sample_id"]))
+             for m in STOP_MASKS]
+    t0 = time.time()
+    with Pool(N_JOBS) as pool:
+        SRES = pool.map(ng.run_stop, SJOBS, chunksize=1)
+    print(f"{len(SRES)} samples in {(time.time() - t0) / 60:.0f} min")
+    for m, r in zip(STOP_MASKS, SRES):
+        m.update(P_star=r["P_star"], capped=r["capped"], n_sup_obs=r["n_sup_obs"], n_revealed=r["n_revealed"])
+        seen = set(slots[slots["product"].isin(m["prods"]) & (slots.supplier.fillna("") != "")].supplier)
+        m["sup_share"] = len(seen & TRUE_SUP) / len(TRUE_SUP)
+
+    # the stage-1 data (ex.STAGE1_DIR): each sample's R networks at P* were written by the workers
+    # (<sample_id>.{slots,links,suppliers}.csv.gz); here one row per sample, the fitted parameters, and one row per network
+    # computed from the networks read back from disk, so that everything reported below comes from the saved data
+    pd.DataFrame([dict(sample_id=m["sample_id"], strategy="random", k=m["k"], j=m["order"], seed=m["seed"],
+                       n_products=m["n_revealed"], n_visible_suppliers=m["n_sup_obs"], visible_supplier_share=m["sup_share"],
+                       P_star=m["P_star"], capped=m["capped"], products=";".join(m["prods"])) for m in STOP_MASKS]
+                 ).to_csv(f"{ex.STAGE1_OUT}/samples.csv", index=False)
+    pd.concat([r["params"].reset_index().assign(sample_id=m["sample_id"]) for m, r in zip(STOP_MASKS, SRES)]
+              ).to_csv(f"{ex.STAGE1_OUT}/params.csv", index=False, float_format=ng.CSV_FLOAT)
+    RJOBS = [dict(sample_id=m["sample_id"], k=m["k"], j=m["order"], seed=m["seed"], stats=r["stats"])
+             for m, r in zip(STOP_MASKS, SRES)]          # stats: each network's statistics in the worker, before saving
+    with Pool(N_JOBS) as pool:
+        NETS = pd.DataFrame(sum(pool.map(ex.stage1_network_rows, RJOBS, chunksize=1), []))
+    NETS.to_csv(f"{ex.STAGE1_OUT}/networks.csv", index=False, float_format=ng.CSV_FLOAT)
+    size = sum(os.path.getsize(os.path.join(ex.STAGE1_DIR, f)) for f in os.listdir(ex.STAGE1_DIR)) / 2**20
+    print(f"stage-1 data in {ex.STAGE1_DIR}: {len(STOP_MASKS)} samples, {len(NETS)} networks, {size:.0f} MB; "
+          "every network read back from disk has the statistics it had when generated")
+# one row per sample, from the saved stage-1 data (the same in both modes)
+SM = pd.read_csv(f"{ex.STAGE1_OUT}/samples.csv").rename(columns={"j": "order", "n_visible_suppliers": "n_sup_obs"})
+print(f"{len(SM)} samples in {ex.STAGE1_OUT}/samples.csv")
+
+------------------
+
+
+[31m---------------------------------------------------------------------------[39m
+[31mFileNotFoundError[39m                         Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[5][39m[32m, line 41[39m
+[32m     37[39m     size = sum(os.path.getsize(os.path.join(ex.STAGE1_DIR, f)) [38;5;28;01mfor[39;00m f [38;5;28;01min[39;00m os.listdir(ex.STAGE1_DIR)) / [32m2[39m**[32m20[39m
+[32m     38[39m     print(f"stage-1 data in {ex.STAGE1_DIR}: {len(STOP_MASKS)} samples, {len(NETS)} networks, {size:.0f} MB; "
+[32m     39[39m           [33m"every network read back from disk has the statistics it had when generated"[39m)
+[32m     40[39m [38;5;66;03m# one row per sample, from the saved stage-1 data (the same in both modes)[39;00m
+[32m---> [39m[32m41[39m SM = pd.read_csv(f"{ex.STAGE1_OUT}/samples.csv").rename(columns={[33m"j"[39m: [33m"order"[39m, [33m"n_visible_suppliers"[39m: [33m"n_sup_obs"[39m})
+[32m     42[39m print(f"{len(SM)} samples in {ex.STAGE1_OUT}/samples.csv")
+
+[36mFile [39m[32m~/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/pandas/io/parsers/readers.py:1866[39m, in [36mread_csv[39m[34m(filepath_or_buffer, sep, delimiter, header, names, index_col, usecols, dtype, engine, converters, true_values, false_values, skipinitialspace, skiprows, skipfooter, nrows, na_values, keep_default_na, na_filter, skip_blank_lines, parse_dates, date_format, dayfirst, cache_dates, iterator, chunksize, compression, thousands, decimal, lineterminator, quotechar, quoting, doublequote, escapechar, comment, encoding, encoding_errors, dialect, on_bad_lines, low_memory, memory_map, float_precision, storage_options, dtype_backend)[39m
+[32m   1853[39m kwds_defaults = _refine_defaults_read(
+[32m   1854[39m     dialect,
+[32m   1855[39m     delimiter,
+[32m   (...)[39m[32m   1862[39m     lineterminator=lineterminator,
+[32m   1863[39m )
+[32m   1864[39m kwds.update(kwds_defaults)
+[32m-> [39m[32m1866[39m [38;5;28;01mreturn[39;00m [30;43m_read[39;49m[30;43m([39;49m[30;43mfilepath_or_buffer[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mkwds[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/pandas/io/parsers/readers.py:423[39m, in [36m_read[39m[34m(filepath_or_buffer, kwds)[39m
+[32m    420[39m             [38;5;28;01mreturn[39;00m result
+[32m    422[39m [38;5;66;03m# Create the parser.[39;00m
+[32m--> [39m[32m423[39m parser = [30;43mTextFileReader[39;49m[30;43m([39;49m[30;43mfilepath_or_buffer[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mkwds[39;49m[30;43m)[39;49m
+[32m    425[39m [38;5;28;01mif[39;00m chunksize [38;5;129;01mor[39;00m iterator:
+[32m    426[39m     [38;5;28;01mreturn[39;00m parser
+
+[36mFile [39m[32m~/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/pandas/io/parsers/readers.py:2721[39m, in [36mTextFileReader.__init__[39m[34m(self, f, engine, **kwds)[39m
+[32m   2718[39m     [38;5;28mself[39m.options[[33m"[39m[33mhas_index_names[39m[33m"[39m] = kwds[[33m"[39m[33mhas_index_names[39m[33m"[39m]
+[32m   2720[39m [38;5;28mself[39m.handles: IOHandles | [38;5;28;01mNone[39;00m = [38;5;28;01mNone[39;00m
+[32m-> [39m[32m2721[39m [38;5;28mself[39m._engine = [30;43mself[39;49m[30;43m.[39;49m[30;43m_make_engine[39;49m[30;43m([39;49m[30;43mf[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43mengine[39;49m[30;43m)[39;49m
+
+[36mFile [39m[32m~/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/pandas/io/parsers/readers.py:2988[39m, in [36mTextFileReader._make_engine[39m[34m(self, f, engine)[39m
+[32m   2983[39m is_text = engine [38;5;129;01min[39;00m ([33m"[39m[33mpython[39m[33m"[39m, [33m"[39m[33mpython-fwf[39m[33m"[39m) [38;5;129;01mor[39;00m (
+[32m   2984[39m     engine == [33m"[39m[33mc[39m[33m"[39m
+[32m   2985[39m     [38;5;129;01mand[39;00m [38;5;28mself[39m.options.get([33m"[39m[33mencoding[39m[33m"[39m, [33m"[39m[33mutf-8[39m[33m"[39m) [38;5;129;01mnot[39;00m [38;5;129;01min[39;00m ([38;5;28;01mNone[39;00m, [33m"[39m[33mutf-8[39m[33m"[39m)
+[32m   2986[39m )
+[32m   2987[39m mode = [33m"[39m[33mr[39m[33m"[39m [38;5;28;01mif[39;00m is_text [38;5;28;01melse[39;00m [33m"[39m[33mrb[39m[33m"[39m
+[32m-> [39m[32m2988[39m [38;5;28mself[39m.handles = [30;43mget_handle[39;49m[30;43m([39;49m
+[32m   2989[39m [30;43m    [39;49m[30;43mf[39;49m[30;43m,[39;49m
+[32m   2990[39m [30;43m    [39;49m[30;43mmode[39;49m[30;43m,[39;49m
+[32m   2991[39m [30;43m    [39;49m[30;43mencoding[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43moptions[39;49m[30;43m.[39;49m[30;43mget[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mencoding[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43;01mNone[39;49;00m[30;43m)[39;49m[30;43m,[39;49m
+[32m   2992[39m [30;43m    [39;49m[30;43mcompression[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43moptions[39;49m[30;43m.[39;49m[30;43mget[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mcompression[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43;01mNone[39;49;00m[30;43m)[39;49m[30;43m,[39;49m
+[32m   2993[39m [30;43m    [39;49m[30;43mmemory_map[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43moptions[39;49m[30;43m.[39;49m[30;43mget[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mmemory_map[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43;01mFalse[39;49;00m[30;43m)[39;49m[30;43m,[39;49m
+[32m   2994[39m [30;43m    [39;49m[30;43mis_text[39;49m[30;43m=[39;49m[30;43mis_text[39;49m[30;43m,[39;49m
+[32m   2995[39m [30;43m    [39;49m[30;43merrors[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43moptions[39;49m[30;43m.[39;49m[30;43mget[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mencoding_errors[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m"[39;49m[30;43mstrict[39;49m[30;43m"[39;49m[30;43m)[39;49m[30;43m,[39;49m
+[32m   2996[39m [30;43m    [39;49m[30;43mstorage_options[39;49m[30;43m=[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43moptions[39;49m[30;43m.[39;49m[30;43mget[39;49m[30;43m([39;49m[30;43m"[39;49m[30;43mstorage_options[39;49m[30;43m"[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43;01mNone[39;49;00m[30;43m)[39;49m[30;43m,[39;49m
+[32m   2997[39m [30;43m[39;49m[30;43m)[39;49m
+[32m   2998[39m [38;5;28;01massert[39;00m [38;5;28mself[39m.handles [38;5;129;01mis[39;00m [38;5;129;01mnot[39;00m [38;5;28;01mNone[39;00m
+[32m   2999[39m f = [38;5;28mself[39m.handles.handle
+
+[36mFile [39m[32m~/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/pandas/io/common.py:948[39m, in [36mget_handle[39m[34m(path_or_buf, mode, encoding, compression, memory_map, is_text, errors, storage_options)[39m
+[32m    939[39m         handle = [38;5;28mopen[39m(
+[32m    940[39m             handle,
+[32m    941[39m             ioargs.mode,
+[32m   (...)[39m[32m    944[39m             newline=[33m"[39m[33m"[39m,
+[32m    945[39m         )
+[32m    946[39m     [38;5;28;01melse[39;00m:
+[32m    947[39m         [38;5;66;03m# Binary mode[39;00m
+[32m--> [39m[32m948[39m         handle = [30;43mopen[39;49m[30;43m([39;49m[30;43mhandle[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43mioargs[39;49m[30;43m.[39;49m[30;43mmode[39;49m[30;43m)[39;49m
+[32m    949[39m     handles.append(handle)
+[32m    951[39m [38;5;66;03m# Convert BytesIO or file objects passed with an encoding[39;00m
+
+[31mFileNotFoundError[39m: [Errno 2] No such file or directory: 'results/antmicro2/stage1/samples.csv'
+
+  
+
+=== 2026-11-15 10:50 UTC FAILED: notebook 04 (executed copy with the error: results/antmicro2/notebooks/04_network_generation.ipynb)
