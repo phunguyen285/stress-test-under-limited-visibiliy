@@ -1,0 +1,6 @@
+check,result,detail
+every sample finished,PASS,300 of 300
+no block simulated (every block from notebook 09's runs),PASS,
+procedure scores equal notebook 09's,PASS,
+predictions of the newly visible suppliers equal notebook 09's,PASS,
+every prediction finite,PASS,

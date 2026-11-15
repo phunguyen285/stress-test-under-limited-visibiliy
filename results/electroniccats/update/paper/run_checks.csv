@@ -1,0 +1,8 @@
+check,result,detail
+samples finished,300,
+blocks from the main run's files (share),1.0,
+blocks simulated,0,
+predictions finite,True,
+every k' of every sample present,True,
+procedure scores equal the main run's,True,0 of 300 samples differ; largest relative difference 0.00e+00
+predictions of the newly visible suppliers equal the main run's,True,0 of 300 samples differ; largest relative difference 2.47e-16
