@@ -30,6 +30,8 @@ class Config:
     trace: object = field(default_factory=list)       # [[supplier, scenario], ...] or "auto"
     inspect: dict = field(default_factory=dict)        # notebook 16: the sample and the run it opens by default
     network_dir: str = ""                              # read the network from here instead of results/<network>/network
+    gt_reps: int = None                                # ground-truth replications per level-2 scenario (None: the
+                                                       # default, 100); raised where 100 miss the precision target
     overrides: dict = field(default_factory=dict)      # settings of stresstest.experiments changed for this config only
                                                        # (the smoke test: tiny sizes); empty for the real networks
 
@@ -85,6 +87,8 @@ def setup(network, chdir=True):
     ex.DEM_OUT = cfg.out("demand")
     ex.STOP_K = tuple(cfg.k)
     ex.STOP_SAMPLES = cfg.samples_per_k
+    if cfg.gt_reps is not None:
+        ex.GT_REPS = int(cfg.gt_reps)
     ex.GT_TRACE = tuple(tuple(t) for t in cfg.trace) if cfg.trace != "auto" else _auto_trace(cfg)
     for name, value in cfg.overrides.items():          # smoke test only
         if not hasattr(ex, name):
