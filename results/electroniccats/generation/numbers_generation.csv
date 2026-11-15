@@ -1,0 +1,91 @@
+macro,tex,value,description
+\genStopPstarFive,8,8.0,Median stopping size P* over the samples of size k = 5
+\genStopPstarTen,15,15.0,Median stopping size P* over the samples of size k = 10
+\genStopPstarFifteen,23,23.0,Median stopping size P* over the samples of size k = 15
+\genStopPstarTwenty,30,30.0,Median stopping size P* over the samples of size k = 20
+\genStopPstarTwentyFive,38,38.0,Median stopping size P* over the samples of size k = 25
+\genStopPstarThirty,44,44.0,Median stopping size P* over the samples of size k = 30
+\genStopLambda,2,2.0,Growth factor lambda of the stopping rule
+\genStopRatioMin,1.20,1.2,Smallest P*/k over the samples
+\genStopRatioMax,2.80,2.8,Largest P*/k over the samples
+\genStopImproved,251,251.0,Samples whose error at P* is below the observed-only error
+\genStopSamples,300,300.0,Samples in the stopping-rule study
+\genStopSamplesPerK,50,50.0,Samples of visible products per k
+\genStopRatioMedian,1.52,1.52,Median P*/k over the samples
+\genStopErrObsFive,0.357,0.357,"Mean error, observed subnetwork alone, k = 5"
+\genStopErrStarFive,0.306,0.306,"Mean error at P*, k = 5"
+\genStopReductionFive,14,14.0,"Error reduction (%) at P*, k = 5"
+\genStopImprovedFive,50,50.0,"Samples improved at P* (of 50), k = 5"
+\genStopErrObsTen,0.281,0.281,"Mean error, observed subnetwork alone, k = 10"
+\genStopErrStarTen,0.244,0.244,"Mean error at P*, k = 10"
+\genStopReductionTen,13,13.0,"Error reduction (%) at P*, k = 10"
+\genStopImprovedTen,50,50.0,"Samples improved at P* (of 50), k = 10"
+\genStopErrObsFifteen,0.229,0.229,"Mean error, observed subnetwork alone, k = 15"
+\genStopErrStarFifteen,0.201,0.201,"Mean error at P*, k = 15"
+\genStopReductionFifteen,12,12.0,"Error reduction (%) at P*, k = 15"
+\genStopImprovedFifteen,49,49.0,"Samples improved at P* (of 50), k = 15"
+\genStopErrObsTwenty,0.189,0.189,"Mean error, observed subnetwork alone, k = 20"
+\genStopErrStarTwenty,0.173,0.173,"Mean error at P*, k = 20"
+\genStopReductionTwenty,8,8.0,"Error reduction (%) at P*, k = 20"
+\genStopImprovedTwenty,48,48.0,"Samples improved at P* (of 50), k = 20"
+\genStopErrObsTwentyFive,0.156,0.156,"Mean error, observed subnetwork alone, k = 25"
+\genStopErrStarTwentyFive,0.150,0.15,"Mean error at P*, k = 25"
+\genStopReductionTwentyFive,4,4.0,"Error reduction (%) at P*, k = 25"
+\genStopImprovedTwentyFive,32,32.0,"Samples improved at P* (of 50), k = 25"
+\genStopErrObsThirty,0.128,0.128,"Mean error, observed subnetwork alone, k = 30"
+\genStopErrStarThirty,0.130,0.13,"Mean error at P*, k = 30"
+\genStopReductionThirty,-2,-2.0,"Error reduction (%) at P*, k = 30"
+\genStopImprovedThirty,22,22.0,"Samples improved at P* (of 50), k = 30"
+\genMatchObsFive,25,25.0,"Observed suppliers with error at most 20 percentile points (%), observed subnetwork, k = 5"
+\genMatchGenFive,31,31.0,"Observed suppliers with error at most 20 percentile points (%), generated networks, k = 5"
+\genSdReductionFive,3,3.0,"Reduction (%) of the standard deviation of the mean error across samples, k = 5"
+\genStopGainFive,4.5,4.5,"Mean gain (percentile points) of the generated networks, k = 5"
+\genStopGainLoFive,4.1,4.1,"Lower bound of its 95% confidence interval, k = 5"
+\genStopGainHiFive,5.0,5.0,"Upper bound of its 95% confidence interval, k = 5"
+\genMatchObsTen,44,44.0,"Observed suppliers with error at most 20 percentile points (%), observed subnetwork, k = 10"
+\genMatchGenTen,49,49.0,"Observed suppliers with error at most 20 percentile points (%), generated networks, k = 10"
+\genSdReductionTen,6,6.0,"Reduction (%) of the standard deviation of the mean error across samples, k = 10"
+\genStopGainTen,3.6,3.6,"Mean gain (percentile points) of the generated networks, k = 10"
+\genStopGainLoTen,3.2,3.2,"Lower bound of its 95% confidence interval, k = 10"
+\genStopGainHiTen,4.0,4.0,"Upper bound of its 95% confidence interval, k = 10"
+\genMatchObsFifteen,54,54.0,"Observed suppliers with error at most 20 percentile points (%), observed subnetwork, k = 15"
+\genMatchGenFifteen,61,61.0,"Observed suppliers with error at most 20 percentile points (%), generated networks, k = 15"
+\genSdReductionFifteen,22,22.0,"Reduction (%) of the standard deviation of the mean error across samples, k = 15"
+\genStopGainFifteen,2.7,2.7,"Mean gain (percentile points) of the generated networks, k = 15"
+\genStopGainLoFifteen,2.4,2.4,"Lower bound of its 95% confidence interval, k = 15"
+\genStopGainHiFifteen,3.1,3.1,"Upper bound of its 95% confidence interval, k = 15"
+\genMatchObsTwenty,64,64.0,"Observed suppliers with error at most 20 percentile points (%), observed subnetwork, k = 20"
+\genMatchGenTwenty,69,69.0,"Observed suppliers with error at most 20 percentile points (%), generated networks, k = 20"
+\genSdReductionTwenty,19,19.0,"Reduction (%) of the standard deviation of the mean error across samples, k = 20"
+\genStopGainTwenty,1.6,1.6,"Mean gain (percentile points) of the generated networks, k = 20"
+\genStopGainLoTwenty,1.3,1.3,"Lower bound of its 95% confidence interval, k = 20"
+\genStopGainHiTwenty,1.9,1.9,"Upper bound of its 95% confidence interval, k = 20"
+\genMatchObsTwentyFive,72,72.0,"Observed suppliers with error at most 20 percentile points (%), observed subnetwork, k = 25"
+\genMatchGenTwentyFive,77,77.0,"Observed suppliers with error at most 20 percentile points (%), generated networks, k = 25"
+\genSdReductionTwentyFive,27,27.0,"Reduction (%) of the standard deviation of the mean error across samples, k = 25"
+\genStopGainTwentyFive,0.6,0.6,"Mean gain (percentile points) of the generated networks, k = 25"
+\genStopGainLoTwentyFive,0.3,0.3,"Lower bound of its 95% confidence interval, k = 25"
+\genStopGainHiTwentyFive,0.9,0.9,"Upper bound of its 95% confidence interval, k = 25"
+\genMatchObsThirty,79,79.0,"Observed suppliers with error at most 20 percentile points (%), observed subnetwork, k = 30"
+\genMatchGenThirty,82,82.0,"Observed suppliers with error at most 20 percentile points (%), generated networks, k = 30"
+\genSdReductionThirty,31,31.0,"Reduction (%) of the standard deviation of the mean error across samples, k = 30"
+\genStopGainThirty,-0.2,-0.2,"Mean gain (percentile points) of the generated networks, k = 30"
+\genStopGainLoThirty,-0.5,-0.5,"Lower bound of its 95% confidence interval, k = 30"
+\genStopGainHiThirty,0.1,0.1,"Upper bound of its 95% confidence interval, k = 30"
+\genValWithinFive,33,33.0,"Statistics with relative error at most 10% (%), k = 5"
+\genValWithinTen,46,46.0,"Statistics with relative error at most 10% (%), k = 10"
+\genValWithinFifteen,62,62.0,"Statistics with relative error at most 10% (%), k = 15"
+\genValWithinTwenty,68,68.0,"Statistics with relative error at most 10% (%), k = 20"
+\genValWithinTwentyFive,80,80.0,"Statistics with relative error at most 10% (%), k = 25"
+\genValWithinThirty,83,83.0,"Statistics with relative error at most 10% (%), k = 30"
+\genValBackupPlateau,30,30.0,Smallest k from which the backup error no longer decreases significantly
+\genValBackupPBefore,0.017,0.017,p of the paired test for the step to the plateau size (backup error)
+\genValBackupPAfter,nan,,Smallest p of the paired tests beyond the plateau size (backup error)
+\genValLargestFive,59.5,59.5,"Largest median relative error (%) of the five statistics in the paper, k = 5"
+\genValLargestTen,36.1,36.1,"Largest median relative error (%) of the five statistics in the paper, k = 10"
+\genValLargestFifteen,19.8,19.8,"Largest median relative error (%) of the five statistics in the paper, k = 15"
+\genValLargestTwenty,10.7,10.7,"Largest median relative error (%) of the five statistics in the paper, k = 20"
+\genValLargestTwentyFive,9.1,9.1,"Largest median relative error (%) of the five statistics in the paper, k = 25"
+\genValLargestThirty,7.7,7.7,"Largest median relative error (%) of the five statistics in the paper, k = 30"
+\genValCoverageMin,17,17.0,Smallest coverage (%) of the ground truth by a sample's 5-95% range
+\genValCoverageMax,50,50.0,Largest coverage (%) of the ground truth by a sample's 5-95% range

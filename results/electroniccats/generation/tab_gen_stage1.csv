@@ -1,0 +1,15 @@
+,5,10,15,20,25,30
+Observed suppliers,55,70,82,91,99,105
+"Stopping size: $P^*$, median",8,15,23,30,38,44
+"Stopping size: $P^*$, range",6--14,13--25,21--31,26--36,32--48,40--50
+"Stopping size: Generated products, $1-k/P^*$",42\%,36\%,35\%,33\%,34\%,32\%
+Mean error (percentile points): Observed subnetwork,35.7,28.1,22.9,18.9,15.6,12.8
+Mean error (percentile points): Generated networks,31.2,24.5,20.1,17.3,15.0,13.0
+Observed suppliers with $e_s\le 10$ percentile points: Observed subnetwork,3\%,13\%,27\%,40\%,52\%,63\%
+Observed suppliers with $e_s\le 10$ percentile points: Generated networks,6\%,14\%,23\%,33\%,42\%,50\%
+Observed suppliers with $e_s\le 20$ percentile points: Observed subnetwork,25\%,44\%,54\%,64\%,72\%,79\%
+Observed suppliers with $e_s\le 20$ percentile points: Generated networks,31\%,49\%,61\%,69\%,77\%,82\%
+Standard deviation of the mean error across samples: Observed subnetwork,5.8,5.2,3.6,3.1,2.8,2.3
+Standard deviation of the mean error across samples: Generated networks,5.6,4.9,2.8,2.5,2.0,1.6
+"Samples with smaller mean error, generated networks",50/50,50/50,50/50,48/50,32/50,23/50
+"Mean gain [95\% CI], percentile points","\makecell[r]{4.5\\[4.1, 5.0]}","\makecell[r]{3.6\\[3.2, 4.0]}","\makecell[r]{2.7\\[2.4, 3.1]}","\makecell[r]{1.6\\[1.3, 1.9]}","\makecell[r]{0.6\\[0.3, 0.9]}","\makecell[r]{-0.2\\[-0.5, 0.1]}"
