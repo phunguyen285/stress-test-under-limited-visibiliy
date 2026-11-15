@@ -1,6 +1,6 @@
-# Queue of 2026-11-14 23:57 UTC
+# Queue of 2026-11-15 09:40 UTC
 
 | job | result | started | finished |
 |---|---|---|---|
-| antmicro 08 17 | done | 23:57 | 01:05 |
-| electroniccats 01 03 | FAILED: 2026-11-15 01:11 UTC FAILED: notebook 02 (executed copy with the error: results/electroniccats/notebooks/02_suppliers_leadtimes.ipynb) | 01:05 | 01:11 |
+| electroniccats 01 17 | FAILED: 2026-11-15 10:08 UTC FAILED: notebook 04 (executed copy with the error: results/electroniccats/notebooks/04_network_generation.ipynb) | 09:40 | 10:08 |
+| antmicro2 01 17 | FAILED: 2026-11-15 10:50 UTC FAILED: notebook 04 (executed copy with the error: results/antmicro2/notebooks/04_network_generation.ipynb) | 10:08 | 10:50 |
