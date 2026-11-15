@@ -6,7 +6,7 @@ runs: runs/antmicro                    # every single run (not in git), mirrored
 bucket: gs://stress-test-phu-data/data/generated   # this network's runs were stored here before the reorganisation
 licence_rule: repository               # licence decided by GitHub's repository licence (as in the paper)
 lcsc: false                            # part numbers come with manufacturer + MPN
-merge_products: {}                     # board -> product, for boards sold as one product
+same_product_boards: {}                     # board -> product, for boards sold as one product
 k: [5, 10, 15, 20, 25, 30, 35, 40]     # observed products per sample
 samples_per_k: 50                      # draws j = 0..49 (reported); development draws 50..54 choose tau
 trace: [[Murata, T53_D08], [Bourns, T53_D08], [Texas Instruments, T53_D08]]   # disruptions traced week by week

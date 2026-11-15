@@ -9,7 +9,7 @@ runs: runs/smoke/runs
 bucket: ""
 licence_rule: repository
 lcsc: false
-merge_products: {}
+same_product_boards: {}
 k: [5, 10, 15]                 # three k, so that the view k' = k + 10 exists
 samples_per_k: 2
 trace: [[Murata, T53_D08]]

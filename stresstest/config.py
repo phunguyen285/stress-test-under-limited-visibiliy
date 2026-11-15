@@ -23,10 +23,11 @@ class Config:
     bucket: str
     licence_rule: str = "repository"
     lcsc: bool = False
-    merge_products: dict = field(default_factory=dict)
+    same_product_boards: dict = field(default_factory=dict)   # product -> boards that are versions of it with
+                                                       # identical parts: one board is kept (notebook 01)
     k: list = field(default_factory=lambda: [5, 10, 15, 20, 25, 30, 35, 40])
     samples_per_k: int = 50
-    trace: list = field(default_factory=list)
+    trace: object = field(default_factory=list)       # [[supplier, scenario], ...] or "auto"
     inspect: dict = field(default_factory=dict)        # notebook 16: the sample and the run it opens by default
     network_dir: str = ""                              # read the network from here instead of results/<network>/network
     overrides: dict = field(default_factory=dict)      # settings of stresstest.experiments changed for this config only
@@ -43,6 +44,20 @@ class Config:
     def data(self):
         """The network itself (notebooks 01-02): slots, qualified, products, ..."""
         return self.network_dir or self.out("network")
+
+
+def _auto_trace(cfg, n=3, scenario="T53_D08"):
+    """The disruptions traced week by week (notebooks 06-07) when the config says "auto": the n suppliers that serve
+    the most products (ties by name), at the 8-week outage from week 53. Empty before the network exists."""
+    import pandas as pd
+    path = os.path.join(ROOT, cfg.data, "slots.csv")
+    if not os.path.exists(path):
+        return ()
+    s = pd.read_csv(path, keep_default_na=False)
+    s = s[s.supplier != ""]
+    breadth = s.groupby("supplier")["product"].nunique().reset_index().sort_values(["product", "supplier"],
+                                                                                   ascending=[False, True])
+    return tuple((sup, scenario) for sup in breadth.supplier.head(n))
 
 
 def setup(network, chdir=True):
@@ -70,7 +85,7 @@ def setup(network, chdir=True):
     ex.DEM_OUT = cfg.out("demand")
     ex.STOP_K = tuple(cfg.k)
     ex.STOP_SAMPLES = cfg.samples_per_k
-    ex.GT_TRACE = tuple(tuple(t) for t in cfg.trace)
+    ex.GT_TRACE = tuple(tuple(t) for t in cfg.trace) if cfg.trace != "auto" else _auto_trace(cfg)
     for name, value in cfg.overrides.items():          # smoke test only
         if not hasattr(ex, name):
             raise KeyError(f"configs/{network}.yaml overrides unknown setting {name}")
