@@ -12,5 +12,7 @@ lcsc: false
 same_product_boards: {}
 k: [5, 10, 15, 20, 25, 30, 35, 40]
 samples_per_k: 50
+gt_reps: 200                           # 100 replications missed notebook 06's precision target for the top 20% (largest
+                                       # 10.8% > 10%); 200 shrink it by 1/sqrt(2)
 trace: [[Murata, T53_D08], [Bourns, T53_D08], [Texas Instruments, T53_D08]]
 inspect: {sample: k20_s00, runs_file: runs_sample.csv, supplier: null, q: null}
