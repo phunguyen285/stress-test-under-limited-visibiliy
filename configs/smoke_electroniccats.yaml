@@ -18,11 +18,11 @@ inspect:
   supplier: null
   q: null
 network_dir: results/electroniccats/network
+gt_reps: 6                             # the real path of electroniccats.yaml: more replications than on disk (4)
 overrides:
   GT_STARTS:
   - 53
   - 58
-  GT_REPS: 4
   GT_DETAIL_REPS: 1
   EXP_PER_SCENARIO: 2
   GEN_R: 3

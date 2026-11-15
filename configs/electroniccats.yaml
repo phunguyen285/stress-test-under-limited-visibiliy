@@ -15,5 +15,7 @@ same_product_boards:                   # versions of one badge with identical pa
     - Bsides_2024_Staff
 k: [5, 10, 15, 20, 25, 30]             # author decision: k <= 30
 samples_per_k: 50
+gt_reps: 500                           # 100 replications missed notebook 06's precision target (95% CI half-width <= 10%
+                                       # of the mean for the top 20%: largest 19.5%); 500 shrink it by 1/sqrt(5)
 trace: auto                            # the three suppliers that serve the most products, 8-week outage
 inspect: {sample: k20_s00, runs_file: runs_sample.csv, supplier: null, q: null}   # null: the first benchmark run of the sample
