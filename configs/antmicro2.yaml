@@ -1,0 +1,16 @@
+# Antmicro rebuilt with the current BOM reader (step 3 of the roadmap). Every repository is read at the commit of the
+# paper's screening (results/antmicro2/network/repos_used.csv), so only the reader differs from the paper's network
+# (configs/antmicro.yaml, results/antmicro: the paper's version, kept unchanged). Own results and bucket folder, so no
+# run of the paper's network is reused.
+network: antmicro2
+org: antmicro
+results: results/antmicro2
+runs: runs/antmicro2
+bucket: gs://stress-test-phu-data/antmicro2
+licence_rule: repository
+lcsc: false
+same_product_boards: {}
+k: [5, 10, 15, 20, 25, 30, 35, 40]
+samples_per_k: 50
+trace: [[Murata, T53_D08], [Bourns, T53_D08], [Texas Instruments, T53_D08]]
+inspect: {sample: k20_s00, runs_file: runs_sample.csv, supplier: null, q: null}
