@@ -17,3 +17,365 @@ notebooks/01_map_network.ipynb: ran in 4.1 min
 checks: 0 passed, 0 failed
   
 
+=== 2026-11-15 01:11 UTC notebook 02: notebooks/02_suppliers_leadtimes.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/tests/run_notebook.py", line 50, in <module>
+    nb = run(a.notebook, a.set, a.inplace, out=a.out)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/tests/run_notebook.py", line 23, in run
+    NotebookClient(nb, timeout=timeout, kernel_name="python3", resources={"metadata": {"path": "notebooks"}}).execute()
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 709, in async_execute
+    await self.async_execute_cell(
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+import unicodedata
+from urllib.parse import quote
+
+
+def _cache(key):
+    kind = "tolerant" if key.startswith("tolerant|") else "keyword" if key.startswith("kw|") else "exact"
+    name = f"{hashlib.sha1(key.encode()).hexdigest()}.json"
+    path = f"{FOLDERS[kind]}/{name}"
+    old = f"{FOLDERS['exact']}/{name}"                  # earlier notebook versions kept everything in cache/mouser
+    if kind != "exact" and not os.path.exists(path) and os.path.exists(old):
+        shutil.move(old, path)
+    return path
+
+
+class MouserStop(Exception):
+    """No further call can succeed now (key refused, daily limit, network down): the run stops, the cache is kept."""
+
+
+class MouserQueryError(Exception):
+    """Mouser refused this one request (e.g. a part number it cannot parse): recorded for that part, the run goes on."""
+
+
+def _call(path, body, tries=4):
+    """One Mouser call, returns the JSON. Per-minute throttling, server and network errors are retried after a pause;
+    if they persist the run stops (MouserStop). An error about the request itself raises MouserQueryError at once."""
+    import requests
+    why = ""
+    for t in range(tries):
+        if t:
+            time.sleep(30 * t)
+        try:
+            r = requests.post(f"https://api.mouser.com/api/v1/search/{path}?apiKey={MOUSER_KEY}", json=body, timeout=60)
+        except requests.RequestException as e:
+            why = f"network: {e}"
+            continue
+        try:
+            js = r.json()
+        except ValueError:
+            js = {}
+        errs = "; ".join(str(e.get("Message") or e.get("Code") or e) if isinstance(e, dict) else str(e)
+                         for e in (js.get("Errors") or []))
+        text = f"HTTP {r.status_code}: {errs or r.text[:300]}"
+        low = text.lower()
+        if re.search(r"per day|daily|unique identifier|api ?key|unauthori[sz]ed|forbidden", low) or r.status_code in (401, 403):
+            global MOUSER_KEY
+            rest = MOUSER_KEYS[MOUSER_KEYS.index(MOUSER_KEY) + 1:] if MOUSER_KEY in MOUSER_KEYS else []
+            if rest:                                                      # daily limit of this key: the next key
+                print(f"Mouser key {MOUSER_KEYS.index(MOUSER_KEY) + 1} stopped ({text[:80]}); going on with key "
+                      f"{MOUSER_KEYS.index(rest[0]) + 1}")
+                MOUSER_KEY = rest[0]
+                return _call(path, body, tries)
+            raise MouserStop(text)                                        # every key at its limit: stop for today
+        if r.status_code == 429 or r.status_code >= 500 or re.search(r"per minute|too many|exceed|timeout", low):
+            why = text                                                    # throttled or server busy: wait, retry
+            continue
+        if errs or r.status_code >= 400:
+            raise MouserQueryError(text)                                  # about this request only
+        time.sleep(2.1)                                                   # Mouser: 30 calls per minute
+        return js
+    raise MouserStop(f"failed {tries} times: {why}")
+
+
+def _post(path, body):
+    return (_call(path, body).get("SearchResults") or {}).get("Parts") or []
+
+
+def _load(key):
+    with open(_cache(key)) as f:
+        return json.load(f)
+
+
+CACHE_VERSION = 2   # v1 kept only listings whose part number was identical character by character, and so saved
+                    # parts Mouser writes differently (47151-1001 for 471511001) as "nothing found"
+
+
+def _stale(key):
+    """Query (again): never saved, or saved with no listing by the old exact-search code. A part Mouser refused is
+    saved with the error and not asked again (CLEAR_CACHE = "errors" retries those)."""
+    if not os.path.exists(_cache(key)):
+        return True
+    rec = _load(key)
+    exact = not key.startswith(("tolerant|", "kw|"))
+    return exact and rec.get("v", 1) < CACHE_VERSION and not rec.get("parts") and not rec.get("error")
+
+
+def _save(key, **rec):
+    with open(_cache(key), "w") as f:
+        json.dump(dict(query=key.split("|", 1)[-1], date=QUERY_DATE, v=CACHE_VERSION, **rec), f)
+
+
+def mouser_exact(mpns):
+    """Exact search, up to 10 part numbers per call. Every returned listing that is the same part as a query
+    (identical, or differing only in spaces, dashes or a packaging suffix) is saved with that query."""
+    todo = [m for m in mpns if _stale(m)]
+    if not (todo and MOUSER_KEY):
+        return
+    try:
+        parts = _post("partnumber", {"SearchByPartRequest": {"mouserPartNumber": "|".join(todo), "partSearchOptions": "Exact"}})
+    except MouserQueryError as e:
+        if len(todo) == 1:                                    # Mouser refuses this part number: record why, go on
+            _save(todo[0], parts=[], error=str(e))
+            return
+        for m in todo:                                        # one refused part number spoils the batch: one by one
+            mouser_exact([m])
+        return
+    for m in todo:
+        _save(m, parts=[p for p in parts if match_quality(m, p.get("ManufacturerPartNumber"))])
+
+
+def mouser_tolerant(m):
+    """Keyword search for one part number (Mouser matches it loosely); all returned listings are cached. Bracketed
+    suffixes and unusual characters are left out of the keyword (BM02B-SRSS-TB for BM02B-SRSS-TB(LF)(SN)); a listing is
+    still accepted only if it matches the full BOM part number (match_quality)."""
+    key = f"tolerant|{m}"
+    if _stale(key) and MOUSER_KEY:
+        kw = re.sub(r"\s+", " ", re.sub(r"\([^)]*\)|[^A-Za-z0-9\-./+#, ]", " ", m)).strip() or m
+        try:
+            _save(key, keyword=kw, parts=_post("keyword", {"SearchByKeywordRequest": {
+                "keyword": kw, "records": 50, "startingRecord": 0, "searchOptions": "", "searchWithYourSignUpLanguage": ""}}))
+        except MouserQueryError as e:
+            _save(key, parts=[], error=str(e))
+    return _load(key) if os.path.exists(_cache(key)) else None
+
+
+def norm_mpn(s):
+    return re.sub(r"[^A-Z0-9]", "", str(s).upper())
+
+
+def match_quality(ours, theirs):
+    """How Mouser's part number relates to the BOM's; None if it is a different part."""
+    a, b = norm_mpn(ours), norm_mpn(theirs)
+    if not a or not b:
+        return None
+    if re.sub(r"\s", "", str(theirs)).upper() == str(ours).upper():
+        return "exact"
+    if a == b:
+        return "normalized"
+    if b.startswith(a) and len(b) - len(a) <= 6 and len(a) >= 6:
+        return "packaging_suffix"
+    if a.startswith(b) and re.fullmatch(r"(ND|CT|TR|DKR|CUT|REEL)", a[len(b):]) and len(b) >= 6:
+        return "distributor_suffix"
+    return None
+
+
+ACQUIRED = {"CYPRESS": "INFINEON", "INTERNATIONALRECTIFIER": "INFINEON", "ATMEL": "MICROCHIP",
+            "MICROSEMI": "MICROCHIP", "MICREL": "MICROCHIP", "MAXIM": "ANALOGDEVICES", "LINEARTECH": "ANALOGDEVICES",
+            "XILINX": "AMD", "FAIRCHILD": "ONSEMI", "ONSEMICONDUCTOR": "ONSEMI", "INTERSIL": "RENESAS",
+            "INTEGRATEDDEVICE": "RENESAS", "IDT": "RENESAS", "SILICONLAB": "SKYWORKS", "AVX": "KYOCERAAVX",
+            "SPANSION": "INFINEON", "FREESCALE": "NXP", "BURRBROWN": "TEXASINSTRUMENTS", "NATIONALSEMI": "TEXASINSTRUMENTS"}
+
+
+def maker_key(s):
+    k = re.sub(r"[^A-Z]", "", unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().upper())
+    for old, new in ACQUIRED.items():
+        if k.startswith(old):
+            return new
+    return k
+
+
+def same_maker(a, b):
+    """Same company: names agree after the rules of step N (aliases, acquisitions), or their first word agrees and has
+    3+ letters (JST Automotive / JST Commercial; not ON Semiconductor / ON Shore, not Micro Commercial / Microchip)."""
+    if not (str(a).strip() and str(b).strip()):
+        return False
+    if canon(a) == canon(b) or maker_key(a) == maker_key(b):
+        return True
+    wa, wb = name_key(a).split(" ")[0], name_key(b).split(" ")[0]
+    return wa == wb and len(wa) >= 3
+
+
+def lead_weeks(s):
+    """'12 Weeks' -> 12, '84 Days' -> 12; 0 or missing -> NaN (Mouser shows 0 when no factory lead time is known)."""
+    m = re.match(r"\s*(\d+(?:\.\d+)?)\s*(Week|Day)", str(s or ""), re.I)
+    if not m or float(m.group(1)) <= 0:
+        return np.nan
+    return float(m.group(1)) / (7.0 if m.group(2).lower() == "day" else 1.0)
+
+
+def money(x, currency=""):
+    """Mouser prices are formatted in the account's locale: '$1,234.50', '0,040 €', '1.234,50 €'."""
+    t = re.sub(r"[^\d.,]", "", str(x))
+    if "," in t and "." in t:
+        t = t.replace(",", "") if t.rfind(".") > t.rfind(",") else t.replace(".", "").replace(",", ".")
+    elif "," in t:
+        t = t.replace(",", "") if currency == "USD" else t.replace(",", ".")
+    try:
+        v = float(t)
+    except ValueError:
+        return np.nan
+    return v if v > 0 else np.nan
+
+
+def price_at(listing, qty=PRICE_QTY):
+    """Unit price of the largest price break whose quantity is at most qty."""
+    br = []
+    for b in listing.get("PriceBreaks") or []:
+        q, cur = int(b.get("Quantity") or 0), b.get("Currency") or ""
+        p = money(b.get("Price"), cur)
+        if 0 < q <= qty and not np.isnan(p):
+            br.append((q, p, cur))
+    return (max(br)[1], max(br)[2]) if br else (np.nan, "")
+
+
+def price_above(listing, qty=PRICE_QTY):
+    """Unit price at the smallest price break above qty (parts sold only by reel or in large quantities)."""
+    br = []
+    for b in listing.get("PriceBreaks") or []:
+        q, cur = int(b.get("Quantity") or 0), b.get("Currency") or ""
+        p = money(b.get("Price"), cur)
+        if q > qty and not np.isnan(p):
+            br.append((q, p, cur))
+    return (min(br)[1], min(br)[2], min(br)[0]) if br else (np.nan, "", np.nan)
+
+
+def to_int(x):
+    m = re.search(r"\d[\d.,]*", str(x or ""))
+    return int(re.sub(r"[.,]", "", m.group(0))) if m else np.nan
+
+
+RANK = {"exact": 0, "normalized": 1, "packaging_suffix": 2, "distributor_suffix": 3}
+
+
+def choose(supplier, part, listings):
+    """Best listing: same manufacturer and best part-number match, then one with a price. Returns (listing, match)."""
+    cands = [(h, match_quality(part, h.get("ManufacturerPartNumber"))) for h in listings]
+    cands = [(h, q) for h, q in cands if q]
+    same = [(h, q) for h, q in cands if same_maker(h.get("Manufacturer"), supplier)]
+    pool = same or cands
+    if not pool:
+        return {}, ""
+    pool.sort(key=lambda hq: (RANK[hq[1]], np.isnan(price_at(hq[0])[0])))
+    h, q = pool[0]
+    return h, (q if same else "other_manufacturer")
+
+
+MOUSER_STOP = None     # set when Mouser stops answering (limit, key): no further call in this run
+
+
+def mouser_lookup(pairs):
+    """One row per (supplier, part): status, match, and all mouser_ values from one chosen listing."""
+    global MOUSER_STOP
+    mpns = sorted(set(pairs.part))
+    stopped = MOUSER_STOP
+    todo = [m for m in mpns if _stale(m)] if stopped is None else []
+    if todo and MOUSER_KEY:
+        print(f"exact search: {len(todo)} part numbers, about {-(-len(todo) // 10)} calls")
+    try:
+        for i in range(0, len(todo), 10):
+            mouser_exact(todo[i:i + 10])
+    except MouserStop as e:
+        stopped = e
+    out = []
+    for s, p in pairs[["supplier", "part"]].drop_duplicates().itertuples(index=False):
+        rec = _load(p) if os.path.exists(_cache(p)) else None
+        h, match = choose(s, p, (rec or {}).get("parts", []))
+        tol = None
+        if rec is not None and match not in RANK:               # nothing from this manufacturer: tolerant search
+            if stopped is None:
+                try:
+                    tol = mouser_tolerant(p)
+                except MouserStop as e:
+                    stopped = e
+            if tol is None and os.path.exists(_cache(f"tolerant|{p}")):
+                tol = _load(f"tolerant|{p}")
+            if tol is not None:
+                h2, m2 = choose(s, p, tol.get("parts", []))
+                if m2 and (not match or m2 in RANK):
+                    h, match = h2, m2
+        errors = [f"{k} search: {r['error']}" for k, r in [("exact", rec), ("tolerant", tol)] if r and r.get("error")]
+        if match:
+            status = "found"
+        elif rec is None or tol is None:                        # a search that should have run did not
+            status = "not_queried"
+        elif errors:                                            # Mouser refused a search of this part
+            status = "query_error"
+        else:                                                   # both searches ran and returned no such part
+            status = "not_sold_by_mouser"
+        price, cur = price_at(h) if h else (np.nan, "")
+        p_up, cur_up, q_up = price_above(h) if h else (np.nan, "", np.nan)
+        lt = lead_weeks(h.get("LeadTime")) if h else np.nan
+        note = ("; ".join(errors) if status != "not_queried" else
+                f"stopped: {stopped}" if stopped else "no Mouser key" if not MOUSER_KEY else "")
+        out.append(dict(supplier=s, part=p, mouser_status=status, mouser_match=match,
+                        mouser_found=(status == "found") if status in ("found", "not_sold_by_mouser") else np.nan,
+                        mouser_query_note=note,
+                        mouser_manufacturer=h.get("Manufacturer", ""), mouser_part_number=h.get("ManufacturerPartNumber", ""),
+                        mouser_lead_time_weeks=lt, mouser_lead_time_text=h.get("LeadTime") or "",
+                        mouser_lead_time_status=("" if not h else "reported" if not np.isnan(lt) else "not_reported"),
+                        mouser_price=price, mouser_currency=cur or cur_up,
+                        mouser_price_above=p_up, mouser_price_above_qty=q_up,
+                        mouser_min_order=to_int(h.get("Min")), mouser_order_multiple=to_int(h.get("Mult")),
+                        mouser_factory_stock=to_int(h.get("FactoryStock")),
+                        mouser_suggested_replacement=str(h.get("SuggestedReplacement") or ""),
+                        mouser_url=h.get("ProductDetailUrl") or "",
+                        mouser_lifecycle=h.get("LifecycleStatus") or "", mouser_in_stock=to_int(h.get("AvailabilityInStock")),
+                        mouser_category=h.get("Category") or "",
+                        mouser_package=next((a.get("AttributeValue", "") for a in h.get("ProductAttributes") or []
+                                             if (a.get("AttributeName") or "").lower() in ("package / case", "case code - in")), ""),
+                        mouser_query_date=(tol if tol is not None and h in tol.get("parts", []) else rec or {}).get("date", "")))
+    if stopped:
+        print(f"\nMOUSER STOPPED: {stopped}\nEverything saved is kept. Re-run this notebook with CLEAR_CACHE = \"none\" "
+              "(after the limit resets, or with a valid key) and only the parts not queried yet call Mouser.")
+    MOUSER_STOP = stopped
+    d = pd.DataFrame(out)
+    d["mouser_lt_censored"] = (d.mouser_lead_time_weeks == LT_PLACEHOLDER_WEEKS) if LT_PLACEHOLDER_WEEKS else False
+    return d
+
+
+MOUSER_TO_HS = [
+    (r"capacitor", "8532"), (r"resistor|thermistor|potentiometer", "8533"),
+    (r"inductor|ferrite|transformer|choke", "8504"),
+    (r"diode|transistor|mosfet|igbt|thyristor|\bleds?\b|crystal|resonator|optocoupler|photo", "8541"),
+    (r"connector|header|socket|terminal|switch|fuse|relay|circuit protection|jumper", "8536"),
+    (r"screw|standoff|spacer|\bnuts?\b|washer|hardware", "7318"),
+    (r"microphone|speaker|buzzer|antenna|audio indicator", "Other"),
+    (r"\bics?\b|microcontroller|processor|fpga|memory|amplifier|interface|regulator|converter|driver|logic|"
+     r"clock|timer|sensor|oscillator|management|controller|transceiver", "8542"),
+]
+
+
+def mouser_cat_to_hs(c):
+    c = str(c).lower()
+    return next((hs for pat, hs in MOUSER_TO_HS if re.search(pat, c)), "")
+
+
+SEARCH = mouser_lookup(mat.reset_index()[["rule_name", "mpn"]].rename(columns={"rule_name": "supplier", "mpn": "part"}))
+------------------
+
+
+  [36mCell[39m[36m [39m[32mIn[5][39m[32m, line 45[39m
+[31m    [39m[31mglobal MOUSER_KEY[39m
+    ^
+[31mSyntaxError[39m[31m:[39m name 'MOUSER_KEY' is used prior to global declaration
+
+
+  
+
+=== 2026-11-15 01:11 UTC FAILED: notebook 02 (executed copy with the error: results/electroniccats/notebooks/02_suppliers_leadtimes.ipynb)
