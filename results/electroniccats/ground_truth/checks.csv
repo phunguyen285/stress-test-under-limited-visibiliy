@@ -1,0 +1,19 @@
+check,result,detail
+warm-up from the fill rate (MSER-5) is covered by the warm-up used,PASS,"MSER-5: 20 weeks, used 52"
+mean fill rate after the warm-up >= the target theta = 0.95,PASS,0.9779
+"no trend in the fill rate after the warm-up (not significant at 5%, or a change over the horizon < 0.005)",PASS,"slope 1.01e-05 per week, change +0.0018, p = 0.04"
+standard error shrinks as 1/sqrt(n): n/4 -> n about halves it,PASS,ratio 1.91
+"conservation: every unit received was shipped, arriving after its drawn transit time",PASS,largest gap 1.8e-12 units
+stock never negative and at the safety stock (median on-hand / SS 0.9-1.2),PASS,"smallest stock 0.000734; on-hand / SS median 1.044, 5th-95th pct 0.96-1.14"
+orders = consumption within 5% for 95% of the materials,PASS,95th pct 1.5%
+supplier utilisation = 1 / capacity factor (0.67) within 0.05,PASS,"mean 0.649, range 0.61-0.70"
+"every level-2 scenario simulated, with the same replications",PASS,"11,160 level-2 scenarios x 100"
+no run cut short,PASS,0 cut short
+mean impact >= 0 within its CI for every level-2 scenario,FAIL,single runs with y < 0: 0.83%
+impact does not decrease with the duration beyond the sampling error,PASS,0 violations in 1240 supplier x start-week sequences
+start week: ranking at each start week agrees with all start weeks (Spearman >= 0.9),PASS,"min Spearman 0.980, min top-20% overlap 0.88"
+suppliers with all materials backed lose less than suppliers without backups,PASS,mean impact at T_d = 12: 1 vs 279
+20 runs simulated again from their ids are identical,PASS,20 of 20
+precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 10%,FAIL,"median 7.7%, largest 11.5% (conservative)"
+precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 20%,FAIL,"median 10.8%, largest 19.5% (conservative)"
+replications 0-49 and 50-99 give the same top 20% (mean overlap >= 0.9),PASS,"mean 0.922, min 0.80"
