@@ -8,7 +8,7 @@ for nb in $(ls notebooks/*.ipynb | sort); do
   id=$(basename $nb | cut -c1-2)
   [[ "$id" < "$FROM" || "$id" > "$TO" ]] && continue
   extra=""
-  [ "$id" = "04" ] && extra="--set RUN_GENERATION=True"
+  # notebook 04 decides itself (generates for a new network)
   echo "=== $(date -u '+%H:%M:%S') notebook $id"
   python tests/run_notebook.py $nb --set NETWORK='"smoke"' $extra --out runs/smoke/notebooks/$(basename $nb) 2>&1 \
     | grep -v -E "MissingIDField|_validate|IPKernelApp|Kernel is running" | sed "s/\x1b\[[0-9;]*m//g" | tail -25
