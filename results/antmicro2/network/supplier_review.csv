@@ -1,0 +1,35 @@
+name,issue,detail
+Johanson Technology,Mouser lists its parts under several manufacturers (renamed per part),Johanson Dielectrics | Johanson Technology
+Seiko,Mouser lists its parts under several manufacturers (renamed per part),Seiko Instruments | Seiko Semiconductors
+Amphenol,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",685119134923: Amphenol -> Wurth Elektronik
+Yageo,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",TR3D477M6R3C0200: Yageo -> Vishay
+Molex,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",M20-9990246: Molex -> Harwin
+NXP,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",BSS138PW: NXP -> Nexperia
+onsemi,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",BSS138PW: onsemi -> Nexperia
+TXC,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",ASFLMB-12.000MHZ-LC-T: TXC -> Abracon
+Walsin,"BOM names another maker; Mouser and another BOM agree (renamed, merged)",0603YD105KAT2A: Walsin -> KYOCERA AVX
+Fujitsu,part now sold by the successor company (renamed),MB85RC1MTPNF-G-JNERE1: Fujitsu -> RAMXEED
+Fujitsu,part now sold by the successor company (renamed),MB85RS1MTPW-G-APEWE1: Fujitsu -> RAMXEED
+Knowles,part now sold by the successor company (renamed),SPH0644LM4H-1: Knowles -> Syntiant
+NXP,part now sold by the successor company (renamed),BSS138AKA: NXP -> Nexperia
+NXP,part now sold by the successor company (renamed),IP4791CZ12: NXP -> Nexperia
+NXP,part now sold by the successor company (renamed),"PMGD780SN,115: NXP -> Nexperia"
+NXP,part now sold by the successor company (renamed),PMV16XN: NXP -> Nexperia
+NXP,part now sold by the successor company (renamed),PMV32UP: NXP -> Nexperia
+Bourns,part number found only under another manufacturer (not renamed),RV09AF-40-20K-B100K: Alpha (Taiwan)
+HRS,part number found only under another manufacturer (not renamed),DF40C-100DP-0.4V(51): Hirose Connector
+Infineon,part number found only under another manufacturer (not renamed),SMF4L15CA: Littelfuse
+Multicomp,part number found only under another manufacturer (not renamed),MB10S: onsemi
+Multicomp,part number found only under another manufacturer (not renamed),1N4148WS: onsemi
+Multicomp,part number found only under another manufacturer (not renamed),MB10S: onsemi
+Nexperia,part number found only under another manufacturer (not renamed),"CBTL02043ABQ,115: NXP Semiconductors"
+onsemi,part number found only under another manufacturer (not renamed),BSS138AKA: Nexperia
+Omron,part number found only under another manufacturer (not renamed),B3S-1002: Aratas
+Omron,part number found only under another manufacturer (not renamed),B3U-1000P: Aratas
+Omron,part number found only under another manufacturer (not renamed),B3U-3000PM: Aratas
+Raspberry Pi,part number found only under another manufacturer (not renamed),RP2040: Olimex Ltd.
+Texas Instruments,part number found only under another manufacturer (not renamed),74LVC2T45GT: Nexperia
+mCube,part number found only under another manufacturer (not renamed),MC3635: MEMSIC
+JOHANSON,"suppliers with the same first word, NOT merged (add an alias if one company)",Johanson Dielectrics | Johanson Technology
+MICRO,"suppliers with the same first word, NOT merged (add an alias if one company)",Micro Commercial Components | Micro Crystal
+SEIKO,"suppliers with the same first word, NOT merged (add an alias if one company)",Seiko Instruments | Seiko Semiconductors
