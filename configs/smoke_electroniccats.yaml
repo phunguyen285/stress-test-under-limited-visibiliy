@@ -1,0 +1,36 @@
+# Rehearsal of the VM job for electroniccats: its network and settings with tiny sizes (tests/smoke.sh electroniccats).
+network: smoke_electroniccats
+org: ElectronicCats
+results: runs/smoke_electroniccats/results
+runs: runs/smoke_electroniccats/runs
+bucket: ''
+licence_rule: hardware_files
+lcsc: true
+k:
+- 5
+- 10
+- 15
+samples_per_k: 2
+trace: auto
+inspect:
+  sample: k05_s00
+  runs_file: runs_sample.csv
+  supplier: null
+  q: null
+network_dir: results/electroniccats/network
+overrides:
+  GT_STARTS:
+  - 53
+  - 58
+  GT_REPS: 4
+  GT_DETAIL_REPS: 1
+  EXP_PER_SCENARIO: 2
+  GEN_R: 3
+  DEV_DRAWS:
+  - 2
+  VAR_DRAWS:
+  - 0
+  TAU_GRID:
+  - 2.0
+  - 4.0
+same_product_boards: {}
