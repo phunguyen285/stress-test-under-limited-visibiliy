@@ -2552,3 +2552,165 @@ At file://runs/electroniccats/**, worker process 3558 thread 126959678846784 lis
 At gs://stress-test-phu-data/electroniccats/**, worker process 3558 thread 126959678846784 listed 1920...
   
 
+=== 2026-11-15 16:30 UTC notebook 08: notebooks/08_tau_development.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/08_tau_development.ipynb: ran in 53.0 min
+checks: 0 passed, 0 failed
+At file://runs/electroniccats/**, worker process 13548 thread 126325584107328 listed 2070...
+At gs://stress-test-phu-data/electroniccats/**, worker process 13548 thread 126325584107328 listed 1920...
+Copying file://runs/electroniccats/experiment_dev/k05_s50.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s50.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s50.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s50.tau.csv.gz
+  
+Copying file://runs/electroniccats/experiment_dev/k05_s51.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s51.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s51.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s51.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s52.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s52.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s52.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s52.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s53.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s53.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s53.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s53.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s54.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s54.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k05_s54.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k05_s54.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s50.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s50.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s50.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s50.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s51.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s51.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s51.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s51.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s52.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s52.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s52.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s52.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s53.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s53.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s53.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s53.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s54.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s54.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k10_s54.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k10_s54.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s50.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s50.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s50.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s50.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s51.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s51.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s51.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s51.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s52.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s52.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s52.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s52.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s53.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s53.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s53.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s53.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s54.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s54.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k15_s54.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k15_s54.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s50.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s50.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s50.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s50.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s51.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s51.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s51.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s51.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s52.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s52.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s52.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s52.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s53.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s53.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s53.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s53.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s54.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s54.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k20_s54.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k20_s54.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s50.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s50.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s50.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s50.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s51.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s51.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s51.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s51.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s52.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s52.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s52.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s52.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s53.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s53.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s53.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s53.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s54.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s54.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k25_s54.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k25_s54.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s50.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s50.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s50.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s50.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s51.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s51.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s51.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s51.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s52.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s52.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s52.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s52.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s53.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s53.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s53.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s53.tau.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s54.runs.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s54.runs.csv.gz
+Copying file://runs/electroniccats/experiment_dev/k30_s54.tau.csv.gz to gs://stress-test-phu-data/electroniccats/experiment_dev/k30_s54.tau.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s50.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s50.links.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s50.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s50.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s50.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s50.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s51.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s51.links.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s51.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s51.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s51.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s51.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s52.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s52.links.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s52.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s52.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s52.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s52.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s53.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s53.links.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s53.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s53.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s53.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s53.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s54.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s54.links.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s54.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s54.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k05_s54.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k05_s54.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s50.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s50.links.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s50.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s50.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s50.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s50.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s51.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s51.links.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s51.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s51.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s51.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s51.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s52.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s52.links.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s52.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s52.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s52.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s52.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s53.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s53.links.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s53.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s53.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s53.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s53.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s54.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s54.links.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s54.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s54.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k10_s54.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k10_s54.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s50.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s50.links.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s50.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s50.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s50.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s50.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s51.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s51.links.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s51.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s51.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s51.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s51.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s52.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s52.links.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s52.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s52.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s52.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s52.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s53.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s53.links.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s53.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s53.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s53.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s53.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s54.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s54.links.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s54.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s54.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k15_s54.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k15_s54.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s50.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s50.links.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s50.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s50.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s50.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s50.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s51.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s51.links.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s51.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s51.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s51.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s51.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s52.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s52.links.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s52.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s52.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s52.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s52.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s53.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s53.links.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s53.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s53.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s53.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s53.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s54.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s54.links.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s54.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s54.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k20_s54.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k20_s54.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s50.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s50.links.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s50.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s50.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s50.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s50.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s51.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s51.links.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s51.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s51.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s51.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s51.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s52.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s52.links.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s52.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s52.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s52.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s52.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s53.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s53.links.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s53.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s53.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s53.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s53.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s54.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s54.links.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s54.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s54.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k25_s54.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k25_s54.suppliers.csv.gz
+.Copying file://runs/electroniccats/stage1/k30_s50.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s50.links.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s50.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s50.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s50.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s50.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s51.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s51.links.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s51.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s51.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s51.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s51.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s52.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s52.links.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s52.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s52.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s52.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s52.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s53.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s53.links.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s53.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s53.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s53.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s53.suppliers.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s54.links.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s54.links.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s54.slots.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s54.slots.csv.gz
+Copying file://runs/electroniccats/stage1/k30_s54.suppliers.csv.gz to gs://stress-test-phu-data/electroniccats/stage1/k30_s54.suppliers.csv.gz
+
+
+Average throughput: 134.1MiB/s
