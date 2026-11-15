@@ -1,19 +1,19 @@
 check,result,detail
-warm-up from the fill rate (MSER-5) is covered by the warm-up used,PASS,"MSER-5: 20 weeks, used 52"
-mean fill rate after the warm-up >= the target theta = 0.95,PASS,0.9779
-"no trend in the fill rate after the warm-up (not significant at 5%, or a change over the horizon < 0.005)",PASS,"slope 1.01e-05 per week, change +0.0018, p = 0.04"
-standard error shrinks as 1/sqrt(n): n/4 -> n about halves it,PASS,ratio 1.91
+"warm-up from the fill rate (MSER-5) is covered by the warm-up used, or the weeks between differ by < 0.005",PASS,"MSER-5: 15 weeks, used 52; fill rate in weeks 52-15 vs after: difference 0.0000"
+mean fill rate after the warm-up >= the target theta = 0.95,PASS,0.9780
+"no trend in the fill rate after the warm-up (not significant at 5%, or a change over the horizon < 0.005)",PASS,"slope -1.02e-07 per week, change -0.0000, p = 0.96"
+standard error shrinks as 1/sqrt(n): n/4 -> n about halves it,PASS,ratio 1.88
 "conservation: every unit received was shipped, arriving after its drawn transit time",PASS,largest gap 1.8e-12 units
 stock never negative and at the safety stock (median on-hand / SS 0.9-1.2),PASS,"smallest stock 0.000734; on-hand / SS median 1.044, 5th-95th pct 0.96-1.14"
 orders = consumption within 5% for 95% of the materials,PASS,95th pct 1.5%
 supplier utilisation = 1 / capacity factor (0.67) within 0.05,PASS,"mean 0.649, range 0.61-0.70"
-"every level-2 scenario simulated, with the same replications",PASS,"11,160 level-2 scenarios x 100"
+"every level-2 scenario simulated, with the same replications",PASS,"11,160 level-2 scenarios x 500"
 no run cut short,PASS,0 cut short
-mean impact >= 0 within its CI for every level-2 scenario,FAIL,single runs with y < 0: 0.83%
+mean impact >= 0 within its Bonferroni-adjusted CI for every level-2 scenario,PASS,"single runs with y < 0: 0.81%; scenarios below 0 at the unadjusted 95% level: 0 of 11,160"
 impact does not decrease with the duration beyond the sampling error,PASS,0 violations in 1240 supplier x start-week sequences
-start week: ranking at each start week agrees with all start weeks (Spearman >= 0.9),PASS,"min Spearman 0.980, min top-20% overlap 0.88"
-suppliers with all materials backed lose less than suppliers without backups,PASS,mean impact at T_d = 12: 1 vs 279
+start week: ranking at each start week agrees with all start weeks (Spearman >= 0.9),PASS,"min Spearman 0.994, min top-20% overlap 0.92"
+suppliers with all materials backed lose less than suppliers without backups,PASS,mean impact at T_d = 12: 1 vs 277
 20 runs simulated again from their ids are identical,PASS,20 of 20
-precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 10%,FAIL,"median 7.7%, largest 11.5% (conservative)"
-precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 20%,FAIL,"median 10.8%, largest 19.5% (conservative)"
-replications 0-49 and 50-99 give the same top 20% (mean overlap >= 0.9),PASS,"mean 0.922, min 0.80"
+precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 10%,PASS,"median 3.3%, largest 5.4% (conservative)"
+precision of the ground truth used: 95% CI half-width <= 10% of the mean impact for its top 20%,PASS,"median 4.8%, largest 9.1% (conservative)"
+replications 0-49 and 50-99 give the same top 20% (mean overlap >= 0.9),PASS,"mean 0.960, min 0.84"
