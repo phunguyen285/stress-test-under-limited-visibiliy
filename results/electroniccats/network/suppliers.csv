@@ -1,0 +1,125 @@
+supplier,categories,materials,products,backup_links
+ALPSALPINE,8536,1,1,0
+AOS,8541,1,1,0
+APV,8504,1,3,0
+ARKLED,8541,2,5,0
+Abracon,8541,2,2,0
+Amphenol,8536,1,1,0
+Aosong,8542,1,1,0
+BHFUSE,8536,1,4,0
+BL,8542,1,1,0
+BOOMELE(Boom Precision Elec),8536,1,3,0
+Bosch,8542,1,1,0
+C&K,8536,4,7,0
+CCTC,8532,9,12,23
+CJT(Changjiang Connectors),8536,1,1,0
+CONNFLY Elec,8536,1,1,0
+Ceaiya,8504,1,2,0
+Chinocera,8532,2,4,1
+Ckmtw,8536,2,8,0
+CoreChips,8542,1,2,0
+Diodes Inc,"8541,8542",6,25,0
+E-Switch,8536,2,3,0
+EKINGLUX,8541,1,3,0
+EVERLIGHT,8541,1,1,0
+Epson,8541,1,5,0
+Espressif Systems,8542,1,1,0
+Everanalog IC design,8542,1,3,0
+FH,"8504,8532,8533",17,30,43
+FOJAN,"8532,8533",21,17,34
+GOODWORK,8541,1,4,0
+Guangdong Hottech,8541,3,4,0
+HCI,8541,1,3,0
+HCTL,8536,4,7,0
+HD,8541,1,1,0
+HONGLITRONIC,8541,1,1,0
+HRE,8532,2,3,0
+HRS,Other,1,1,0
+Honor Elec,8532,1,1,0
+Hubei KENTO Elec,8541,2,1,0
+JDTfuse,8536,1,3,0
+JLYE,8541,1,3,0
+JSCJ,8541,1,2,0
+JSMSEMI,8542,1,1,0
+JST,8536,1,1,0
+JUSHUO,8536,1,1,0
+JWT,8541,1,2,0
+Jing Extension of the Electronic,8536,2,3,0
+Jingdao Microelectronics,8541,1,1,0
+KELIKING,Other,1,2,0
+KOA Speer,8533,3,5,9
+KYOCERA AVX,8532,1,2,8
+Kamaya,8533,1,3,0
+Korean Hroparts Elec,8536,1,11,0
+LANSON,8536,1,4,0
+LRC,8541,1,1,0
+Lite-On,"8541,8542",2,2,0
+Littelfuse,8536,2,3,0
+MDD(Microdiode Semiconductor),8542,1,1,0
+MEIHUA,8541,2,2,0
+MYOUNG,"8536,None",5,30,0
+Megastar,"8536,Other",4,7,0
+MetalLions,8504,1,1,0
+Microchip,8542,3,5,0
+Murata,"8504,8532",19,18,11
+NATIONSTAR,8541,3,16,0
+NDK,8541,1,1,0
+NXP,8542,2,3,0
+OPSCO Optoelectronics,8541,2,5,0
+Orient,8541,3,14,0
+PSA,8532,2,10,1
+PUYA,8542,3,13,0
+Panasonic,8533,4,9,14
+Panjit,8541,1,1,0
+RALEC,8533,3,7,11
+RESI,8533,5,7,4
+ROHM,"8533,8541",2,2,1
+Raspberry Pi,8542,1,6,0
+Rockchip,8542,1,3,0
+SHOU HAN,8536,5,36,0
+SJK,8541,1,1,0
+STA,Other,1,1,0
+Samsung Electro-Mechanics,8532,23,30,20
+Seiko,8541,3,6,0
+Semtech,8542,1,3,0
+Shikues,8541,1,16,0
+Silicon Labs,8542,1,1,0
+Stackpole Electronics,8533,1,1,0
+TA-I Tech,8533,1,1,1
+TDK,"8504,8542",3,5,0
+TE Connectivity,8504,1,1,0
+TECH PUBLIC,8542,2,5,0
+TOGIALED,8541,1,1,0
+TONYU,8541,1,2,0
+TORCH,8532,1,15,0
+TUOZHAN,8541,1,1,0
+Texas Instruments,8542,9,5,0
+Torex Semiconductor,8542,2,4,0
+TyoHM,8533,1,1,9
+UMW,8542,2,4,0
+UNI-ROYAL,8533,25,30,35
+Viking,8533,9,16,18
+Vishay,"8533,8536,8541",7,10,1
+Vollgo,8542,1,1,0
+WCH,8542,3,8,0
+Walsin,"8532,8533",7,8,27
+Winbond,8542,3,6,0
+Wisevision,8541,1,1,0
+Worldsemi,8541,2,9,0
+XFCN,8536,3,5,0
+XI'AN Aerosemi Tech,8542,1,2,0
+XINGLIGHT,8541,6,17,0
+XKB Connection,8536,5,36,0
+XTY,8541,1,2,0
+XUNPU,8536,3,10,0
+YXC Crystal Oscillators,8541,3,4,0
+Yageo,"8532,8533",52,26,63
+Yajingxin,8541,1,2,0
+Yanchuang,8504,1,3,0
+Yongyu Photoelectric,8541,3,7,0
+ZHONGKEWEI,8542,2,3,0
+ZHOURI,8536,5,8,0
+hanxia,8536,1,1,0
+kinghelm,"8536,Other",3,5,0
+onsemi,8541,1,1,0
+pSemi,8542,1,2,0

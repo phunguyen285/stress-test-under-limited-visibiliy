@@ -1,0 +1,406 @@
+material_nb1,mpn,bom_name,rule_name,mouser_manufacturer,mouser_match,mouser_category,mouser_name,confirmed,bom_error,successor,supplier,rule,new_material
+ABRACON|ABM8-272-T3,ABM8-272-T3,ABRACON,Abracon,ABRACON,exact,Crystals,Abracon,True,False,False,Abracon,rules+mouser_agrees,Abracon|ABM8-272-T3
+ABRACON|ABM8G-40.000MHZ-18-D2Y-T,ABM8G-40.000MHZ-18-D2Y-T,ABRACON,Abracon,ABRACON,exact,Crystals,Abracon,True,False,False,Abracon,rules+mouser_agrees,Abracon|ABM8G-40.000MHZ-18-D2Y-T
+ALPSALPINE|SSSS213800,SSSS213800,ALPSALPINE,ALPSALPINE,Alps Alpine,exact,Slide Switches,Alps Alpine,False,False,False,ALPSALPINE,rules,ALPSALPINE|SSSS213800
+AOS|AO3422,AO3422,AOS,AOS,,,,,False,False,False,AOS,rules,AOS|AO3422
+APV|ANRL252012-1R5M,ANRL252012-1R5M,APV,APV,,,,,False,False,False,APV,rules,APV|ANRL252012-1R5M
+ARKLED|D-060306R1/SS2/L,D-060306R1/SS2/L,ARKLED,ARKLED,,,,,False,False,False,ARKLED,rules,ARKLED|D-060306R1/SS2/L
+ARKLED|D-R080508L3-KS2,D-R080508L3-KS2,ARKLED,ARKLED,,,,,False,False,False,ARKLED,rules,ARKLED|D-R080508L3-KS2
+Amphenol|87583-2010BLF,87583-2010BLF,Amphenol,Amphenol,Amphenol FCI,exact,USB Connectors,Amphenol,True,False,False,Amphenol,rules+mouser_agrees,Amphenol|87583-2010BLF
+Aosong|AHT30,AHT30,Aosong,Aosong,,,,,False,False,False,Aosong,rules,Aosong|AHT30
+BHFUSE|BSMD0603C-1200T,BSMD0603C-1200T,BHFUSE,BHFUSE,,,,,False,False,False,BHFUSE,rules,BHFUSE|BSMD0603C-1200T
+BL|BL8072CLTR33,BL8072CLTR33,BL,BL,,,,,False,False,False,BL,rules,BL|BL8072CLTR33
+BOOMELE(Boom Precision Elec)|2.54-1*10P,2.54-1*10P,BOOMELE(Boom Precision Elec),BOOMELE(Boom Precision Elec),,,,,False,False,False,BOOMELE(Boom Precision Elec),rules,BOOMELE(Boom Precision Elec)|2.54-1*10P
+Bosch|BME280,BME280,Bosch,Bosch,Bosch Sensortec,exact,Air Quality Sensors,Bosch,True,False,False,Bosch,rules+mouser_agrees,Bosch|BME280
+C&K|JS102011SAQN,JS102011SAQN,C&K,C&K,C&K,exact,Slide Switches,C&K,True,False,False,C&K,rules+mouser_agrees,C&K|JS102011SAQN
+C&K|JS202011CQN,JS202011CQN,C&K,C&K,C&K,exact,Slide Switches,C&K,True,False,False,C&K,rules+mouser_agrees,C&K|JS202011CQN
+C&K|KSC941JLFS,KSC941JLFS,C&K,C&K,C&K,exact,Tactile Switches,C&K,True,False,False,C&K,rules+mouser_agrees,C&K|KSC941JLFS
+C&K|OS102011MS2QN1,OS102011MS2QN1,C&K,C&K,C&K,exact,Slide Switches,C&K,True,False,False,C&K,rules+mouser_agrees,C&K|OS102011MS2QN1
+CCTC|TCC0402X7R104K160AT,TCC0402X7R104K160AT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0402X7R104K160AT
+CCTC|TCC0603COG1R8C500CT,TCC0603COG1R8C500CT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0603COG1R8C500CT
+CCTC|TCC0603COG200J500CT,TCC0603COG200J500CT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0603COG200J500CT
+CCTC|TCC0603X5R105K160CT,TCC0603X5R105K160CT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0603X5R105K160CT
+CCTC|TCC0603X5R106K100CT,TCC0603X5R106K100CT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0603X5R106K100CT
+CCTC|TCC0603X7R104K500CT,TCC0603X7R104K500CT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0603X7R104K500CT
+CCTC|TCC0603X7R104M500CT,TCC0603X7R104M500CT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0603X7R104M500CT
+CCTC|TCC0603X7R224K500CT,TCC0603X7R224K500CT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0603X7R224K500CT
+CCTC|TCC0805X7R104K500DT,TCC0805X7R104K500DT,CCTC,CCTC,,,,,False,False,False,CCTC,rules,CCTC|TCC0805X7R104K500DT
+CJT(Changjiang Connectors)|A2541WV-3P,A2541WV-3P,CJT(Changjiang Connectors),CJT(Changjiang Connectors),,,,,False,False,False,CJT(Changjiang Connectors),rules,CJT(Changjiang Connectors)|A2541WV-3P
+CONNFLY Elec|DS1021-1X10SF11-B,DS1021-1X10SF11-B,CONNFLY Elec,CONNFLY Elec,,,,,False,False,False,CONNFLY Elec,rules,CONNFLY Elec|DS1021-1X10SF11-B
+Ceaiya|CR5020-4R7M,CR5020-4R7M,Ceaiya,Ceaiya,,,,,False,False,False,Ceaiya,rules,Ceaiya|CR5020-4R7M
+Chinocera|HGC0402G0220J500NTEJ,HGC0402G0220J500NTEJ,Chinocera,Chinocera,,,,,False,False,False,Chinocera,rules,Chinocera|HGC0402G0220J500NTEJ
+Chinocera|HGC0402R5106M100NTEJ,HGC0402R5106M100NTEJ,Chinocera,Chinocera,,,,,False,False,False,Chinocera,rules,Chinocera|HGC0402R5106M100NTEJ
+Ckmtw|B-2100N06P-B111,B-2100N06P-B111,Ckmtw,Ckmtw,,,,,False,False,False,Ckmtw,rules,Ckmtw|B-2100N06P-B111
+Ckmtw|B-2200S06P-B120,B-2200S06P-B120,Ckmtw,Ckmtw,,,,,False,False,False,Ckmtw,rules,Ckmtw|B-2200S06P-B120
+CoreChips|SL2.1A,SL2.1A,CoreChips,CoreChips,,,,,False,False,False,CoreChips,rules,CoreChips|SL2.1A
+DIODES|AP2112K-3.3TRG1,AP2112K-3.3TRG1,DIODES,Diodes Inc,Diodes Incorporated,exact,LDO Voltage Regulators,Diodes Inc,True,False,False,Diodes Inc,rules+mouser_agrees,Diodes Inc|AP2112K-3.3TRG1
+DIODES|AP2114H-3.3TRG1,AP2114H-3.3TRG1,DIODES,Diodes Inc,Diodes Incorporated,exact,LDO Voltage Regulators,Diodes Inc,True,False,False,Diodes Inc,rules+mouser_agrees,Diodes Inc|AP2114H-3.3TRG1
+DIODES|AP7365-33WG-7,AP7365-33WG-7,DIODES,Diodes Inc,Diodes Incorporated,exact,LDO Voltage Regulators,Diodes Inc,True,False,False,Diodes Inc,rules+mouser_agrees,Diodes Inc|AP7365-33WG-7
+DIODES|DMG3415U-7,DMG3415U-7,DIODES,Diodes Inc,Diodes Incorporated,exact,MOSFETs,Diodes Inc,True,False,False,Diodes Inc,rules+mouser_agrees,Diodes Inc|DMG3415U-7
+DIODES|MMBZ27VCL-7-F,MMBZ27VCL-7-F,DIODES,Diodes Inc,Diodes Incorporated,exact,ESD Protection Diodes / TVS Diodes,Diodes Inc,True,False,False,Diodes Inc,rules+mouser_agrees,Diodes Inc|MMBZ27VCL-7-F
+DIODES|US1J-13-F,US1J-13-F,DIODES,Diodes Inc,Diodes Incorporated,exact,Rectifiers,Diodes Inc,True,False,False,Diodes Inc,rules+mouser_agrees,Diodes Inc|US1J-13-F
+E-Switch|TL3305AF260QG,TL3305AF260QG,E-Switch,E-Switch,E-Switch,exact,Tactile Switches,E-Switch,True,False,False,E-Switch,rules+mouser_agrees,E-Switch|TL3305AF260QG
+E-Switch|TL3342F450QG,TL3342F450QG,E-Switch,E-Switch,E-Switch,exact,Tactile Switches,E-Switch,True,False,False,E-Switch,rules+mouser_agrees,E-Switch|TL3342F450QG
+EKINGLUX|E6Q0603URAC1UDA,E6Q0603URAC1UDA,EKINGLUX,EKINGLUX,,,,,False,False,False,EKINGLUX,rules,EKINGLUX|E6Q0603URAC1UDA
+EPSON|Q24FA20H00217,Q24FA20H00217,EPSON,Epson,,,,,False,False,False,Epson,rules,Epson|Q24FA20H00217
+ESPRESSIF|ESP32-WROOM-32D-N4,ESP32-WROOM-32D-N4,ESPRESSIF,ESPRESSIF,Espressif Systems,exact,Multiprotocol Modules,Espressif Systems,True,False,False,Espressif Systems,mouser_part,Espressif Systems|ESP32-WROOM-32D-N4
+EVERLIGHT|99-616LM2C/L8287SGT2/TR8-T,99-616LM2C/L8287SGT2/TR8-T,EVERLIGHT,EVERLIGHT,,,,,False,False,False,EVERLIGHT,rules,EVERLIGHT|99-616LM2C/L8287SGT2/TR8-T
+Everanalog IC design|EA3059QDR,EA3059QDR,Everanalog IC design,Everanalog IC design,,,,,False,False,False,Everanalog IC design,rules,Everanalog IC design|EA3059QDR
+FH|0402B104K250NT,0402B104K250NT,FH,FH,,,,,False,False,False,FH,rules,FH|0402B104K250NT
+FH|0402CG3R3C500NT,0402CG3R3C500NT,FH,FH,,,,,False,False,False,FH,rules,FH|0402CG3R3C500NT
+FH|0603B104K500NT,0603B104K500NT,FH,FH,Knowles Novacap,other_manufacturer,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Knowles Novacap,False,False,False,FH,rules,FH|0603B104K500NT
+FH|0603B471K500NT,0603B471K500NT,FH,FH,,,,,False,False,False,FH,rules,FH|0603B471K500NT
+FH|0603CG270J500NT,0603CG270J500NT,FH,FH,,,,,False,False,False,FH,rules,FH|0603CG270J500NT
+FH|0603F104M500NT,0603F104M500NT,FH,FH,,,,,False,False,False,FH,rules,FH|0603F104M500NT
+FH|0603F105M500NT,0603F105M500NT,FH,FH,,,,,False,False,False,FH,rules,FH|0603F105M500NT
+FH|CMH160808B2R2MT,CMH160808B2R2MT,FH,FH,,,,,False,False,False,FH,rules,FH|CMH160808B2R2MT
+FH|RC-02000FT,RC-02000FT,FH,FH,,,,,False,False,False,FH,rules,FH|RC-02000FT
+FH|RC-02W103JT,RC-02W103JT,FH,FH,,,,,False,False,False,FH,rules,FH|RC-02W103JT
+FH|RS-03K1001FT,RS-03K1001FT,FH,FH,,,,,False,False,False,FH,rules,FH|RS-03K1001FT
+FH|RS-03K3301FT,RS-03K3301FT,FH,FH,,,,,False,False,False,FH,rules,FH|RS-03K3301FT
+FH|RS-03K4701FT,RS-03K4701FT,FH,FH,,,,,False,False,False,FH,rules,FH|RS-03K4701FT
+FH|RS-03K5101FT,RS-03K5101FT,FH,FH,,,,,False,False,False,FH,rules,FH|RS-03K5101FT
+FH|RS-03L1R0JT,RS-03L1R0JT,FH,FH,,,,,False,False,False,FH,rules,FH|RS-03L1R0JT
+FH|RS-05K331JT,RS-05K331JT,FH,FH,,,,,False,False,False,FH,rules,FH|RS-05K331JT
+FH|VHF160808H9N1JT,VHF160808H9N1JT,FH,FH,,,,,False,False,False,FH,rules,FH|VHF160808H9N1JT
+FOJAN|FCC0603N180J500CT,FCC0603N180J500CT,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FCC0603N180J500CT
+FOJAN|FCC0603N470J500CT,FCC0603N470J500CT,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FCC0603N470J500CT
+FOJAN|FRC0402F1000TS,FRC0402F1000TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0402F1000TS
+FOJAN|FRC0402F1072TS,FRC0402F1072TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0402F1072TS
+FOJAN|FRC0402F1103TS,FRC0402F1103TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0402F1103TS
+FOJAN|FRC0402F4322TS,FRC0402F4322TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0402F4322TS
+FOJAN|FRC0402F4700TS,FRC0402F4700TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0402F4700TS
+FOJAN|FRC0402F4701TS,FRC0402F4701TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0402F4701TS
+FOJAN|FRC0402F4992TS,FRC0402F4992TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0402F4992TS
+FOJAN|FRC0603F0000TS,FRC0603F0000TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603F0000TS
+FOJAN|FRC0603F1001TS,FRC0603F1001TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603F1001TS
+FOJAN|FRC0603F2001TS,FRC0603F2001TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603F2001TS
+FOJAN|FRC0603F3R90TS,FRC0603F3R90TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603F3R90TS
+FOJAN|FRC0603F4701TS,FRC0603F4701TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603F4701TS
+FOJAN|FRC0603F5101TS,FRC0603F5101TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603F5101TS
+FOJAN|FRC0603J103TS,FRC0603J103TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603J103TS
+FOJAN|FRC0603J471TS,FRC0603J471TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603J471TS
+FOJAN|FRC0603J472TS,FRC0603J472TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603J472TS
+FOJAN|FRC0603J510TS,FRC0603J510TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0603J510TS
+FOJAN|FRC0805J331TS,FRC0805J331TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRC0805J331TS
+FOJAN|FRL0603FR330TS,FRL0603FR330TS,FOJAN,FOJAN,,,,,False,False,False,FOJAN,rules,FOJAN|FRL0603FR330TS
+GOODWORK|SS34,SS34,GOODWORK,GOODWORK,onsemi,other_manufacturer,Schottky Diodes & Rectifiers,onsemi,False,False,False,GOODWORK,rules,GOODWORK|SS34
+Guangdong Hottech|BC849C,BC849C,Guangdong Hottech,Guangdong Hottech,Diotec Semiconductor,other_manufacturer,Bipolar Transistors - BJT,Diotec Semiconductor,False,False,False,Guangdong Hottech,rules,Guangdong Hottech|BC849C
+Guangdong Hottech|IRLML2502,IRLML2502,Guangdong Hottech,Guangdong Hottech,,,,,False,False,False,Guangdong Hottech,rules,Guangdong Hottech|IRLML2502
+Guangdong Hottech|MMBT2222A,MMBT2222A,Guangdong Hottech,Guangdong Hottech,Diotec Semiconductor,other_manufacturer,Bipolar Transistors - BJT,Diotec Semiconductor,False,False,False,Guangdong Hottech,rules,Guangdong Hottech|MMBT2222A
+HCI|XC32M4-12.000-F20NJDT,XC32M4-12.000-F20NJDT,HCI,HCI,,,,,False,False,False,HCI,rules,HCI|XC32M4-12.000-F20NJDT
+HCTL|PM254-1-04-W-8.5,PM254-1-04-W-8.5,HCTL,HCTL,,,,,False,False,False,HCTL,rules,HCTL|PM254-1-04-W-8.5
+HCTL|PM254-2-03-S-8.5,PM254-2-03-S-8.5,HCTL,HCTL,,,,,False,False,False,HCTL,rules,HCTL|PM254-2-03-S-8.5
+HCTL|PZ254-1-08-W-8.5,PZ254-1-08-W-8.5,HCTL,HCTL,,,,,False,False,False,HCTL,rules,HCTL|PZ254-1-08-W-8.5
+HCTL|XW05202-200R-00,XW05202-200R-00,HCTL,HCTL,,,,,False,False,False,HCTL,rules,HCTL|XW05202-200R-00
+HD|7D032000N01,7D032000N01,HD,HD,,,,,False,False,False,HD,rules,HD|7D032000N01
+HONGLITRONIC|PSC-1608U52GC-G4,PSC-1608U52GC-G4,HONGLITRONIC,HONGLITRONIC,,,,,False,False,False,HONGLITRONIC,rules,HONGLITRONIC|PSC-1608U52GC-G4
+HRE|CGA0402X5R475M250GT,CGA0402X5R475M250GT,HRE,HRE,,,,,False,False,False,HRE,rules,HRE|CGA0402X5R475M250GT
+HRE|CGA0603C0G6R0C500JT,CGA0603C0G6R0C500JT,HRE,HRE,,,,,False,False,False,HRE,rules,HRE|CGA0603C0G6R0C500JT
+HRS|U.FL-R-SMT-1(10),U.FL-R-SMT-1(10),HRS,HRS,Hirose Connector,other_manufacturer,RF Connectors / Coaxial Connectors,Hirose,False,False,False,HRS,rules,HRS|U.FL-R-SMT-1(10)
+Honor Elec|RVT1A151M0605,RVT1A151M0605,Honor Elec,Honor Elec,,,,,False,False,False,Honor Elec,rules,Honor Elec|RVT1A151M0605
+Hubei KENTO Elec|KT-0603R,KT-0603R,Hubei KENTO Elec,Hubei KENTO Elec,,,,,False,False,False,Hubei KENTO Elec,rules,Hubei KENTO Elec|KT-0603R
+Hubei KENTO Elec|KT-0603W,KT-0603W,Hubei KENTO Elec,Hubei KENTO Elec,,,,,False,False,False,Hubei KENTO Elec,rules,Hubei KENTO Elec|KT-0603W
+JDTfuse|JFC0603-0750FS,JFC0603-0750FS,JDTfuse,JDTfuse,,,,,False,False,False,JDTfuse,rules,JDTfuse|JFC0603-0750FS
+JLYE|Y201632MFBCX,Y201632MFBCX,JLYE,JLYE,,,,,False,False,False,JLYE,rules,JLYE|Y201632MFBCX
+JSCJ|2N7002,2N7002,JSCJ,JSCJ,onsemi,other_manufacturer,MOSFETs,onsemi,False,False,False,JSCJ,rules,JSCJ|2N7002
+JSMSEMI|TC4424AVOA713-JSM,TC4424AVOA713-JSM,JSMSEMI,JSMSEMI,,,,,False,False,False,JSMSEMI,rules,JSMSEMI|TC4424AVOA713-JSM
+JST|S2B-PH-SM4-TB(LF)(SN),S2B-PH-SM4-TB(LF)(SN),JST,JST,JST Commercial,exact,Headers & Wire Housings,JST,True,False,False,JST,rules+mouser_agrees,JST|S2B-PH-SM4-TB(LF)(SN)
+JUSHUO|AFC07-S10ECA-00,AFC07-S10ECA-00,JUSHUO,JUSHUO,,,,,False,False,False,JUSHUO,rules,JUSHUO|AFC07-S10ECA-00
+JWT|CM4012M00020T8188026,CM4012M00020T8188026,JWT,JWT,,,,,False,False,False,JWT,rules,JWT|CM4012M00020T8188026
+Jing Extension of the Electronic Co.|902-131A1011D10100,902-131A1011D10100,Jing Extension of the Electronic Co.,Jing Extension of the Electronic,,,,,False,False,False,Jing Extension of the Electronic,rules,Jing Extension of the Electronic|902-131A1011D10100
+Jing Extension of the Electronic Co.|917-181A102ES60200,917-181A102ES60200,Jing Extension of the Electronic Co.,Jing Extension of the Electronic,,,,,False,False,False,Jing Extension of the Electronic,rules,Jing Extension of the Electronic|917-181A102ES60200
+Jingdao Microelectronics|1N4005W,1N4005W,Jingdao Microelectronics,Jingdao Microelectronics,Rectron,other_manufacturer,,Rectron,False,False,False,Jingdao Microelectronics,rules,Jingdao Microelectronics|1N4005W
+KAMAYA|RMC10-183JTH,RMC10-183JTH,KAMAYA,Kamaya,Kamaya,exact,Thick Film Resistors - SMD,Kamaya,True,False,False,Kamaya,rules+mouser_agrees,Kamaya|RMC10-183JTH
+KELIKING|KLJ-4020,KLJ-4020,KELIKING,KELIKING,,,,,False,False,False,KELIKING,rules,KELIKING|KLJ-4020
+KEMET|C0402C104J8RACTU,C0402C104J8RACTU,KEMET,Yageo,KEMET,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|C0402C104J8RACTU
+KOA|RK73B1ETTP105J,RK73B1ETTP105J,KOA,KOA,KOA Speer,exact,Thick Film Resistors - SMD,KOA Speer,True,False,False,KOA Speer,mouser_part,KOA Speer|RK73B1ETTP105J
+KOA|RK73B1JTTD512J,RK73B1JTTD512J,KOA,KOA,KOA Speer,exact,Thick Film Resistors - SMD,KOA Speer,True,False,False,KOA Speer,mouser_part,KOA Speer|RK73B1JTTD512J
+KOA|RK73H1ETTP22R0F,RK73H1ETTP22R0F,KOA,KOA,KOA Speer,exact,Thick Film Resistors - SMD,KOA Speer,True,False,False,KOA Speer,mouser_part,KOA Speer|RK73H1ETTP22R0F
+Korean Hroparts Elec|TYPE-C-31-M-31,TYPE-C-31-M-31,Korean Hroparts Elec,Korean Hroparts Elec,,,,,False,False,False,Korean Hroparts Elec,rules,Korean Hroparts Elec|TYPE-C-31-M-31
+Kyocera AVX|0603ZC104KAT2A,0603ZC104KAT2A,Kyocera AVX,KYOCERA AVX,KYOCERA AVX,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,KYOCERA AVX,True,False,False,KYOCERA AVX,rules+mouser_agrees,KYOCERA AVX|0603ZC104KAT2A
+LANSON|06D0750D,06D0750D,LANSON,LANSON,,,,,False,False,False,LANSON,rules,LANSON|06D0750D
+LITEON|LTR-303ALS-01,LTR-303ALS-01,LITEON,Lite-On,LITEON,exact,Ambient Light Sensors,Lite-On,True,False,False,Lite-On,rules+mouser_agrees,Lite-On|LTR-303ALS-01
+LITEON|LTST-C190KFKT,LTST-C190KFKT,LITEON,Lite-On,LITEON,exact,Single Colour LEDs,Lite-On,True,False,False,Lite-On,rules+mouser_agrees,Lite-On|LTST-C190KFKT
+LRC|LMBR120ET1G,LMBR120ET1G,LRC,LRC,,,,,False,False,False,LRC,rules,LRC|LMBR120ET1G
+Littelfuse|0467001.NRHF,0467001.NRHF,Littelfuse,Littelfuse,Littelfuse,exact,Surface Mount Fuses,Littelfuse,True,False,False,Littelfuse,rules+mouser_agrees,Littelfuse|0467001.NRHF
+Littelfuse|RF1404-000,RF1404-000,Littelfuse,Littelfuse,Littelfuse,exact,Resettable Fuses - PPTC,Littelfuse,True,False,False,Littelfuse,rules+mouser_agrees,Littelfuse|RF1404-000
+MDD(Microdiode Semiconductor)|74AHCT1G125GW,74AHCT1G125GW,MDD(Microdiode Semiconductor),MDD(Microdiode Semiconductor),Nexperia,other_manufacturer,Buffers & Line Drivers,Nexperia,False,False,False,MDD(Microdiode Semiconductor),rules,MDD(Microdiode Semiconductor)|74AHCT1G125GW
+MEIHUA|MHS190WDT-C1,MHS190WDT-C1,MEIHUA,MEIHUA,,,,,False,False,False,MEIHUA,rules,MEIHUA|MHS190WDT-C1
+MEIHUA|MHT136CRCT,MHT136CRCT,MEIHUA,MEIHUA,,,,,False,False,False,MEIHUA,rules,MEIHUA|MHT136CRCT
+MICROCHIP|MCP251863T-E/SS,MCP251863T-E/SS,MICROCHIP,Microchip,Microchip Technology,exact,CAN Interface IC,Microchip,True,False,False,Microchip,rules+mouser_agrees,Microchip|MCP251863T-E/SS
+MICROCHIP|MCP73831T-2ACI/OT,MCP73831T-2ACI/OT,MICROCHIP,Microchip,Microchip Technology,exact,Battery Management,Microchip,True,False,False,Microchip,rules+mouser_agrees,Microchip|MCP73831T-2ACI/OT
+MICROCHIP|TC4424AVOA713,TC4424AVOA713,MICROCHIP,Microchip,Microchip Technology,exact,Gate Drivers,Microchip,True,False,False,Microchip,rules+mouser_agrees,Microchip|TC4424AVOA713
+MYOUNG|BH-18650-B1BA002,BH-18650-B1BA002,MYOUNG,MYOUNG,,,,,False,False,False,MYOUNG,rules,MYOUNG|BH-18650-B1BA002
+MYOUNG|BH-AA-A1AJ020,BH-AA-A1AJ020,MYOUNG,MYOUNG,,,,,False,False,False,MYOUNG,rules,MYOUNG|BH-AA-A1AJ020
+MYOUNG|BH-AAA-A1AJ001,BH-AAA-A1AJ001,MYOUNG,MYOUNG,,,,,False,False,False,MYOUNG,rules,MYOUNG|BH-AAA-A1AJ001
+MYOUNG|BH-AAA-A1AJ024,BH-AAA-A1AJ024,MYOUNG,MYOUNG,,,,,False,False,False,MYOUNG,rules,MYOUNG|BH-AAA-A1AJ024
+MYOUNG|MY-2032-12,MY-2032-12,MYOUNG,MYOUNG,,,,,False,False,False,MYOUNG,rules,MYOUNG|MY-2032-12
+Megastar|ZX-IDC2.54-2-20PZZ,ZX-IDC2.54-2-20PZZ,Megastar,Megastar,,,,,False,False,False,Megastar,rules,Megastar|ZX-IDC2.54-2-20PZZ
+Megastar|ZX-IDC2.54-2-5PZZ,ZX-IDC2.54-2-5PZZ,Megastar,Megastar,,,,,False,False,False,Megastar,rules,Megastar|ZX-IDC2.54-2-5PZZ
+Megastar|ZX-PM2.54-1-2PY,ZX-PM2.54-1-2PY,Megastar,Megastar,,,,,False,False,False,Megastar,rules,Megastar|ZX-PM2.54-1-2PY
+Megastar|ZX-RF-1-Z21.25X,ZX-RF-1-Z21.25X,Megastar,Megastar,,,,,False,False,False,Megastar,rules,Megastar|ZX-RF-1-Z21.25X
+MetalLions|MLI1608F-150KT,MLI1608F-150KT,MetalLions,MetalLions,,,,,False,False,False,MetalLions,rules,MetalLions|MLI1608F-150KT
+NATIONSTAR|NCD0805O1,NCD0805O1,NATIONSTAR,NATIONSTAR,,,,,False,False,False,NATIONSTAR,rules,NATIONSTAR|NCD0805O1
+NATIONSTAR|NCD0805W2,NCD0805W2,NATIONSTAR,NATIONSTAR,,,,,False,False,False,NATIONSTAR,rules,NATIONSTAR|NCD0805W2
+NATIONSTAR|NCD0805Y1,NCD0805Y1,NATIONSTAR,NATIONSTAR,,,,,False,False,False,NATIONSTAR,rules,NATIONSTAR|NCD0805Y1
+NDK|NX2016SA-27.12MHZ-STD-CZS-3,NX2016SA-27.12MHZ-STD-CZS-3,NDK,NDK,,,,,False,False,False,NDK,rules,NDK|NX2016SA-27.12MHZ-STD-CZS-3
+NXP|NT3H2111W0FHKH,NT3H2111W0FHKH,NXP,NXP,NXP Semiconductors,exact,NFC/RFID Tags & Transponders,NXP,True,False,False,NXP,rules+mouser_agrees,NXP|NT3H2111W0FHKH
+NXP|PN7150B0HN/C11002Y,PN7150B0HN/C11002Y,NXP,NXP,NXP Semiconductors,exact,NFC/RFID Tags & Transponders,NXP,True,False,False,NXP,rules+mouser_agrees,NXP|PN7150B0HN/C11002Y
+OPSCO Optoelectronics|SK6812MINI-E,SK6812MINI-E,OPSCO Optoelectronics,OPSCO Optoelectronics,,,,,False,False,False,OPSCO Optoelectronics,rules,OPSCO Optoelectronics|SK6812MINI-E
+OPSCO Optoelectronics|SK6812MINI-EA,SK6812MINI-EA,OPSCO Optoelectronics,OPSCO Optoelectronics,,,,,False,False,False,OPSCO Optoelectronics,rules,OPSCO Optoelectronics|SK6812MINI-EA
+Orient|ORH-B35A,ORH-B35A,Orient,Orient,,,,,False,False,False,Orient,rules,Orient|ORH-B35A
+Orient|ORH-G35A,ORH-G35A,Orient,Orient,,,,,False,False,False,Orient,rules,Orient|ORH-G35A
+Orient|ORH-G36G,ORH-G36G,Orient,Orient,,,,,False,False,False,Orient,rules,Orient|ORH-G36G
+PANASONIC|ERJ2RKF4701X,ERJ2RKF4701X,PANASONIC,Panasonic,Panasonic Industry,normalized,Thick Film Resistors - SMD,Panasonic,True,False,False,Panasonic,rules+mouser_agrees,Panasonic|ERJ2RKF4701X
+PANASONIC|ERJ3GEYJ270V,ERJ3GEYJ270V,PANASONIC,Panasonic,Panasonic Industry,normalized,Thick Film Resistors - SMD,Panasonic,True,False,False,Panasonic,rules+mouser_agrees,Panasonic|ERJ3GEYJ270V
+PANASONIC|ERJ3GEYJ332V,ERJ3GEYJ332V,PANASONIC,Panasonic,Panasonic Industry,normalized,Thick Film Resistors - SMD,Panasonic,True,False,False,Panasonic,rules+mouser_agrees,Panasonic|ERJ3GEYJ332V
+PANASONIC|ERJ3RBD5101V,ERJ3RBD5101V,PANASONIC,Panasonic,Panasonic Industry,normalized,Thick Film Resistors - SMD,Panasonic,True,False,False,Panasonic,rules+mouser_agrees,Panasonic|ERJ3RBD5101V
+PANJIT|BZT52-B18S_R1_00001,BZT52-B18S_R1_00001,PANJIT,Panjit,Panjit,exact,Zener Diodes,Panjit,True,False,False,Panjit,rules+mouser_agrees,Panjit|BZT52-B18S_R1_00001
+PSA|FM55X474K631EFG,FM55X474K631EFG,PSA,PSA,,,,,False,False,False,PSA,rules,PSA|FM55X474K631EFG
+PSA|FN18X104K500PBG,FN18X104K500PBG,PSA,PSA,,,,,False,False,False,PSA,rules,PSA|FN18X104K500PBG
+PUYA|PY32F002AA15M6TU,PY32F002AA15M6TU,PUYA,PUYA,,,,,False,False,False,PUYA,rules,PUYA|PY32F002AA15M6TU
+PUYA|PY32F002AL15S6TU,PY32F002AL15S6TU,PUYA,PUYA,,,,,False,False,False,PUYA,rules,PUYA|PY32F002AL15S6TU
+PUYA|PY32F030F28U6TR,PY32F030F28U6TR,PUYA,PUYA,,,,,False,False,False,PUYA,rules,PUYA|PY32F030F28U6TR
+RALEC|RTT031002FTP,RTT031002FTP,RALEC,RALEC,,,,,False,False,False,RALEC,rules,RALEC|RTT031002FTP
+RALEC|RTT033R24FTP,RTT033R24FTP,RALEC,RALEC,,,,,False,False,False,RALEC,rules,RALEC|RTT033R24FTP
+RALEC|RTT03471JTP,RTT03471JTP,RALEC,RALEC,,,,,False,False,False,RALEC,rules,RALEC|RTT03471JTP
+RESI|AECR0402F75K0K9,AECR0402F75K0K9,RESI,RESI,,,,,False,False,False,RESI,rules,RESI|AECR0402F75K0K9
+RESI|HPCR0402F200KK9,HPCR0402F200KK9,RESI,RESI,,,,,False,False,False,RESI,rules,RESI|HPCR0402F200KK9
+RESI|HPCR0402F510KK9,HPCR0402F510KK9,RESI,RESI,,,,,False,False,False,RESI,rules,RESI|HPCR0402F510KK9
+RESI|PTFR0603B150RN9,PTFR0603B150RN9,RESI,RESI,,,,,False,False,False,RESI,rules,RESI|PTFR0603B150RN9
+RESI|PTFR0603B4K70N9,PTFR0603B4K70N9,RESI,RESI,,,,,False,False,False,RESI,rules,RESI|PTFR0603B4K70N9
+ROHM|ESR03EZPJ101,ESR03EZPJ101,ROHM,ROHM,ROHM Semiconductor,exact,Thick Film Resistors - SMD,ROHM,True,False,False,ROHM,rules+mouser_agrees,ROHM|ESR03EZPJ101
+ROHM|RGT16BM65DTL,RGT16BM65DTL,ROHM,ROHM,ROHM Semiconductor,exact,IGBTs,ROHM,True,False,False,ROHM,rules+mouser_agrees,ROHM|RGT16BM65DTL
+Raspberry Pi|RP2040,RP2040,Raspberry Pi,Raspberry Pi,Olimex Ltd.,other_manufacturer,Single Board Computers,Olimex,False,False,False,Raspberry Pi,rules,Raspberry Pi|RP2040
+Rockchip|RV1106G3,RV1106G3,Rockchip,Rockchip,,,,,False,False,False,Rockchip,rules,Rockchip|RV1106G3
+SEI(Stackpole Electronics Inc.)|RNCF0402BTE12K3,RNCF0402BTE12K3,SEI(Stackpole Electronics Inc.),SEI(Stackpole Electronics Inc.),SEI Stackpole,exact,Thin Film Resistors - SMD,Stackpole Electronics,True,False,False,Stackpole Electronics,mouser_part,Stackpole Electronics|RNCF0402BTE12K3
+SEMTECH|SX1262IMLTRT,SX1262IMLTRT,SEMTECH,Semtech,Semtech,exact,RF Transceiver,Semtech,True,False,False,Semtech,rules+mouser_agrees,Semtech|SX1262IMLTRT
+SHOU HAN|MSK12C02,MSK12C02,SHOU HAN,SHOU HAN,,,,,False,False,False,SHOU HAN,rules,SHOU HAN|MSK12C02
+SHOU HAN|SK12D07VG4,SK12D07VG4,SHOU HAN,SHOU HAN,C&K,other_manufacturer,Slide Switches,C&K,False,False,False,SHOU HAN,rules,SHOU HAN|SK12D07VG4
+SHOU HAN|TFPUSH,TFPUSH,SHOU HAN,SHOU HAN,,,,,False,False,False,SHOU HAN,rules,SHOU HAN|TFPUSH
+SHOU HAN|TYPE-C16PIN,TYPE-C16PIN,SHOU HAN,SHOU HAN,,,,,False,False,False,SHOU HAN,rules,SHOU HAN|TYPE-C16PIN
+SHOU HAN|TYPE-C16PIN2MD(073),TYPE-C16PIN2MD(073),SHOU HAN,SHOU HAN,,,,,False,False,False,SHOU HAN,rules,SHOU HAN|TYPE-C16PIN2MD(073)
+SILICON LABS|SI4463-C2A-GMR,SI4463-C2A-GMR,SILICON LABS,Silicon Labs,Silicon Labs,exact,RF Transceiver,Silicon Labs,True,False,False,Silicon Labs,rules+mouser_agrees,Silicon Labs|SI4463-C2A-GMR
+SJK|7F27120E10UCG,7F27120E10UCG,SJK,SJK,,,,,False,False,False,SJK,rules,SJK|7F27120E10UCG
+STA|STA-10201,STA-10201,STA,STA,,,,,False,False,False,STA,rules,STA|STA-10201
+Samsung Electro-Mechanics|CL05A105KA5NQNC,CL05A105KA5NQNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05A105KA5NQNC
+Samsung Electro-Mechanics|CL05A105KP5NNNC,CL05A105KP5NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05A105KP5NNNC
+Samsung Electro-Mechanics|CL05A106MQ5NUNC,CL05A106MQ5NUNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05A106MQ5NUNC
+Samsung Electro-Mechanics|CL05A225KO5NQNC,CL05A225KO5NQNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05A225KO5NQNC
+Samsung Electro-Mechanics|CL05A474KP5NNNC,CL05A474KP5NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05A474KP5NNNC
+Samsung Electro-Mechanics|CL05A475KP5NRNC,CL05A475KP5NRNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05A475KP5NRNC
+Samsung Electro-Mechanics|CL05A475MQ5NRNC,CL05A475MQ5NRNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05A475MQ5NRNC
+Samsung Electro-Mechanics|CL05B224KO5NNNC,CL05B224KO5NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL05B224KO5NNNC
+Samsung Electro-Mechanics|CL10A105KA8NNNC,CL10A105KA8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A105KA8NNNC
+Samsung Electro-Mechanics|CL10A105KB8NNNC,CL10A105KB8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A105KB8NNNC
+Samsung Electro-Mechanics|CL10A105KP8NNNC,CL10A105KP8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A105KP8NNNC
+Samsung Electro-Mechanics|CL10A106KP8NNNC,CL10A106KP8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A106KP8NNNC
+Samsung Electro-Mechanics|CL10A106MA8NRNC,CL10A106MA8NRNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A106MA8NRNC
+Samsung Electro-Mechanics|CL10A106MP8NNNC,CL10A106MP8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A106MP8NNNC
+Samsung Electro-Mechanics|CL10A474KB8NNNC,CL10A474KB8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A474KB8NNNC
+Samsung Electro-Mechanics|CL10A475KP8NNNC,CL10A475KP8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A475KP8NNNC
+Samsung Electro-Mechanics|CL10A475KQ8NNNC,CL10A475KQ8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10A475KQ8NNNC
+Samsung Electro-Mechanics|CL10B102KB8NNNC,CL10B102KB8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10B102KB8NNNC
+Samsung Electro-Mechanics|CL10B104KO8NNNC,CL10B104KO8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10B104KO8NNNC
+Samsung Electro-Mechanics|CL10C100DB81PNC,CL10C100DB81PNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10C100DB81PNC
+Samsung Electro-Mechanics|CL10C101JB8NNNC,CL10C101JB8NNNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10C101JB8NNNC
+Samsung Electro-Mechanics|CL10C220JB81PNC,CL10C220JB81PNC,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL10C220JB81PNC
+Samsung Electro-Mechanics|CL21A475KBQNNNE,CL21A475KBQNNNE,Samsung Electro-Mechanics,Samsung Electro-Mechanics,Samsung Electro-Mechanics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Samsung Electro-Mechanics,True,False,False,Samsung Electro-Mechanics,rules+mouser_agrees,Samsung Electro-Mechanics|CL21A475KBQNNNE
+"Seiko|SC-20S,32.768KHZ,20PPM,9PF","SC-20S,32.768KHZ,20PPM,9PF",Seiko,Seiko,,,,,False,False,False,Seiko,rules,"Seiko|SC-20S,32.768KHZ,20PPM,9PF"
+Seiko|SC-32S32.768KHZ20PPM12.5PF,SC-32S32.768KHZ20PPM12.5PF,Seiko,Seiko,,,,,False,False,False,Seiko,rules,Seiko|SC-32S32.768KHZ20PPM12.5PF
+Seiko|SC-32S32.768KHZ20PPM7PF,SC-32S32.768KHZ20PPM7PF,Seiko,Seiko,,,,,False,False,False,Seiko,rules,Seiko|SC-32S32.768KHZ20PPM7PF
+Shikues|MBR120LSF,MBR120LSF,Shikues,Shikues,onsemi,other_manufacturer,,onsemi,False,False,False,Shikues,rules,Shikues|MBR120LSF
+TA-I Tech|RMS06JT223,RMS06JT223,TA-I Tech,TA-I Tech,,,,,False,False,False,TA-I Tech,rules,TA-I Tech|RMS06JT223
+TDK InvenSense|ICM-42670-P,ICM-42670-P,TDK InvenSense,TDK,TDK InvenSense,exact,IMUs - Inertial Measurement Units,TDK,True,False,False,TDK,rules+mouser_agrees,TDK|ICM-42670-P
+TDK|ATB322524-0110-T000,ATB322524-0110-T000,TDK,TDK,TDK,exact,Audio Transformers / Signal Transformers,TDK,True,False,False,TDK,rules+mouser_agrees,TDK|ATB322524-0110-T000
+TDK|MLJ1608WR16JT000,MLJ1608WR16JT000,TDK,TDK,TDK,exact,RF Inductors - SMD,TDK,True,False,False,TDK,rules+mouser_agrees,TDK|MLJ1608WR16JT000
+TE Connectivity|CONUFL001-SMD-T,CONUFL001-SMD-T,TE Connectivity,TE Connectivity,TE Connectivity / Linx Technologies,exact,RF Connectors / Coaxial Connectors,TE Connectivity,True,False,False,TE Connectivity,rules+mouser_agrees,TE Connectivity|CONUFL001-SMD-T
+TECH PUBLIC|AP2112K-3.3TRG1,AP2112K-3.3TRG1,TECH PUBLIC,TECH PUBLIC,Diodes Incorporated,other_manufacturer,LDO Voltage Regulators,Diodes Inc,False,False,False,TECH PUBLIC,rules,TECH PUBLIC|AP2112K-3.3TRG1
+TECH PUBLIC|FSUSB42UMX-TP,FSUSB42UMX-TP,TECH PUBLIC,TECH PUBLIC,,,,,False,False,False,TECH PUBLIC,rules,TECH PUBLIC|FSUSB42UMX-TP
+TI|CC1101RGPR,CC1101RGPR,TI,Texas Instruments,Texas Instruments,exact,RF Transceiver,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|CC1101RGPR
+TI|SN74LVC1T45DBVR,SN74LVC1T45DBVR,TI,Texas Instruments,Texas Instruments,exact,Translation - Voltage Levels,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|SN74LVC1T45DBVR
+TI|TLV75718PDBVR,TLV75718PDBVR,TI,Texas Instruments,Texas Instruments,exact,LDO Voltage Regulators,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|TLV75718PDBVR
+TI|TPA321D,TPA321D,TI,Texas Instruments,Texas Instruments,exact,Audio Amplifiers,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|TPA321D
+TI|TPD2E001DRLR,TPD2E001DRLR,TI,Texas Instruments,Texas Instruments,exact,ESD Protection Diodes / TVS Diodes,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|TPD2E001DRLR
+TI|TPS2116DRLR,TPS2116DRLR,TI,Texas Instruments,Texas Instruments,exact,Power Switch ICs - Power Distribution,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|TPS2116DRLR
+TI|TPS2514ADBVR,TPS2514ADBVR,TI,Texas Instruments,Texas Instruments,exact,Power Switch ICs - Power Distribution,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|TPS2514ADBVR
+TI|TPS2561DRCR,TPS2561DRCR,TI,Texas Instruments,Texas Instruments,exact,Power Switch ICs - Power Distribution,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|TPS2561DRCR
+TI|TXS0108EQPWRQ1,TXS0108EQPWRQ1,TI,Texas Instruments,Texas Instruments,exact,Translation - Voltage Levels,Texas Instruments,True,False,False,Texas Instruments,rules+mouser_agrees,Texas Instruments|TXS0108EQPWRQ1
+TOGIALED|TJ-S1608SW6TGLC7K-A5,TJ-S1608SW6TGLC7K-A5,TOGIALED,TOGIALED,,,,,False,False,False,TOGIALED,rules,TOGIALED|TJ-S1608SW6TGLC7K-A5
+TONYU|DY-0603HBC-L-SMG,DY-0603HBC-L-SMG,TONYU,TONYU,,,,,False,False,False,TONYU,rules,TONYU|DY-0603HBC-L-SMG
+TORCH|C0603B104K500NT,C0603B104K500NT,TORCH,TORCH,,,,,False,False,False,TORCH,rules,TORCH|C0603B104K500NT
+TOREX|XC6220B331MR-G,XC6220B331MR-G,TOREX,TOREX,Torex Semiconductor,exact,LDO Voltage Regulators,Torex Semiconductor,True,False,False,Torex Semiconductor,mouser_part,Torex Semiconductor|XC6220B331MR-G
+TOREX|XC6227C331MR-G,XC6227C331MR-G,TOREX,TOREX,Torex Semiconductor,exact,LDO Voltage Regulators,Torex Semiconductor,True,False,False,Torex Semiconductor,mouser_part,Torex Semiconductor|XC6227C331MR-G
+TUOZHAN|TZ-P2-0603YGTCS1-0.6T,TZ-P2-0603YGTCS1-0.6T,TUOZHAN,TUOZHAN,,,,,False,False,False,TUOZHAN,rules,TUOZHAN|TZ-P2-0603YGTCS1-0.6T
+TyoHM|RMC06035.1K5%N,RMC06035.1K5%N,TyoHM,TyoHM,,,,,False,False,False,TyoHM,rules,TyoHM|RMC06035.1K5%N
+UMW|TMP102AIDRLR(UMW),TMP102AIDRLR(UMW),UMW,UMW,,,,,False,False,False,UMW,rules,UMW|TMP102AIDRLR(UMW)
+UMW|TP4056,TP4056,UMW,UMW,,,,,False,False,False,UMW,rules,UMW|TP4056
+UNI-ROYAL|0402WGF1000TCE,0402WGF1000TCE,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0402WGF1000TCE
+UNI-ROYAL|0402WGF2400TCE,0402WGF2400TCE,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0402WGF2400TCE
+UNI-ROYAL|0603WAF1001T5E,0603WAF1001T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF1001T5E
+UNI-ROYAL|0603WAF1002T5E,0603WAF1002T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF1002T5E
+UNI-ROYAL|0603WAF1003T5E,0603WAF1003T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF1003T5E
+UNI-ROYAL|0603WAF2200T5E,0603WAF2200T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF2200T5E
+UNI-ROYAL|0603WAF3301T5E,0603WAF3301T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF3301T5E
+UNI-ROYAL|0603WAF3903T5E,0603WAF3903T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF3903T5E
+UNI-ROYAL|0603WAF4700T5E,0603WAF4700T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF4700T5E
+UNI-ROYAL|0603WAF4701T5E,0603WAF4701T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF4701T5E
+UNI-ROYAL|0603WAF4702T5E,0603WAF4702T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF4702T5E
+UNI-ROYAL|0603WAF470JT5E,0603WAF470JT5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF470JT5E
+UNI-ROYAL|0603WAF5101T5E,0603WAF5101T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAF5101T5E
+UNI-ROYAL|0603WAJ0103T5E,0603WAJ0103T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAJ0103T5E
+UNI-ROYAL|0603WAJ0104T5E,0603WAJ0104T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAJ0104T5E
+UNI-ROYAL|0603WAJ0202T5E,0603WAJ0202T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAJ0202T5E
+UNI-ROYAL|0603WAJ0270T5E,0603WAJ0270T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAJ0270T5E
+UNI-ROYAL|0603WAJ0331T5E,0603WAJ0331T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAJ0331T5E
+UNI-ROYAL|0603WAJ0332T5E,0603WAJ0332T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAJ0332T5E
+UNI-ROYAL|0603WAJ0471T5E,0603WAJ0471T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0603WAJ0471T5E
+UNI-ROYAL|0805W8J0102T5E,0805W8J0102T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0805W8J0102T5E
+UNI-ROYAL|0805W8J0181T5E,0805W8J0181T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|0805W8J0181T5E
+UNI-ROYAL|4D03WGJ0331T5E,4D03WGJ0331T5E,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Resistor Networks & Arrays,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|4D03WGJ0331T5E
+UNI-ROYAL|HP02WAF1002TCE,HP02WAF1002TCE,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thick Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|HP02WAF1002TCE
+UNI-ROYAL|TC0350B1502T5F,TC0350B1502T5F,UNI-ROYAL,UNI-ROYAL,Royalohm,other_manufacturer,Thin Film Resistors - SMD,Royalohm,False,False,False,UNI-ROYAL,rules,UNI-ROYAL|TC0350B1502T5F
+VISHAY|CRCW040222R0FKEDHP,CRCW040222R0FKEDHP,VISHAY,Vishay,Vishay,exact,Thick Film Resistors - SMD,Vishay,True,False,False,Vishay,rules+mouser_agrees,Vishay|CRCW040222R0FKEDHP
+VISHAY|CRCW060360R4FKEAHP,CRCW060360R4FKEAHP,VISHAY,Vishay,Vishay,exact,Thick Film Resistors - SMD,Vishay,True,False,False,Vishay,rules+mouser_agrees,Vishay|CRCW060360R4FKEAHP
+VISHAY|MFU0805FF00500P100,MFU0805FF00500P100,VISHAY,Vishay,Vishay / Beyschlag,exact,Surface Mount Fuses,Vishay,True,False,False,Vishay,rules+mouser_agrees,Vishay|MFU0805FF00500P100
+VISHAY|MFU0805FF00750P100,MFU0805FF00750P100,VISHAY,Vishay,Vishay / Beyschlag,exact,Surface Mount Fuses,Vishay,True,False,False,Vishay,rules+mouser_agrees,Vishay|MFU0805FF00750P100
+VISHAY|MFU0805FF01000P100,MFU0805FF01000P100,VISHAY,Vishay,Vishay / Beyschlag,exact,Surface Mount Fuses,Vishay,True,False,False,Vishay,rules+mouser_agrees,Vishay|MFU0805FF01000P100
+VISHAY|SI4134DY-T1-GE3,SI4134DY-T1-GE3,VISHAY,Vishay,Vishay Semiconductors,exact,MOSFETs,Vishay,True,False,False,Vishay,rules+mouser_agrees,Vishay|SI4134DY-T1-GE3
+VISHAY|TNPW0402100KBEED,TNPW0402100KBEED,VISHAY,Vishay,Vishay,exact,Thin Film Resistors - SMD,Vishay,True,False,False,Vishay,rules+mouser_agrees,Vishay|TNPW0402100KBEED
+Viking|AR03BTB3300,AR03BTB3300,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|AR03BTB3300
+Viking|AR03BTCX5602,AR03BTCX5602,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|AR03BTCX5602
+Viking|AR03DTCX5101,AR03DTCX5101,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|AR03DTCX5101
+Viking|ARG02FTC1003,ARG02FTC1003,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|ARG02FTC1003
+Viking|ARG03BTC1002,ARG03BTC1002,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|ARG03BTC1002
+Viking|ARG03DTC5101,ARG03DTC5101,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|ARG03DTC5101
+Viking|ARG03FTC2201,ARG03FTC2201,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|ARG03FTC2201
+Viking|ARG05BTC6001N,ARG05BTC6001N,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|ARG05BTC6001N
+Viking|CR-03JL7---10K,CR-03JL7---10K,Viking,Viking,,,,,False,False,False,Viking,rules,Viking|CR-03JL7---10K
+Vollgo|VGDD79S915N0S1,VGDD79S915N0S1,Vollgo,Vollgo,,,,,False,False,False,Vollgo,rules,Vollgo|VGDD79S915N0S1
+WCH|CH32V003F4P6,CH32V003F4P6,WCH,WCH,,,,,False,False,False,WCH,rules,WCH|CH32V003F4P6
+WCH|CH32V203G6U6,CH32V203G6U6,WCH,WCH,,,,,False,False,False,WCH,rules,WCH|CH32V203G6U6
+WCH|CH573F,CH573F,WCH,WCH,,,,,False,False,False,WCH,rules,WCH|CH573F
+Walsin|0402B102K250CT,0402B102K250CT,Walsin,Walsin,Walsin,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Walsin,True,False,False,Walsin,rules+mouser_agrees,Walsin|0402B102K250CT
+Walsin|0603F104Z160CT,0603F104Z160CT,Walsin,Walsin,Walsin,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Walsin,True,False,False,Walsin,rules+mouser_agrees,Walsin|0603F104Z160CT
+Walsin|RF18N3R3B500CT,RF18N3R3B500CT,Walsin,Walsin,Walsin,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Walsin,True,False,False,Walsin,rules+mouser_agrees,Walsin|RF18N3R3B500CT
+Walsin|WR04X102JTL,WR04X102JTL,Walsin,Walsin,Walsin,exact,Thick Film Resistors - SMD,Walsin,True,False,False,Walsin,rules+mouser_agrees,Walsin|WR04X102JTL
+Walsin|WR04X270JTL,WR04X270JTL,Walsin,Walsin,Walsin,exact,Thick Film Resistors - SMD,Walsin,True,False,False,Walsin,rules+mouser_agrees,Walsin|WR04X270JTL
+Walsin|WR06X1001FTL,WR06X1001FTL,Walsin,Walsin,Walsin,exact,Thick Film Resistors - SMD,Walsin,True,False,False,Walsin,rules+mouser_agrees,Walsin|WR06X1001FTL
+Walsin|WR06X5101FTL,WR06X5101FTL,Walsin,Walsin,Walsin,exact,Thick Film Resistors - SMD,Walsin,True,False,False,Walsin,rules+mouser_agrees,Walsin|WR06X5101FTL
+Winbond|W25N02KVZEIR,W25N02KVZEIR,Winbond,Winbond,Winbond,exact,NAND Flash,Winbond,True,False,False,Winbond,rules+mouser_agrees,Winbond|W25N02KVZEIR
+Winbond|W25Q16JVSSIQ,W25Q16JVSSIQ,Winbond,Winbond,Winbond,exact,NOR Flash,Winbond,True,False,False,Winbond,rules+mouser_agrees,Winbond|W25Q16JVSSIQ
+Winbond|W25Q16JVUXIQ,W25Q16JVUXIQ,Winbond,Winbond,,,,,False,False,False,Winbond,rules,Winbond|W25Q16JVUXIQ
+Wisevision|N096-2864KSWEG01-H30,N096-2864KSWEG01-H30,Wisevision,Wisevision,,,,,False,False,False,Wisevision,rules,Wisevision|N096-2864KSWEG01-H30
+Worldsemi|WS2812B-MINI-V3/W,WS2812B-MINI-V3/W,Worldsemi,Worldsemi,,,,,False,False,False,Worldsemi,rules,Worldsemi|WS2812B-MINI-V3/W
+Worldsemi|WS2812E-1313,WS2812E-1313,Worldsemi,Worldsemi,,,,,False,False,False,Worldsemi,rules,Worldsemi|WS2812E-1313
+XFCN|PZ254R-11-04P,PZ254R-11-04P,XFCN,XFCN,,,,,False,False,False,XFCN,rules,XFCN|PZ254R-11-04P
+XFCN|PZ254R-11-10P,PZ254R-11-10P,XFCN,XFCN,,,,,False,False,False,XFCN,rules,XFCN|PZ254R-11-10P
+XFCN|PZ254V-11-08P,PZ254V-11-08P,XFCN,XFCN,,,,,False,False,False,XFCN,rules,XFCN|PZ254V-11-08P
+XI'AN Aerosemi Tech|MT3608L,MT3608L,XI'AN Aerosemi Tech,XI'AN Aerosemi Tech,,,,,False,False,False,XI'AN Aerosemi Tech,rules,XI'AN Aerosemi Tech|MT3608L
+XINGLIGHT|XL-0201UYC,XL-0201UYC,XINGLIGHT,XINGLIGHT,,,,,False,False,False,XINGLIGHT,rules,XINGLIGHT|XL-0201UYC
+XINGLIGHT|XL-1615RGBC-2812B,XL-1615RGBC-2812B,XINGLIGHT,XINGLIGHT,,,,,False,False,False,XINGLIGHT,rules,XINGLIGHT|XL-1615RGBC-2812B
+XINGLIGHT|XL-2012SURC,XL-2012SURC,XINGLIGHT,XINGLIGHT,,,,,False,False,False,XINGLIGHT,rules,XINGLIGHT|XL-2012SURC
+XINGLIGHT|XL-2012UGC,XL-2012UGC,XINGLIGHT,XINGLIGHT,,,,,False,False,False,XINGLIGHT,rules,XINGLIGHT|XL-2012UGC
+XINGLIGHT|XL-2012UPC,XL-2012UPC,XINGLIGHT,XINGLIGHT,,,,,False,False,False,XINGLIGHT,rules,XINGLIGHT|XL-2012UPC
+XINGLIGHT|XL-3216UBC,XL-3216UBC,XINGLIGHT,XINGLIGHT,,,,,False,False,False,XINGLIGHT,rules,XINGLIGHT|XL-3216UBC
+XKB Connection|TS-1158UB-C-D-BL,TS-1158UB-C-D-BL,XKB Connection,XKB Connection,,,,,False,False,False,XKB Connection,rules,XKB Connection|TS-1158UB-C-D-BL
+XKB Connection|TS-1187A-B-A-B,TS-1187A-B-A-B,XKB Connection,XKB Connection,,,,,False,False,False,XKB Connection,rules,XKB Connection|TS-1187A-B-A-B
+XKB Connection|TS-1187A-C-C-B,TS-1187A-C-C-B,XKB Connection,XKB Connection,,,,,False,False,False,XKB Connection,rules,XKB Connection|TS-1187A-C-C-B
+XKB Connection|X6521WV-2X03H-C60D30,X6521WV-2X03H-C60D30,XKB Connection,XKB Connection,,,,,False,False,False,XKB Connection,rules,XKB Connection|X6521WV-2X03H-C60D30
+XKB Connection|X6521WVS-2X03H-C60D74,X6521WVS-2X03H-C60D74,XKB Connection,XKB Connection,,,,,False,False,False,XKB Connection,rules,XKB Connection|X6521WVS-2X03H-C60D74
+XTY|7325-4800A1620-00,7325-4800A1620-00,XTY,XTY,,,,,False,False,False,XTY,rules,XTY|7325-4800A1620-00
+XUNPU|PH2.54-01-08PZD,PH2.54-01-08PZD,XUNPU,XUNPU,,,,,False,False,False,XUNPU,rules,XUNPU|PH2.54-01-08PZD
+XUNPU|TS-1088R-02026,TS-1088R-02026,XUNPU,XUNPU,,,,,False,False,False,XUNPU,rules,XUNPU|TS-1088R-02026
+XUNPU|TS-1088R-02526,TS-1088R-02526,XUNPU,XUNPU,,,,,False,False,False,XUNPU,rules,XUNPU|TS-1088R-02526
+YAGEO|AC0603FR-074K7L,AC0603FR-074K7L,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|AC0603FR-074K7L
+YAGEO|AC0603FRNPO9BN120,AC0603FRNPO9BN120,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|AC0603FRNPO9BN120
+YAGEO|AC0603KRX7R9BB104,AC0603KRX7R9BB104,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|AC0603KRX7R9BB104
+YAGEO|CC0402JRNPO9BN221,CC0402JRNPO9BN221,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0402JRNPO9BN221
+YAGEO|CC0402KRX7R7BB101,CC0402KRX7R7BB101,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0402KRX7R7BB101
+YAGEO|CC0402KRX7R7BB102,CC0402KRX7R7BB102,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0402KRX7R7BB102
+YAGEO|CC0402KRX7R7BB221,CC0402KRX7R7BB221,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0402KRX7R7BB221
+YAGEO|CC0402KRX7R9BB104,CC0402KRX7R9BB104,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0402KRX7R9BB104
+YAGEO|CC0402ZRY5V7BB104,CC0402ZRY5V7BB104,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0402ZRY5V7BB104
+YAGEO|CC0603FRNPO9BN221,CC0603FRNPO9BN221,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603FRNPO9BN221
+YAGEO|CC0603FRNPO9BN470,CC0603FRNPO9BN470,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603FRNPO9BN470
+YAGEO|CC0603JRNPO9BN100,CC0603JRNPO9BN100,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN100
+YAGEO|CC0603JRNPO9BN101,CC0603JRNPO9BN101,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN101
+YAGEO|CC0603JRNPO9BN121,CC0603JRNPO9BN121,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN121
+YAGEO|CC0603JRNPO9BN150,CC0603JRNPO9BN150,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN150
+YAGEO|CC0603JRNPO9BN270,CC0603JRNPO9BN270,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN270
+YAGEO|CC0603JRNPO9BN271,CC0603JRNPO9BN271,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN271
+YAGEO|CC0603JRNPO9BN620,CC0603JRNPO9BN620,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN620
+YAGEO|CC0603JRNPO9BN681,CC0603JRNPO9BN681,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN681
+YAGEO|CC0603JRNPO9BN821,CC0603JRNPO9BN821,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRNPO9BN821
+YAGEO|CC0603JRX7R7BB102,CC0603JRX7R7BB102,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603JRX7R7BB102
+YAGEO|CC0603KRX5R6BB106,CC0603KRX5R6BB106,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603KRX5R6BB106
+YAGEO|CC0603KRX7R7BB102,CC0603KRX7R7BB102,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603KRX7R7BB102
+YAGEO|CC0603KRX7R9BB104,CC0603KRX7R9BB104,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603KRX7R9BB104
+YAGEO|CC0603MRX5R6BB226,CC0603MRX5R6BB226,YAGEO,Yageo,YAGEO,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|CC0603MRX5R6BB226
+YAGEO|RC0402FR-070RL,RC0402FR-070RL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0402FR-070RL
+YAGEO|RC0402FR-071KL,RC0402FR-071KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0402FR-071KL
+YAGEO|RC0402FR-0720KL,RC0402FR-0720KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0402FR-0720KL
+YAGEO|RC0402FR-07330RL,RC0402FR-07330RL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0402FR-07330RL
+YAGEO|RC0603FR-0710KL,RC0603FR-0710KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603FR-0710KL
+YAGEO|RC0603FR-0710RL,RC0603FR-0710RL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603FR-0710RL
+YAGEO|RC0603FR-071KL,RC0603FR-071KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603FR-071KL
+YAGEO|RC0603FR-0722KL,RC0603FR-0722KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603FR-0722KL
+YAGEO|RC0603FR-07330RL,RC0603FR-07330RL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603FR-07330RL
+YAGEO|RC0603FR-07470RL,RC0603FR-07470RL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603FR-07470RL
+YAGEO|RC0603JR-07100KL,RC0603JR-07100KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603JR-07100KL
+YAGEO|RC0603JR-0710KL,RC0603JR-0710KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603JR-0710KL
+YAGEO|RC0603JR-072K2L,RC0603JR-072K2L,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0603JR-072K2L
+YAGEO|RC0805FR-07100KL,RC0805FR-07100KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0805FR-07100KL
+YAGEO|RC0805FR-072KL,RC0805FR-072KL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0805FR-072KL
+YAGEO|RC0805FR-0775RL,RC0805FR-0775RL,YAGEO,Yageo,YAGEO,exact,Thick Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RC0805FR-0775RL
+YAGEO|RT0402BRD0710KL,RT0402BRD0710KL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0402BRD0710KL
+YAGEO|RT0402BRD071KL,RT0402BRD071KL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0402BRD071KL
+YAGEO|RT0402BRD079K09L,RT0402BRD079K09L,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0402BRD079K09L
+YAGEO|RT0402BRE07240RL,RT0402BRE07240RL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0402BRE07240RL
+YAGEO|RT0402FRE07110KL,RT0402FRE07110KL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0402FRE07110KL
+YAGEO|RT0603BRD07110KL,RT0603BRD07110KL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0603BRD07110KL
+YAGEO|RT0603BRD071KL,RT0603BRD071KL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0603BRD071KL
+YAGEO|RT0603DRD07100RL,RT0603DRD07100RL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0603DRD07100RL
+YAGEO|RT0603DRD075K1L,RT0603DRD075K1L,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0603DRD075K1L
+YAGEO|RT0603FRD07100KL,RT0603FRD07100KL,YAGEO,Yageo,YAGEO,exact,Thin Film Resistors - SMD,Yageo,True,False,False,Yageo,rules+mouser_agrees,Yageo|RT0603FRD07100KL
+YXC Crystal Oscillators|X321532768KGD2SI,X321532768KGD2SI,YXC Crystal Oscillators,YXC Crystal Oscillators,,,,,False,False,False,YXC Crystal Oscillators,rules,YXC Crystal Oscillators|X321532768KGD2SI
+YXC Crystal Oscillators|X322524MOB4SI,X322524MOB4SI,YXC Crystal Oscillators,YXC Crystal Oscillators,,,,,False,False,False,YXC Crystal Oscillators,rules,YXC Crystal Oscillators|X322524MOB4SI
+YXC Crystal Oscillators|X322530MSB4SI,X322530MSB4SI,YXC Crystal Oscillators,YXC Crystal Oscillators,,,,,False,False,False,YXC Crystal Oscillators,rules,YXC Crystal Oscillators|X322530MSB4SI
+Yajingxin|TAXM12M4RLBDDT2T,TAXM12M4RLBDDT2T,Yajingxin,Yajingxin,,,,,False,False,False,Yajingxin,rules,Yajingxin|TAXM12M4RLBDDT2T
+Yanchuang|SCHF160808H47NJT,SCHF160808H47NJT,Yanchuang,Yanchuang,,,,,False,False,False,Yanchuang,rules,Yanchuang|SCHF160808H47NJT
+Yongyu Photoelectric|SZYY0402Y,SZYY0402Y,Yongyu Photoelectric,Yongyu Photoelectric,,,,,False,False,False,Yongyu Photoelectric,rules,Yongyu Photoelectric|SZYY0402Y
+Yongyu Photoelectric|SZYY0603Y,SZYY0603Y,Yongyu Photoelectric,Yongyu Photoelectric,,,,,False,False,False,Yongyu Photoelectric,rules,Yongyu Photoelectric|SZYY0603Y
+Yongyu Photoelectric|SZYY0805O,SZYY0805O,Yongyu Photoelectric,Yongyu Photoelectric,,,,,False,False,False,Yongyu Photoelectric,rules,Yongyu Photoelectric|SZYY0805O
+ZHONGKEWEI|AT2659S,AT2659S,ZHONGKEWEI,ZHONGKEWEI,,,,,False,False,False,ZHONGKEWEI,rules,ZHONGKEWEI|AT2659S
+ZHONGKEWEI|ATGM336H-6N-74,ATGM336H-6N-74,ZHONGKEWEI,ZHONGKEWEI,,,,,False,False,False,ZHONGKEWEI,rules,ZHONGKEWEI|ATGM336H-6N-74
+ZHOURI|2.54-2*2,2.54-2*2,ZHOURI,ZHOURI,,,,,False,False,False,ZHOURI,rules,ZHOURI|2.54-2*2
+ZHOURI|PM2.54-1*10,PM2.54-1*10,ZHOURI,ZHOURI,,,,,False,False,False,ZHOURI,rules,ZHOURI|PM2.54-1*10
+ZHOURI|PM2.54-1*3,PM2.54-1*3,ZHOURI,ZHOURI,,,,,False,False,False,ZHOURI,rules,ZHOURI|PM2.54-1*3
+ZHOURI|PM2.54-1*8,PM2.54-1*8,ZHOURI,ZHOURI,,,,,False,False,False,ZHOURI,rules,ZHOURI|PM2.54-1*8
+ZHOURI|PM2.54-2*3,PM2.54-2*3,ZHOURI,ZHOURI,,,,,False,False,False,ZHOURI,rules,ZHOURI|PM2.54-2*3
+hanxia|HXMSS22D18G2,HXMSS22D18G2,hanxia,hanxia,,,,,False,False,False,hanxia,rules,hanxia|HXMSS22D18G2
+kinghelm|KH-IPEX-K501-29,KH-IPEX-K501-29,kinghelm,kinghelm,,,,,False,False,False,kinghelm,rules,kinghelm|KH-IPEX-K501-29
+kinghelm|KH-SMA-KE8-G,KH-SMA-KE8-G,kinghelm,kinghelm,,,,,False,False,False,kinghelm,rules,kinghelm|KH-SMA-KE8-G
+kinghelm|KH-TYPE-C-16P,KH-TYPE-C-16P,kinghelm,kinghelm,,,,,False,False,False,kinghelm,rules,kinghelm|KH-TYPE-C-16P
+muRata|BLM18PG121SN1D,BLM18PG121SN1D,muRata,Murata,Murata Electronics,exact,Ferrite Beads,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|BLM18PG121SN1D
+muRata|DFE18SANR24MG0L,DFE18SANR24MG0L,muRata,Murata,Murata Electronics,exact,Power Inductors - SMD,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|DFE18SANR24MG0L
+muRata|GCM188R71C224KA01D,GCM188R71C224KA01D,muRata,Murata,,,,,False,False,False,Murata,rules,Murata|GCM188R71C224KA01D
+muRata|GJM1555C1H270FB01D,GJM1555C1H270FB01D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GJM1555C1H270FB01D
+muRata|GRM1555C1E470GA01D,GRM1555C1E470GA01D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM1555C1E470GA01D
+muRata|GRM1555C1H102JA01D,GRM1555C1H102JA01D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM1555C1H102JA01D
+muRata|GRM1555C1H180FA01D,GRM1555C1H180FA01D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM1555C1H180FA01D
+muRata|GRM155R60J105KE19D,GRM155R60J105KE19D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM155R60J105KE19D
+muRata|GRM155R60J226ME11D,GRM155R60J226ME11D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM155R60J226ME11D
+muRata|GRM155R62A104ME14D,GRM155R62A104ME14D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM155R62A104ME14D
+muRata|GRM155R71H104KE14D,GRM155R71H104KE14D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM155R71H104KE14D
+muRata|GRM155Z71A105KE01D,GRM155Z71A105KE01D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM155Z71A105KE01D
+muRata|GRM155Z71A225KE44D,GRM155Z71A225KE44D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM155Z71A225KE44D
+muRata|GRM1885C1H3R3CA01D,GRM1885C1H3R3CA01D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM1885C1H3R3CA01D
+muRata|GRM1885C1H472JA01D,GRM1885C1H472JA01D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM1885C1H472JA01D
+muRata|GRM188R60J476ME15D,GRM188R60J476ME15D,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM188R60J476ME15D
+muRata|GRM21BR60J107ME15L,GRM21BR60J107ME15L,muRata,Murata,Murata Electronics,exact,Multilayer Ceramic Capacitors MLCC - SMD/SMT,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|GRM21BR60J107ME15L
+muRata|LQG18HH1N8S00D,LQG18HH1N8S00D,muRata,Murata,Murata Electronics,exact,RF Inductors - SMD,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|LQG18HH1N8S00D
+muRata|LQM18PNR47MFHD,LQM18PNR47MFHD,muRata,Murata,Murata Electronics,exact,Power Inductors - SMD,Murata,True,False,False,Murata,rules+mouser_agrees,Murata|LQM18PNR47MFHD
+onsemi|MBR120VLSFT1G,MBR120VLSFT1G,onsemi,onsemi,onsemi,exact,Schottky Diodes & Rectifiers,onsemi,True,False,False,onsemi,rules+mouser_agrees,onsemi|MBR120VLSFT1G
+pSemi|PE42421SCAA-Z,PE42421SCAA-Z,pSemi,pSemi,pSemi,exact,RF Switch ICs,pSemi,True,False,False,pSemi,rules+mouser_agrees,pSemi|PE42421SCAA-Z

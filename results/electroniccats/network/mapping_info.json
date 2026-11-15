@@ -1,0 +1,14 @@
+{
+ "mouser_query_first": "2026-11-15",
+ "mouser_query_last": "2026-11-15",
+ "price_qty": 100,
+ "fff_level": "loose",
+ "merge_acquired": true,
+ "same_mpn_backups": true,
+ "use_other_manufacturer": false,
+ "lt_placeholder_weeks": null,
+ "lead_time_unit": "whole weeks, rounded up",
+ "lead_times_rounded": 18,
+ "lead_times_below_one_week": 0,
+ "hs_from_mouser": 0
+}
