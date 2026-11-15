@@ -1,0 +1,89 @@
+macro,text,value,description
+\dataReposScreened,166,166,Public repositories of the organization screened
+\dataReposForks,0,0,Excluded: forks (third-party designs)
+\dataReposNoHardware,65,65,Excluded: no KiCad board and no BOM file
+\dataReposEmpty,0,0,Excluded: empty repository (no commit)
+\dataReposLicence,0,0,Excluded: licence does not allow reuse
+\dataReposByHand,0,0,Excluded by hand
+\dataReposDuplicate,0,0,Excluded: renamed copy of another repository
+\dataReposNoMPN,55,55,Excluded: hardware files without any part carrying a manufacturer part number
+\dataReposReadError,0,0,Excluded: files could not be read
+\dataReposIncluded,37,37,Repositories included
+\dataIncludedLicences,NOASSERTION: 16; GPL-3.0: 13; none detected: 6; MIT: 2,NOASSERTION: 16; GPL-3.0: 13; none detected: 6; MIT: 2,Licences of the included repositories
+\dataReposLicenceToCheck,22,22,Included repositories whose licence GitHub cannot classify (checked by hand)
+\dataProducts,53,53,Finished products
+\dataBoards,53,53,Boards
+\dataReposMultiBoard,9,9,Repositories with more than one board
+\dataBoardsFromKicad,51,51,Boards read from KiCad board files
+\dataBoardsFromSch,2,2,Boards whose part numbers were read from the KiCad schematic (the board file carries none)
+\dataBoardsFromBom,0,0,Boards read from BOM spreadsheets
+\dataPlacedParts,"2,584",2584,Placed parts in the included repositories
+\dataPartsWithMPNPct,86.6,0.8657120743034056,Share of placed parts naming both a manufacturer and an MPN (%)
+\dataBomLines,"1,368",1368,"Bill-of-materials lines (distinct board, manufacturer, MPN, value, footprint)"
+\dataLinesWithMPNPct,81.3,0.8128654970760234,Share of lines naming both a manufacturer and an MPN (%)
+\dataComponentLinesWithMPNPct,84.1,0.8405572755417957,"Same, for component lines (all categories except 7318, None, Other) (%)"
+\dataProductsAllMPN,4,4,Products in which every placed part names a manufacturer and an MPN
+\dataPartsPlaceholder,0,0,Placed parts whose manufacturer field holds a placeholder such as - or N/A
+\dataMaterials,458,458,Materials (including bare boards)
+\dataMaterialsSupplied,405,405,Materials with a supplier (excluding bare boards)
+\dataSlots,"1,055",1055,Product-material slots (including bare boards)
+\dataSlotsSupplied,"1,002",1002,Product-material slots with a supplier
+\dataSuppliers,124,124,"Suppliers (active suppliers, after notebook 02's name rules)"
+\dataBomSpellings,126,126,Manufacturer spellings in the BOMs
+\dataSuppliersByRules,124,124,"Suppliers after the name rules, before the Mouser check"
+\dataHSCodedPartsPct,96.6,0.9655572755417957,Share of placed parts with an HS heading (%)
+\dataHSCodedLinesPct,95.7,0.9568713450292398,Share of lines with an HS heading (%)
+\dataMatPerProductMean,19.9,19.90566037735849,Materials per product: mean
+\dataMatPerProductMedian,17,17.0,Materials per product: median
+\dataMatPerProductMin,4,4,Materials per product: minimum
+\dataMatPerProductMax,60,60,Materials per product: maximum
+\dataSupPerProductMean,14.1,14.11320754716981,Suppliers per product: mean
+\dataSupPerProductMedian,12,12.0,Suppliers per product: median
+\dataSupPerProductMin,3,3,Suppliers per product: minimum
+\dataSupPerProductMax,35,35,Suppliers per product: maximum
+\dataCapResMaterialsPct,45,0.45414847161572053,Capacitors and resistors: share of distinct materials (%)
+\dataCapResPartsPct,58,0.5759825327510917,Capacitors and resistors: share of placed parts (%)
+\dataSupSingle,37,37,Suppliers serving a single product
+\dataSupSinglePct,29.8,0.29838709677419356,"Same, share of suppliers (%)"
+\dataSupMiddle,87,87,Suppliers serving between two and all-but-one products
+\dataSupAll,0,0,Suppliers serving every product
+\dataSupHalf,6,6,Suppliers serving at least half of the products
+\dataSupHalfPct,4.8,0.04838709677419355,"Same, share of suppliers (%)"
+\dataTopFourSlotPct,25.1,0.251497005988024,Share of supplied slots held by the four largest suppliers (%)
+\dataHHISlots,302,302.24979183349865,"Herfindahl index of supplied slots (0-10,000)"
+\dataGiniBreadth,0.57,0.5660470933241332,Gini coefficient of supplier breadth (products served)
+\dataSupSharedPct,96.0,0.9604391674236193,Mean share of a product's suppliers that also serve another product (%)
+\dataAccumOrderings,200,200,Random orderings of the products
+\dataAccumA,25.3,25.254893674114403,Power law S(P) = a P^b of the mean number of suppliers: a
+\dataAccumB,0.411,0.41086469303172146,Power law: exponent b
+\dataAccumRsq,0.988,0.9875666904530145,Power law: R^2 (log scale)
+\dataAccumPmin,5,5,Power law fitted from P = this value to all products
+\dataHOverallMin,0.761,0.7606837606837606,h_c counted over all of a supplier's materials: smallest value among categories with intervals
+\dataHOverallMax,0.926,0.9261363636363636,Same: largest value
+\dataHAllSuppliers,0.834,0.8342245989304813,Continuation probability h for all suppliers
+\dataReuseAll,0.596,0.5958083832335329,Repetition rate r of all supplied slots
+\dataPiAll,0.124,0.12375249500998003,New-supplier rate pi of all supplied slots
+\dataJackknifeProducts,53,53,Products deleted one at a time for the jackknife intervals
+\dataMatWithBackup,129,129,Materials with at least one backup in the qualified network
+\dataMatWithBackupPct,31.9,0.31851851851851853,"Same, share of supplied materials (%)"
+\dataBackupLinks,334,334,"Backup links (material, backup supplier) in the qualified network"
+\dataMatBackupFFF,129,129,Materials with a backup from a form-fit-function class
+\dataMatBackupSameMPN,0,0,Materials with a backup from the same part number at another maker (Mouser)
+\dataFFFLevel,loose,loose,Form-fit-function class level used for backups
+\dataMouserFirst,2026-11-15,2026-11-15,Date of the earliest Mouser answer used
+\dataLTRounded,18,18,Lead times changed by rounding up to whole weeks
+\dataLTBelowWeek,0,0,Lead times quoted below one week (in days)
+\dataHSFromMouser,0,0,Materials whose HS heading comes from their Mouser category
+\dataMouserLast,2026-11-15,2026-11-15,Date of the latest Mouser answer used
+\dataLTMatched,160,160,Active materials with a Mouser lead time
+\dataLTMatchedPct,39.5,0.3950617283950617,"Same, share of supplied materials (%)"
+\dataBootstrapResamples,"1,000",1000,Bootstrap resamples for the lead-time interval
+\dataMouserFoundPct,41.7,0.41728395061728396,Supplied materials found on Mouser under the same manufacturer (%)
+\dataPricePct,40.5,0.4049382716049383,Supplied materials with a price (%)
+\dataEolPct,2.5,0.024691358024691357,"Supplied materials obsolete, end of life or NRND on Mouser (%)"
+\dataZetaHat,0.174,0.17389365174170507,Lead-time preference zeta: estimate
+\dataZetaSE,0.419,0.4188989558575786,zeta: standard error
+\dataGammaHat,1.199,1.19852866228637,"Preference for suppliers already serving the product, gamma: estimate"
+\dataGammaSE,0.737,0.7368784398453694,gamma: standard error
+\dataChoiceN,22,22,Materials (choices) in the zeta/gamma estimation
+\dataFigureProducts,"Vein-Finder/VeinFinder\_SMDLedBoard, Badge-AppsecPnw-2024, badge-pwnterrey-2026, flipper-addons/Marauder, PicoWAN","Vein-Finder/VeinFinder_SMDLedBoard, Badge-AppsecPnw-2024, badge-pwnterrey-2026, flipper-addons/Marauder, PicoWAN",Products drawn in the network figure
