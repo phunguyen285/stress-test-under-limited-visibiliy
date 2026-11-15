@@ -128,3 +128,20 @@ def test_ids_and_seeds_unchanged(cfg):
     RS = pd.read_csv(f"{ex.EXP_OUT}/runs_sample.csv").head(200)
     assert all(ex.run_seed(r.network_id, int(r.q)) == r.seed for r in RS.itertuples())
     assert all(ex.scenario_of(r.network_id, int(r.q)) == r.scenario_l1 for r in RS.itertuples())
+
+
+def test_every_notebook_compiles():
+    """Every code cell of every notebook compiles (catches syntax and scope errors before a VM run)."""
+    import glob, json, re
+    bad = []
+    for p in sorted(glob.glob(os.path.join(ROOT, "notebooks", "*.ipynb"))):
+        for i, c in enumerate(json.load(open(p))["cells"]):
+            if c["cell_type"] != "code":
+                continue
+            src = "".join(c["source"])
+            src = "\n".join("pass  # " + l if re.match(r"\s*[%!]", l) else l for l in src.splitlines())
+            try:
+                compile(src, f"{os.path.basename(p)} cell {i}", "exec")
+            except SyntaxError as e:
+                bad.append(f"{os.path.basename(p)} cell {i}: {e}")
+    assert not bad, "\n".join(bad)

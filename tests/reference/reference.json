@@ -719,24 +719,59 @@
    "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
   },
   "report/experiment/tab_comparisons.csv": {
-   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
    "path": "results/antmicro/experiment/tab_comparisons.csv",
-   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine; then paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
   },
   "report/experiment/tab_comparisons_wins.csv": {
-   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
    "path": "results/antmicro/experiment/tab_comparisons_wins.csv",
-   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine; then paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
   },
   "report/paper/T1_rq1.csv": {
-   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
    "path": "results/antmicro/tables/T1_rq1.csv",
-   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine; then paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
   },
   "report/paper/T1_rq1_summary.csv": {
-   "commit": "4927a76a26441af86d19bd284e490a6ac2eebc0f",
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
    "path": "results/antmicro/tables/T1_rq1_summary.csv",
-   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine"
+   "reason": "produced on the VM (the canonical machine): the comparison surrogate without generated networks is fitted with gradient-boosted trees, whose results depend on the machine; the originals were computed on another machine; then paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
+  },
+  "report/demand/eval_tests.csv": {
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
+   "path": "results/antmicro/demand/eval_tests.csv",
+   "reason": "paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
+  },
+  "report/experiment/tab_rq1a.csv": {
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
+   "path": "results/antmicro/experiment/tab_rq1a.csv",
+   "reason": "paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
+  },
+  "report/paper/T2_combined.csv": {
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
+   "path": "results/antmicro/tables/T2_combined.csv",
+   "reason": "paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
+  },
+  "report/paper/T4_variants.csv": {
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
+   "path": "results/antmicro/tables/T4_variants.csv",
+   "reason": "paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
+  },
+  "report/repredict/paper/tab_tests.csv": {
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
+   "path": "results/antmicro/update/paper/tab_tests.csv",
+   "reason": "paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
+  },
+  "report/variants/tab_combined.csv": {
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
+   "path": "results/antmicro/robustness/tab_combined.csv",
+   "reason": "paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
+  },
+  "report/variants/tab_variants.csv": {
+   "commit": "b09b8e82fb2eaafbbf28b926bb7c30d03bd700f2",
+   "path": "results/antmicro/robustness/tab_variants.csv",
+   "reason": "paired Wilcoxon tests now round the differences to 10 decimals (stresstest/stats_tests.py): the original p-values depended on the last digit of the CSV parser through ties and zero differences; means and scores unchanged; no significance mark reported in the manuscript changes (only top-10%/top-20% precision comparisons)"
   }
  }
 }
