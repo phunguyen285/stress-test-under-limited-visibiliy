@@ -1,0 +1,30 @@
+=== 2026-11-15 09:38 UTC set-up: antmicro2, notebooks 01 to 17, bucket gs://stress-test-phu-data/antmicro2
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+tests/test_fast.py: 12 warnings
+  /home/suresuite_support/stress-test-under-limited-visibiliy/stresstest/netgen.py:619: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+    t = {k: pd.read_csv(f"{prefix}.{k}.csv.gz", keep_default_na=False, na_values=[""], float_precision="round_trip",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 1 deselected, 12 warnings in 56.18s
+=== 2026-11-15 09:39 UTC runs from the bucket (only files not on disk)
+no runs in the bucket yet
+=== 2026-11-15 10:08 UTC set-up: antmicro2, notebooks 01 to 17, bucket gs://stress-test-phu-data/antmicro2
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+tests/test_fast.py: 12 warnings
+  /home/suresuite_support/stress-test-under-limited-visibiliy/stresstest/netgen.py:619: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+    t = {k: pd.read_csv(f"{prefix}.{k}.csv.gz", keep_default_na=False, na_values=[""], float_precision="round_trip",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 1 deselected, 12 warnings in 56.78s
+=== 2026-11-15 10:09 UTC runs from the bucket (only files not on disk)
+no runs in the bucket yet
+=== 2026-11-15 10:09 UTC notebook 01: notebooks/01_map_network.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/01_map_network.ipynb: ran in 12.8 min
+checks: 0 passed, 0 failed
+  
+
