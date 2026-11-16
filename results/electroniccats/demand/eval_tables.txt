@@ -1,0 +1,64 @@
+Every number is computed within its demand scenario, against that scenario's own ground truth.
+
+=== scenario equal: 300 samples
+spearman (mean over samples)
+k                5      10     15     20     25     30
+method                                                
+benchmark     0.669  0.756  0.806  0.848  0.875  0.894
+proposed      0.622  0.711  0.771  0.816  0.845  0.865
+rank average  0.657  0.745  0.798  0.841  0.868  0.888
+k                               5                     10                    15                    20                    25                    30
+method                                                                                                                                          
+proposed      worse than benchmark  worse than benchmark  worse than benchmark  worse than benchmark  worse than benchmark  worse than benchmark
+rank average  worse than benchmark  worse than benchmark  worse than benchmark  worse than benchmark  worse than benchmark  worse than benchmark
+
+regret20 (mean over samples)
+k                 5       10      15     20     25     30
+method                                                   
+benchmark     21.094  15.530  12.376  8.443  6.261  4.831
+proposed      20.053  16.697  13.004  9.225  6.708  5.345
+rank average  20.640  15.975  12.862  8.680  6.323  4.964
+k               5     10    15    20    25    30
+method                                          
+proposed      n.s.  n.s.  n.s.  n.s.  n.s.  n.s.
+rank average  n.s.  n.s.  n.s.  n.s.  n.s.  n.s.
+
+=== scenario c70-a0: 120 samples
+spearman (mean over samples)
+k                5      10     15     20     25     30
+method                                                
+benchmark     0.588  0.698  0.742  0.807  0.832  0.866
+proposed      0.558  0.663  0.712  0.780  0.810  0.834
+rank average  0.589  0.701  0.744  0.810  0.836  0.862
+k               5     10    15    20                    25                    30
+method                                                                          
+proposed      n.s.  n.s.  n.s.  n.s.  worse than benchmark  worse than benchmark
+rank average  n.s.  n.s.  n.s.  n.s.                  n.s.                  n.s.
+
+regret20 (mean over samples)
+k                 5       10      15     20     25     30
+method                                                   
+benchmark     22.862  13.774  11.575  9.838  8.970  6.529
+proposed      20.428  14.302  11.200  9.321  7.448  5.844
+rank average  21.539  13.660  10.652  8.605  8.008  6.191
+k               5     10                     15                     20    25    30
+method                                                                            
+proposed      n.s.  n.s.                   n.s.                   n.s.  n.s.  n.s.
+rank average  n.s.  n.s.  better than benchmark  better than benchmark  n.s.  n.s.
+
+=== design 1: random assignments, draws 0-4
+gain (proposed - benchmark, Spearman) per assignment
+k            5      10     15     20     25     30
+scenario                                          
+c70-a0    0.001 -0.027  0.004 -0.027 -0.011 -0.042
+mean over assignments k  5     0.001  10   -0.027  15    0.004  20   -0.027  25   -0.011  30   -0.042
+min / max over assignments k  5     0.001  10   -0.027  15    0.004  20   -0.027  25   -0.011  30   -0.042 / k  5     0.001  10   -0.027  15    0.004  20   -0.027  25   -0.011  30   -0.042
+gain under unequal demand minus gain under equal demand (paired by sample)
+ k  samples    gain  gain_equal    diff      p  p_holm  sig
+ 5        5  0.0006     -0.0564  0.0570 0.0625   0.375 n.s.
+10        5 -0.0271     -0.0295  0.0025 1.0000   1.000 n.s.
+15        5  0.0044     -0.0199  0.0242 0.0625   0.375 n.s.
+20        5 -0.0266     -0.0371  0.0105 0.4375   1.000 n.s.
+25        5 -0.0110     -0.0241  0.0131 0.3125   1.000 n.s.
+30        5 -0.0422     -0.0261 -0.0161 0.8125   1.000 n.s.
+rule: larger gain significant at 0 of 8 k -> demand is NOT shown to be a reason
