@@ -1648,3 +1648,225 @@ Copying file://runs/antmicro2/ground_truth/traces/full_q004.suppliers.csv.gz to 
 
 Average throughput: 216.7MiB/s
 === 2026-11-15 14:03 UTC FAILED: notebook 06 (executed copy with the error: results/antmicro2/notebooks/06_ground_truth.ipynb)
+=== 2026-11-16 05:25 UTC set-up: antmicro2, notebooks 06 to 17, bucket gs://stress-test-phu-data/antmicro2
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+tests/test_fast.py: 12 warnings
+  /home/suresuite_support/stress-test-under-limited-visibiliy/stresstest/netgen.py:619: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+    t = {k: pd.read_csv(f"{prefix}.{k}.csv.gz", keep_default_na=False, na_values=[""], float_precision="round_trip",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+5 passed, 1 deselected, 12 warnings in 57.28s
+=== 2026-11-16 05:26 UTC runs from the bucket (only files not on disk)
+=== 2026-11-16 05:26 UTC notebook 06: notebooks/06_ground_truth.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/06_ground_truth.ipynb: ran in 45.2 min
+checks: 18 passed, 0 failed
+At file://runs/antmicro2/**, worker process 348774 thread 130696776996672 listed 1620...
+At gs://stress-test-phu-data/antmicro2/**, worker process 348774 thread 130696776996672 listed 1420...
+Copying file://runs/antmicro2/ground_truth/full_q100.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q100.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q100.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q100.runs.csv.gz
+  
+Copying file://runs/antmicro2/ground_truth/full_q101.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q101.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q101.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q101.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q102.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q102.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q102.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q102.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q103.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q103.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q103.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q103.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q104.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q104.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q104.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q104.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q105.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q105.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q105.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q105.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q106.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q106.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q106.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q106.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q107.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q107.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q107.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q107.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q108.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q108.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q108.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q108.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q109.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q109.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q109.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q109.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q110.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q110.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q110.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q110.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q111.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q111.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q111.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q111.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q112.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q112.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q112.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q112.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q113.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q113.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q113.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q113.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q114.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q114.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q114.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q114.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q115.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q115.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q115.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q115.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q116.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q116.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q116.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q116.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q117.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q117.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q117.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q117.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q118.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q118.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q118.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q118.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q119.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q119.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q119.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q119.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q120.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q120.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q120.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q120.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q121.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q121.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q121.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q121.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q122.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q122.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q122.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q122.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q123.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q123.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q123.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q123.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q124.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q124.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q124.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q124.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q125.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q125.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q125.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q125.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q126.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q126.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q126.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q126.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q127.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q127.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q127.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q127.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q128.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q128.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q128.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q128.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q129.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q129.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q129.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q129.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q130.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q130.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q130.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q130.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q131.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q131.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q131.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q131.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q132.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q132.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q132.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q132.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q133.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q133.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q133.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q133.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q134.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q134.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q134.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q134.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q135.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q135.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q135.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q135.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q136.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q136.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q136.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q136.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q137.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q137.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q137.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q137.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q138.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q138.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q138.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q138.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q139.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q139.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q139.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q139.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q140.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q140.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q140.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q140.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q141.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q141.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q141.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q141.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q142.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q142.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q142.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q142.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q143.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q143.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q143.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q143.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q144.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q144.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q144.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q144.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q145.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q145.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q145.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q145.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q146.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q146.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q146.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q146.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q147.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q147.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q147.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q147.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q148.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q148.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q148.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q148.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q149.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q149.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q149.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q149.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q150.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q150.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q150.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q150.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q151.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q151.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q151.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q151.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q152.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q152.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q152.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q152.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q153.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q153.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q153.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q153.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q154.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q154.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q154.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q154.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q155.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q155.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q155.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q155.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q156.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q156.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q156.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q156.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q157.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q157.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q157.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q157.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q158.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q158.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q158.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q158.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q159.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q159.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q159.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q159.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q160.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q160.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q160.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q160.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q161.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q161.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q161.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q161.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q162.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q162.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q162.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q162.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q163.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q163.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q163.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q163.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q164.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q164.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q164.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q164.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q165.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q165.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q165.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q165.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q166.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q166.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q166.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q166.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q167.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q167.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q167.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q167.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q168.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q168.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q168.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q168.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q169.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q169.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q169.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q169.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q170.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q170.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q170.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q170.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q171.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q171.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q171.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q171.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q172.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q172.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q172.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q172.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q173.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q173.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q173.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q173.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q174.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q174.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q174.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q174.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q175.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q175.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q175.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q175.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q176.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q176.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q176.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q176.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q177.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q177.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q177.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q177.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q178.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q178.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q178.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q178.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q179.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q179.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q179.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q179.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q180.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q180.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q180.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q180.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q181.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q181.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q181.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q181.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q182.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q182.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q182.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q182.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q183.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q183.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q183.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q183.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q184.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q184.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q184.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q184.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q185.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q185.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q185.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q185.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q186.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q186.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q186.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q186.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q187.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q187.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q187.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q187.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q188.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q188.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q188.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q188.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q189.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q189.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q189.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q189.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q190.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q190.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q190.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q190.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q191.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q191.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q191.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q191.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q192.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q192.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q192.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q192.runs.csv.gz
+.Copying file://runs/antmicro2/ground_truth/full_q193.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q193.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q193.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q193.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q194.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q194.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q194.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q194.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q195.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q195.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q195.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q195.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q196.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q196.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q196.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q196.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q197.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q197.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q197.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q197.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q198.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q198.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q198.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q198.runs.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q199.base.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q199.base.csv.gz
+Copying file://runs/antmicro2/ground_truth/full_q199.runs.csv.gz to gs://stress-test-phu-data/antmicro2/ground_truth/full_q199.runs.csv.gz
+.
+
+Average throughput: 54.3MiB/s
