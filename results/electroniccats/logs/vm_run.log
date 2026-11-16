@@ -8834,3 +8834,13 @@ At file://runs/electroniccats/**, worker process 346781 thread 123241218541376 l
 At gs://stress-test-phu-data/electroniccats/**, worker process 346781 thread 123241218541376 listed 8112...
   
 
+=== 2026-11-16 05:24 UTC notebook 16: notebooks/16_inspect.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/16_inspect.ipynb: ran in 0.9 min
+checks: 50 passed, 0 failed
+At file://runs/electroniccats/**, worker process 347295 thread 124351127746368 listed 8112...
+At gs://stress-test-phu-data/electroniccats/**, worker process 347295 thread 124351127746368 listed 8112...
+  
+

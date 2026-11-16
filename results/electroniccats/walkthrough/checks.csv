@@ -1,0 +1,51 @@
+check,result,detail
+"toy: stock on hand every week, simulator = hand",PASS,
+"toy: production every week, simulator = hand",PASS,
+"toy: lost sales every week (both runs), simulator = hand",PASS,
+toy: impact y = LS disrupted - LS undisrupted,PASS,"simulator 58, hand 58 - 0"
+"30 random networks: oh every week, mrp_sim = loop_sim",PASS,30 of 30
+"30 random networks: Y every week, mrp_sim = loop_sim",PASS,30 of 30
+"30 random networks: ship every week, mrp_sim = loop_sim",PASS,30 of 30
+"30 random networks: LS every week, mrp_sim = loop_sim",PASS,30 of 30
+seed derived from the ids,PASS,2786780465
+scenario derived from the ids,PASS,T53_D10
+simulated again: the same lost sales and impact,PASS,"LS0 927, LS 927, y 0 (stored 927, 927, 0)"
+capacity = cap_factor x mean weekly load,PASS,
+"undisrupted: stock balance, every material, every week: on hand = last week + receipts - usage",PASS,largest gap 0.00e+00
+undisrupted: production never exceeds due demand,PASS,
+undisrupted: lost sales of each week = due - produced,PASS,
+undisrupted: LS = lost sales after the warm-up,PASS,927
+undisrupted: lost sales only for products with a short material,PASS,
+undisrupted: no supplier ships more than its capacity in any week,PASS,
+"disrupted: stock balance, every material, every week: on hand = last week + receipts - usage",PASS,largest gap 0.00e+00
+disrupted: production never exceeds due demand,PASS,
+disrupted: lost sales of each week = due - produced,PASS,
+disrupted: LS = lost sales after the warm-up,PASS,927
+disrupted: lost sales only for products with a short material,PASS,
+disrupted: no supplier ships more than its capacity in any week,PASS,
+ZHONGKEWEI ships nothing during the outage,PASS,
+impact y = LS disrupted - LS undisrupted,PASS,927 - 927 = 0
+replay: acceptance of every item equals the stored items,PASS,2030 items
+replay: predictions and intervals equal the stored items,PASS,largest difference 0.00e+00
+replay: procedure scores equal the stored scores,PASS,largest relative difference 0.00e+00
+replay: no block simulated in the replay,PASS,3045 blocks from the runs file
+same scores as the main run (this machine ran notebook 09),PASS,
+w_rel = load / mean load of the active suppliers,PASS,0.238
+r_switch = share of its load with a backup,PASS,0.000
+its percentile = rank among the network's suppliers / their number,PASS,0.450
+each item's group = the frozen k-means' prediction,PASS,
+training uses at most 50% of the budget,PASS,1522 of 3045
+the frozen models reproduce the recorded predictions,PASS,
+novelty of one item = mean of its 5 smallest distances to the training items,PASS,"item 0: [0.176, 0.178, 0.251, 0.261, 0.281] -> 0.230"
+accepted = never simulated & width <= tau & novelty <= kappa of its group,PASS,1571 of 2030 items
+q+ per group recomputed = the procedure's,PASS,[0.219 0.      inf 0.    0.      inf]
+every supplier's score = mean over its trusted items,PASS,
+audit coverage recomputed,PASS,0.82 of 38 audited items inside their calibrated interval (target 0.90)
+blocks of all phases = total used <= budget,PASS,3045 of 3045 blocks
+"runs = 9 x blocks, every block complete",PASS,"27,405 runs"
+prediction of one new supplier = exp(mean model) - 1,PASS,ALPSALPINE: 16.2
+D1 benchmark score = mean of its runs,PASS,"270 runs, mean 227.107, reported 227.107"
+D1 every scenario 30 times,PASS,
+"D2 ground-truth impact = mean of its replications, every scenario",PASS,Yageo: 808.9 over 9 scenarios x 500 replications; largest difference 0.00e+00
+D3 procedure score = mean of the trusted item scores,PASS,322.486 (reported 322.486)
+D4 updated score = mean of the frozen surrogate's predictions at k + 10,PASS,"314.623 (reported 314.623), 20 generated networks"
