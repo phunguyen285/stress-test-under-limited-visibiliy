@@ -1870,3 +1870,13 @@ Copying file://runs/antmicro2/ground_truth/full_q199.runs.csv.gz to gs://stress-
 .
 
 Average throughput: 54.3MiB/s
+=== 2026-11-16 06:11 UTC notebook 07: notebooks/07_ground_truth_verification.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+notebooks/07_ground_truth_verification.ipynb: ran in 0.3 min
+checks: 19 passed, 0 failed
+At file://runs/antmicro2/**, worker process 349187 thread 131777995061056 listed 1620...
+At gs://stress-test-phu-data/antmicro2/**, worker process 349187 thread 131777995061056 listed 1620...
+  
+
