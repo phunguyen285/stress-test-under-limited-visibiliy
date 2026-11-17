@@ -1,0 +1,13 @@
+check,result,detail
+replay of 400 samples: acceptance of every item equals the stored items,PASS,0 samples differ
+replay of 400 samples: predictions and intervals equal the stored items,PASS,0 samples differ
+replay of 400 samples: procedure scores equal the stored scores,PASS,0 samples differ
+replay of 400 samples: no block simulated in the replay,PASS,0 samples differ
+every sample: model,PASS,400 of 400
+every sample: benchmark,PASS,400 of 400
+every sample: networks,PASS,400 of 400
+every sample: ids,PASS,400 of 400
+every sample: budget,PASS,400 of 400
+every sample: blocks,PASS,400 of 400
+every sample: in_ground_truth,PASS,400 of 400
+20 runs simulated again from their ids are identical,PASS,20 of 20
