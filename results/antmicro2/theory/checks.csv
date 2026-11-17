@@ -1,0 +1,5 @@
+check,result,detail
+"Proposition 1: log-log slope of the benchmark against the prediction within [0.85, 1.15] for k >= 10",PASS,"{5: 0.94, 10: 0.89, 15: 0.92, 20: 0.92, 25: 0.93, 30: 0.94, 35: 0.95, 40: 0.95}"
+Proposition 1: R^2 >= 0.85 for k >= 10,FAIL,"{5: 0.53, 10: 0.78, 15: 0.85, 20: 0.88, 25: 0.89, 30: 0.91, 35: 0.94, 40: 0.96}"
+"Proposition 1: inflation falls with breadth, as 1/pi does",PASS,"{'1': 4.27, '2-3': 2.1, '4-10': 1.12, '11+': 0.79}"
+Proposition 2: the best correction from the map recovers less than a fifth of the cost of the bias at every k,PASS,"{5: 0.08, 10: 0.07, 15: 0.11, 20: 0.1, 25: 0.08, 30: 0.08, 35: 0.09, 40: 0.08}"

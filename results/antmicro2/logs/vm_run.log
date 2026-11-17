@@ -9316,3 +9316,67 @@ At file://runs/antmicro2/**, worker process 376063 thread 128227206768448 listed
 At gs://stress-test-phu-data/antmicro2/**, worker process 376063 thread 128227206768448 listed 8942...
   
 
+=== 2026-11-17 14:27 UTC notebook 17: notebooks/17_partial_map_bias.ipynb
+/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+Traceback (most recent call last):
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/tests/run_notebook.py", line 50, in <module>
+    nb = run(a.notebook, a.set, a.inplace, out=a.out)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/tests/run_notebook.py", line 23, in run
+    NotebookClient(nb, timeout=timeout, kernel_name="python3", resources={"metadata": {"path": "notebooks"}}).execute()
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/jupyter_core/utils/__init__.py", line 165, in wrapped
+    return loop.run_until_complete(inner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 709, in async_execute
+    await self.async_execute_cell(
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 1062, in async_execute_cell
+    await self._check_raise_for_error(cell, cell_index, exec_reply)
+  File "/home/suresuite_support/stress-test-under-limited-visibiliy/.venv/lib/python3.12/site-packages/nbclient/client.py", line 918, in _check_raise_for_error
+    raise CellExecutionError.from_cell_and_msg(cell, exec_reply_content)
+nbclient.exceptions.CellExecutionError: An error occurred while executing the following cell:
+------------------
+R2 = theory.proposition2(S, B, Y, N)
+display(R2.round(3))
+add("Proposition 2: the best correction from the map recovers less than a fifth of the cost of the bias at every k",
+       bool((R2.recoverable < 0.2 * R2.cost_of_bias).all()), (R2.recoverable / R2.cost_of_bias).round(2).to_dict())
+os.makedirs(cfg.out("theory"), exist_ok=True)
+FIT.to_csv(f"{cfg.out('theory')}/proposition1_fit.csv"); INFL.to_csv(f"{cfg.out('theory')}/proposition1_inflation.csv")
+R2.to_csv(f"{cfg.out('theory')}/proposition2.csv")
+CH.save(f"{cfg.out('theory')}/checks.csv")
+------------------
+
+----- stderr -----
+/home/suresuite_support/stress-test-under-limited-visibiliy/stresstest/theory.py:28: RuntimeWarning: invalid value encountered in scalar divide
+  return float((bs * w).sum() / w.sum())
+----- stdout -----
+PASS  Proposition 2: the best correction from the map recovers less than a fifth of the cost of the bias at every k  ({5: 0.08, 10: 0.07, 15: 0.11, 20: 0.1, 25: 0.08, 30: 0.08, 35: 0.09, 40: 0.08})
+3 of 4 checks passed; written to results/antmicro2/theory/checks.csv
+------------------
+
+[31m---------------------------------------------------------------------------[39m
+[31mAssertionError[39m                            Traceback (most recent call last)
+[36mCell[39m[36m [39m[32mIn[3][39m[32m, line 8[39m
+[32m      4[39m        bool((R2.recoverable < [32m0.2[39m * R2.cost_of_bias).all()), (R2.recoverable / R2.cost_of_bias).round([32m2[39m).to_dict())
+[32m      5[39m os.makedirs(cfg.out([33m"theory"[39m), exist_ok=[38;5;28;01mTrue[39;00m)
+[32m      6[39m FIT.to_csv(f"{cfg.out([33m'theory'[39m)}/proposition1_fit.csv"); INFL.to_csv(f"{cfg.out([33m'theory'[39m)}/proposition1_inflation.csv")
+[32m      7[39m R2.to_csv(f"{cfg.out([33m'theory'[39m)}/proposition2.csv")
+[32m----> [39m[32m8[39m CH.save(f"{cfg.out([33m'theory'[39m)}/checks.csv")
+
+[36mFile [39m[32m~/stress-test-under-limited-visibiliy/stresstest/checks.py:25[39m, in [36mChecks.save[39m[34m(self, path, stop)[39m
+[32m     23[39m [38;5;28mprint[39m([33mf[39m[33m"[39m[38;5;132;01m{[39;00m[38;5;28mlen[39m(T)[38;5;250m [39m-[38;5;250m [39m[38;5;28mlen[39m(bad)[38;5;132;01m}[39;00m[33m of [39m[38;5;132;01m{[39;00m[38;5;28mlen[39m(T)[38;5;132;01m}[39;00m[33m checks passed; written to [39m[38;5;132;01m{[39;00mpath[38;5;132;01m}[39;00m[33m"[39m)
+[32m     24[39m [38;5;28;01mif[39;00m stop [38;5;129;01mand[39;00m [38;5;28mlen[39m(bad):
+[32m---> [39m[32m25[39m     [38;5;28;01mraise[39;00m [38;5;167;01mAssertionError[39;00m([33m"[39m[33mfailed checks: [39m[33m"[39m + [33m"[39m[33m; [39m[33m"[39m.join(bad.check))
+[32m     26[39m [38;5;28;01mreturn[39;00m T
+
+[31mAssertionError[39m: failed checks: Proposition 1: R^2 >= 0.85 for k >= 10
+
+At file://runs/antmicro2/**, worker process 376365 thread 127754768566080 listed 8942...
+At gs://stress-test-phu-data/antmicro2/**, worker process 376365 thread 127754768566080 listed 8942...
+  
+
+=== 2026-11-17 14:27 UTC FAILED: notebook 17 (executed copy with the error: results/antmicro2/notebooks/17_partial_map_bias.ipynb)
